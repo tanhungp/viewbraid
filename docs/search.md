@@ -12,6 +12,18 @@ export MTMC_CACHE="$PWD/.local/cache"
 ./examples/retrieve.sh quality_listwise .local/cautious.json strict
 ```
 
+For the strongest **secondary** candidate, first build the RT overlay for
+025 as described in [replication](replicate-study.md). In the existing
+research checkout the overlay already covers all ten sessions. Compare
+the same rough rectangle using the two methods below.
+
+```sh
+MTMC_CACHE="$PWD/.local/rtdetr" MTMC_RUN="$PWD/.local/alt" \
+  ./examples/retrieve.sh gallery10 .local/rt-gallery.json
+MTMC_CACHE="$PWD/.local/rtdetr" MTMC_RUN="$PWD/.local/alt" \
+  ./examples/retrieve.sh association .local/rt-association.json
+```
+
 Each file must be new. The command writes a private JSON document with one
 entry per **report second**. The seed uses a 1-based source frame and pixel
 coordinates in left, top, right, bottom order. A seed frame off the report

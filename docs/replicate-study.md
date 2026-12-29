@@ -30,6 +30,23 @@ before opening either held-out panel. See [the original plan](study-plan.md)
 and [the primary decision](decision.md). For the historical six-method study
 and its original denominators see [reproduction.md](reproduction.md).
 
+## With the existing study cache
+
+After exporting the paths above, the two commands below use all the
+original primary requests and check them against the full run. The
+second uses the alternate measurements. Both compact replays agreed
+with the full run on ranks, choices and aggregate counts for all nine
+included methods. The second command needs both the RT overlay and
+the original cache. A new checkout first needs the inputs described
+in the following sections.
+
+```sh
+python -m benchmarks.primary --compare-run .local/study --out .local/recheck
+MTMC_CACHE="$PWD/.local/rtdetr" MTMC_RUN="$PWD/.local/alt" \
+  python -m benchmarks.primary --detector rtdetr --compare-run .local/study-rt \
+  --out .local/recheck
+```
+
 ## Shortest primary reproduction
 
 Only two recordings supply video to this path. The command also verifies
