@@ -107,3 +107,20 @@ on the longest listwise rival period and on the association model's own
 worst period, even if it performs worse. Keep the follow-up in the
 separate `source_robustness` group. These results cannot provide an
 independent re-test of the better-looking variant.
+
+### Does the result depend on observing everything?
+
+Use the existing controlled-outage protocol to run the unchanged
+`association`, `association_generic` and `listwise_generic` scores on
+the same isolated measurements as `gallery10`, `listwise` and `diffusion`.
+Do this separately with the two detector caches, using the original rough
+starts for 025/026, 001/002 and 006/007. Assess sensitivity to exact
+source boxes as well. For each withheld interval, compare the first five
+measured-clock reports across it to those same report times in the
+unmodified clip. The three middle intervals are removed together.
+Include the episode count, presence of labels and candidates, raw and
+accepted recovery, consecutive correct claims and rival exposure. Confirm
+the original measurements are unchanged. This is an extension of the
+post hoc diagnostic, with no further fitting or policy changes. All
+such results are retrospective. The far side of a gap can contribute
+to a whole-clip query embedding.
