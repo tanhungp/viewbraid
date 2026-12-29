@@ -42,3 +42,20 @@ different, documented recording partition. No official tracking score is claimed
 The frame clocks start at zero in the benchmark. Only one source filename,
 camera 1 of 000, is one second earlier than the other six in that session.
 A wall-clock stamp rounded to seconds cannot establish an exact correction.
+
+## Verified coverage of the private study cache
+
+The complete incremental manifest adds 69 inputs to the 76 baseline files.
+Together they total 9,088,450,315 bytes. First-use SHA-256 digests for the
+additional assets pin the files retrieved from the same author inventory.
+They are local reproducibility checks, not signatures by the authors.
+The four separate tracking CSVs add 171,288 bytes.
+
+The [aggregate audit](../benchmarks/results/corpus.json) found 596,345 source
+frames in 70 videos and 963,554 label boxes. All 1,296 CSV references had
+a matching ID at the specified frame. The labels contained 21 distinct
+numeric IDs across the ten synchronized recordings. This count measures
+the inspected V2 files. It differs from the paper's 22 participants.
+Only one of seven labelled participants on the primary test date was absent
+from both model fitting and calibration. An unseen participant may have no
+eligible query, so the score tables independently count evaluated participants.
