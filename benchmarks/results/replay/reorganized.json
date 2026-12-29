@@ -1,0 +1,67 @@
+{
+  "024_four": {
+    "choices_equal": true,
+    "elapsed": 13560,
+    "maximum_absolute_score_differences": {
+      "consensus": 1.6414284209620433e-08,
+      "cosine": 0.0,
+      "gallery10": 1.997900106465167e-08,
+      "gallery5": 2.0662611288635446e-08,
+      "prior": 2.5436645012533177e-08,
+      "reranked": 2.462142600911932e-09
+    },
+    "queries": 24
+  },
+  "025_four": {
+    "choices_equal": true,
+    "elapsed": 5628,
+    "maximum_absolute_score_differences": {
+      "consensus": 1.1127297749879972e-08,
+      "cosine": 0.0,
+      "gallery10": 1.3755820482685976e-08,
+      "gallery5": 1.56277245588754e-08,
+      "prior": 1.4410683424337378e-08,
+      "reranked": 1.6690946402775353e-09
+    },
+    "queries": 21
+  },
+  "025_seven": {
+    "choices_equal": true,
+    "elapsed": 5628,
+    "maximum_absolute_score_differences": {
+      "consensus": 1.7747875613594033e-08,
+      "cosine": 0.0,
+      "gallery10": 2.5014572968551363e-08,
+      "gallery5": 2.370064389189963e-08,
+      "prior": 2.3719981423475645e-08,
+      "reranked": 2.6621813642435654e-09
+    },
+    "queries": 21
+  },
+  "026_four": {
+    "choices_equal": true,
+    "elapsed": 6939,
+    "maximum_absolute_score_differences": {
+      "consensus": 2.0137181255819314e-08,
+      "cosine": 0.0,
+      "gallery10": 2.6845752287840696e-08,
+      "gallery5": 2.639699481221669e-08,
+      "prior": 2.415304112268757e-08,
+      "reranked": 3.020577177270667e-09
+    },
+    "queries": 27
+  },
+  "026_seven": {
+    "choices_equal": true,
+    "elapsed": 6939,
+    "maximum_absolute_score_differences": {
+      "consensus": 1.782208974843158e-08,
+      "cosine": 0.0,
+      "gallery10": 2.389192971241627e-08,
+      "gallery5": 2.104695895344122e-08,
+      "prior": 2.534333248815912e-08,
+      "reranked": 2.003137045125669e-09
+    },
+    "queries": 27
+  }
+}
