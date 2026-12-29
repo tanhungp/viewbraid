@@ -19,6 +19,8 @@ MATCHED = {
     "distance_only": "association",
     "shifted": "association",
     "permuted": "association",
+    "projection_same": "projection",
+    "projection_permuted": "projection",
     "bridge_generic": "bridge",
     "bridge_permuted": "bridge",
     "sequence_generic": "sequence",

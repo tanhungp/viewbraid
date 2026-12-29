@@ -1,0 +1,187 @@
+# Replicate the study
+
+Use a private checkout and the [data terms](../data/README.md). The repository
+contains fitted association parameters, reference manifests and aggregate
+measurements. It contains no footage, reference labels, indexed observations,
+query trajectories or downloaded neural networks. The commands below use a
+POSIX shell, Python 3.12, uv, curl, FFmpeg and ffprobe 7.1.6. A minimal FFmpeg
+build is described in [the original replay guide](reproduction.md). Hardware
+and decoder differences can affect a box coordinate and then the association
+history. Always compare the systems on the same locally indexed material.
+
+## First check the frozen study
+
+```sh
+uv sync --frozen
+umask 077
+export PATH="$PWD/.venv/bin:$PWD/.local/ffmpeg/bin:$PATH"
+export MTMC_CACHE="$PWD/.local/cache"
+export MTMC_RUN="$PWD/.local/replication"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+python -m benchmarks.freeze verify
+pytest -q
+pre-commit run --all-files
+mtmc handoff --layout seven --exit 6 553 186 633 622
+```
+
+These checks use no footage. The tag `study-v1-lock` records the experiment
+before opening either held-out panel. See [the original plan](study-plan.md)
+and [the primary decision](decision.md). For the historical six-method study
+and its original denominators see [reproduction.md](reproduction.md).
+
+## Shortest primary reproduction
+
+Only two recordings supply video to this path. The command also verifies
+the complete label inventory to measure overlap with training identities,
+the source list and four original Open Model Zoo files. Pinned inputs total
+1,438,414,413 bytes. A populated cache can be checked without `--download`.
+The raw videos and all private outputs belong under ignored storage.
+
+```sh
+mtmc inputs --which study --videos 006 007 --download
+python -m mtmc.dense --study --recordings 006 007 --workers 2
+python -m benchmarks.primary --out .local/compact
+```
+
+This runs the main seven-camera contrast plus controls with no refitting,
+optional encoder or detector overlay. It writes `primary_seven.csv` and
+`primary_seven.json`. Read `methods.listwise.paired` for the primary
+participant-resampling interval. For whole-query error runs see
+`methods.listwise.policy`. For an equal volume read `matched` and
+`matched_per_query`. For the denominator of each recovery rate see `events`.
+The extra `--compare-run .local/study` checks each winner, rank,
+competing-person flag and decision score against the full study before
+calibration. The held-out same-day command uses `--panel same_day` after
+indexing 001 and 002.
+
+## Full inputs and comparison encoders
+
+Continue in the same shell. The full 70-stream run requires over 9 GB of
+public research inputs plus space for features and the two environments.
+Allow several hours on a laptop. The CPU path supports the same pinned
+architectures as Apple MPS. The recorded alternative encoder results used
+MPS and float32. The [model notes](appearance.md) give checkpoint hashes,
+data provenance and restrictions. The core environment has no torch dependency.
+
+```sh
+mtmc inputs --which study --download
+python -m benchmarks.corpus --download-metadata
+python -m benchmarks.occlusions --download
+python -m benchmarks.coverage --decode
+python -m mtmc.dense --study --workers 2
+uv venv --python 3.12 .local/vision-env
+v="$PWD/.local/vision-env/bin/python"
+uv pip install --python "$v" -e . -r benchmarks/vision-requirements.txt
+export HF_HUB_OFFLINE=1
+device=mps
+"$v" -m mtmc.dino --device "$device" --download
+"$v" -m benchmarks.draw_features --device "$device" \
+  --recordings 000 004 020 024 025 026 006 007 001 002
+python -m benchmarks.interruptions --features-only --panels primary same_day
+"$v" -m benchmarks.redetect extract --device "$device" --download \
+  --out .local/rtdetr --recordings 000 004 020 024 025 026 006 007 001 002
+python -m benchmarks.redetect merge --out .local/rtdetr \
+  --recordings 000 004 020 024 025 026 006 007 001 002
+```
+
+The merge links verified inputs and the same off-grid selections into the
+alternative cache. It replaces measured reports and keeps nine intermediate
+motion samples each second. Keep the original cache in place. The data
+adapters verify raw checksums. Use fresh working directories after changing
+a decoder, a network, parameters or local tracker. A report cache from
+another build can be internally consistent and still describe different
+measurements. The frame audit caches counts by video digest and FFprobe
+version. Clear that private audit directory when switching between builds
+of the same version.
+
+## Restore the fits or train new ones
+
+```sh
+python -m benchmarks.freeze restore
+```
+
+Restore checks the hashes and model-to-calibration relationships in
+`benchmarks/frozen/manifest.json`. Existing, distinct models cause a
+conflict. A different local fit belongs in another run root. To **refit**
+from scratch after full indexing, use the following separate directory.
+Pass these same global path options to subsequent pipeline commands.
+The script trains on 000 and 004 only. The calibration stage scores 020
+and fits its policies, including the prefix, quality and fragment models.
+
+```sh
+for sensor in intel rtdetr
+do
+  for stage in fit calibrate
+  do
+    python -m benchmarks.pipeline "$stage" --detector "$sensor" \
+      --root .local/refit --cache .local/cache --alternate .local/rtdetr
+  done
+done
+python -m benchmarks.freeze capture --root .local/refit --frozen .local/refitted-models
+```
+
+The first Intel fit omitted an explicit `detector: intel` field in
+`models-v1/fit.json`. The loader has the original Intel default. New fits
+record the detector explicitly, which changes that metadata digest. Compare
+numerical arrays and choices before attributing a hash difference to a model.
+Tiny optimizer differences across hosts can affect exact coefficients.
+
+## Score and report from restored models
+
+Keep the default root `.local` for the following commands. Adding `--dry-run`
+prints every module call without starting a fit or a search. Each stage can
+run one panel at a time. `score` writes the private multi-method query files.
+`variants` adds reliability, prefix-only replay and endpoint matching.
+`report` can repeat without rescoring. Evaluation stages never update the
+restored calibration, even for development.
+
+```sh
+for sensor in intel rtdetr
+do
+  for stage in score variants report diagnose
+  do
+    python -m benchmarks.pipeline "$stage" --detector "$sensor" \
+      --panels development historical stress primary same_day
+  done
+  python -m benchmarks.pipeline events --detector "$sensor" --panels primary same_day
+  python -m benchmarks.pipeline outages --detector "$sensor" --panels historical primary same_day
+done
+python -m benchmarks.pipeline paired --panels development historical stress primary same_day
+python -m benchmarks.primary --compare-run .local/study --out .local/compact
+```
+
+For example, `--layouts seven --variants prefix` restricts the secondary
+comparison to the seven-view prefix method. The paired diagnostics need
+both layouts and both matching study caches. Do not set the alternative
+cache globally. The pipeline selects it in a subprocess and keeps the
+original Intel cache separate.
+
+The independent development-only experiment on ambiguous simultaneous
+selections is available through the following commands. It was motivated
+by a failure on historical data after the primary study was frozen.
+
+```sh
+python -m benchmarks.projection fit
+python -m benchmarks.projection calibrate --out .local/reports/intel/projection
+python -m benchmarks.projection report --panels historical stress \
+  --out .local/reports/intel/projection
+```
+
+## Find the outputs
+
+| Relative to `.local/reports` | Purpose |
+| --- | --- |
+| `intel/main` and `rtdetr/main` | Recording and pooled rankings, policies, coverage and recovery |
+| `{sensor}/prefix` | After-selection ticks shared by forward and retrospective methods |
+| `{sensor}/quality` | Measurement validity versus identity accuracy |
+| `{sensor}/transport` | Link representation, assignment and effect on retrieval |
+| `{sensor}/drift` | Same-rival and any-error intervals, participant influence |
+| `{sensor}/diagnostics` | Common-clock camera restriction and IoU sensitivity |
+| `{sensor}/outages` | Exact versus rough initial selections and removed observations |
+| `{sensor}/events` | Author-defined interruption endpoints |
+| `handoff` | Conditional next-view diagnostic from true departures |
+| `paired` and `detectors.json` | Changed measurements and fixed absolute budgets |
+
+See [the search guide](search.md) for the actual one-box command and the
+independent end-to-end checker. The primary reproduction cannot run the
+025 example until 025 is indexed, since it downloads only 006 and 007.
