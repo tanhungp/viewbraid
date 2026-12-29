@@ -183,6 +183,16 @@ def execute(
             out / "paired",
         )
         run("detection", "--alternative", alternate, *selected, "--out", out / "detectors.json")
+        run(
+            "failures",
+            "--root",
+            root,
+            "--alternate",
+            alternate,
+            *selected,
+            "--out",
+            out / "failures",
+        )
     if stage == "events":
         run("interruptions", *fits, "--policy", policy, *selected, "--out", where / "events")
     if stage == "outages":

@@ -22,6 +22,7 @@ def expected() -> list[str]:
     """Only panel reports. No query-level files or per-person tables."""
     names = ["detectors"]
     for label in PANELS:
+        names.append(f"failures/{label}")
         for layout in LAYOUTS:
             for kind in ("paired", "handoff"):
                 names.append(f"{kind}/{label}_{layout}")
@@ -175,6 +176,33 @@ def validate(data: dict) -> None:
                     ):
                         if (item[field] or {}).get("seconds", 0) != costs[key]:
                             raise ValueError("Drift and policy durations disagree")
+                if layout == "seven":
+                    for name, regions in data[f"failures/{label}"][sensor].items():
+                        for kind, region in regions.items():
+                            k = "longest_wrong" if kind == "wrong" else "longest_same_rival"
+                            n = ref["methods"][name]["policy"][k]
+                            if (region or {}).get("seconds", 0) != n:
+                                raise ValueError("Period differs from the balanced policy")
+                            if region is None:
+                                continue
+                            for values in region["outcomes"].values():
+                                for summary in values.values():
+                                    if (
+                                        sum(
+                                            summary[x]
+                                            for x in ("correct", "rival", "unknown", "unmatched")
+                                        )
+                                        != n
+                                    ):
+                                        raise ValueError("Unaccounted duration")
+                                    if (
+                                        sum(
+                                            summary["geometry"][x]
+                                            for x in ("same_view", "other_view", "no_label")
+                                        )
+                                        != summary["unmatched"]
+                                    ):
+                                        raise ValueError("Incomplete unmatched-claim diagnostic")
                 if sensor == "intel" and ref["sessions"] != data["rtdetr/main/" + stem]["sessions"]:
                     raise ValueError("Different recording clocks or starts")
                 if len(ref["sessions"]) > 1:

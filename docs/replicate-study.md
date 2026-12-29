@@ -186,6 +186,7 @@ python -m benchmarks.projection report --panels historical stress \
 | `{sensor}/outages` | Exact versus rough initial selections and removed observations |
 | `{sensor}/events` | Author-defined interruption endpoints |
 | `handoff` | Conditional next-view diagnostic from true departures |
+| `failures` | Same physical intervals across detectors and methods, with box alignment diagnostics |
 | `paired` and `detectors.json` | Changed measurements and fixed absolute budgets |
 
 See [the search guide](search.md) for the actual one-box command and the
