@@ -135,3 +135,23 @@ class Forecast:
             np.asarray(payload["mean"]),
             np.asarray(payload["deviation"]),
         )
+
+
+def next_view(model: Forecast, last: np.ndarray) -> dict:
+    """Rank destinations only when the caller supplies a known departure event."""
+    if model.mode != "location" or last.ndim != 2 or last.shape[1] != 5 or not len(last):
+        raise ValueError("Expected a location model and one or more camera, xyxy observations")
+    cameras = last[:, 0]
+    if len(np.unique(cameras)) != len(last):
+        raise ValueError("Expected one endpoint per source camera")
+    boxes = last[:, 1:]
+    x = design(boxes, np.full_like(boxes, np.nan, dtype=float), np.ones(len(boxes)))
+    probabilities = model.predict(cameras, x).mean(0)
+    return dict(
+        condition="next_labelled_view_after_a_gap_or_disjoint_handoff",
+        known_departure_required=True,
+        destinations=[
+            dict(camera=model.cameras[i], probability=float(probabilities[i]))
+            for i in np.argsort(-probabilities, kind="stable")
+        ],
+    )

@@ -78,3 +78,26 @@ def test_training_rejects_other_recordings_and_impossible_geometry():
         design(np.array([[5, 4, 4, 5]]), np.zeros((1, 4)), np.array([1]))
     layout = route_classes((2, 3, 4))
     assert layout[0, 0] == 0 and layout[0, 1] == 1 and layout[0, 2] > 1
+
+
+def test_packaged_next_camera_estimate_handles_simultaneous_endpoints():
+    import json
+
+    from mtmc.handoff import next_view
+    from mtmc.model_io import MODELS
+
+    config = json.loads((MODELS / "handoffs.json").read_text())
+    model = Forecast.load(config["layouts"]["four"])
+    boxes = np.array([[3, 10, 150, 66, 320], [4, 140, 190, 200, 350]])
+    output = next_view(model, boxes)
+    assert output["known_departure_required"]
+    ranked = output["destinations"]
+    assert {row["camera"] for row in ranked} == set(CAMS)
+    probabilities = [row["probability"] for row in ranked]
+    assert probabilities == sorted(probabilities, reverse=True)
+    assert np.isclose(sum(probabilities), 1)
+    assert min(probabilities) > 0
+    with pytest.raises(ValueError):
+        next_view(model, np.repeat(boxes[:1], 2, axis=0))
+    with pytest.raises(ValueError):
+        next_view(model, np.array([[1, 10, 20, 90, 150]]))

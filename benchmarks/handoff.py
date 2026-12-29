@@ -265,11 +265,27 @@ def evaluate(config: dict, sessions: tuple[str, ...]) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("fit", "report"))
+    p.add_argument("action", choices=("fit", "report", "package"))
     p.add_argument("--models", type=Path, default=WORK / "handoff")
     p.add_argument("--out", type=Path, default=WORK / "handoff-reports")
     p.add_argument("--panels", nargs="+", choices=tuple(PANELS))
     a = p.parse_args()
+    if a.action == "package":
+        payload = {}
+        for layout in LAYOUT:
+            fitted = json.loads((a.models / f"{layout}.json").read_text())
+            if (
+                fitted["reverse"]
+                or fitted["training"] != list(SPLITS["fit"])
+                or fitted["layout"] != layout
+            ):
+                raise ValueError("Use the forward handoff models trained on the fitting recordings")
+            model = Forecast.load(fitted["models"]["location"]["parameter"])
+            if model.cameras != LAYOUT[layout] or model.mode != "location":
+                raise ValueError("Invalid forecast model")
+            payload[layout] = model.export()
+        store_json(a.out / "handoffs.json", dict(training=list(SPLITS["fit"]), layouts=payload))
+        return
     if a.action == "report" and not a.panels:
         p.error("Specify evaluation panels")
     with threadpool_limits(limits=1):

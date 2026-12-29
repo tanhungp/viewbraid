@@ -24,6 +24,19 @@ def main():
         "--refit", action="store_true", help="Fit using the earlier recordings in your cache"
     )
     bench.add_argument("--out", type=Path, default=WORK / "results")
+    forecast = p.add_parser(
+        "handoff", help="Estimate the next view conditional on a known CHIRLA departure"
+    )
+    forecast.add_argument("--layout", choices=["four", "seven"], default="seven")
+    forecast.add_argument(
+        "--exit",
+        action="append",
+        type=int,
+        nargs=5,
+        required=True,
+        metavar=("CAMERA", "LEFT", "TOP", "RIGHT", "BOTTOM"),
+    )
+    forecast.add_argument("--models", type=Path, default=MODELS / "handoffs.json")
     one = p.add_parser("search", help="Search a CHIRLA recording from one frame and xyxy box")
     one.add_argument(
         "--recording",
@@ -55,6 +68,20 @@ def main():
     a = parser.parse_args()
     if a.task == "inputs":
         fetch(a.which, a.download, a.workers)
+    elif a.task == "handoff":
+        import json
+
+        import numpy as np
+
+        from .handoff import Forecast, next_view
+
+        values = json.loads(a.models.read_text())
+        model = Forecast.load(values["layouts"][a.layout])
+        try:
+            result = next_view(model, np.asarray(a.exit))
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, allow_nan=False, indent=2))
     elif a.task == "search":
         from threadpoolctl import threadpool_limits
 
