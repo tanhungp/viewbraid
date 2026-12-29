@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .appearance import Columns, Features
-from .bridge import Endpoints, Routes
+from .bridge import Endpoints, Routes, path_sums
 
 VARIANTS = ("arrival", "arrival_generic", "arrival_permuted", "starts_only")
 
@@ -117,6 +117,21 @@ class Forecast:
         np.testing.assert_allclose(self.links.sum(1) + self.absent, 1.0, atol=1e-9, rtol=0)
         if np.any(self.links[e.end[:, None] >= e.end]):
             raise ValueError("Only tracks ending later can receive mass")
+
+
+def propagation_controls(
+    e: Endpoints, forecast: Forecast, tracks: np.ndarray, reliability: np.ndarray
+) -> dict[str, np.ndarray]:
+    """Vary propagation depth and the estimated eligibility of each source endpoint."""
+    if reliability.shape != (len(e.end),) or not np.all((0 <= reliability) & (reliability <= 1)):
+        raise ValueError("Expected an alignment probability for each source")
+    links = forecast.links
+    weighted = reliability[:, None] * links
+    return {
+        "arrival_local": tracks + (links + links.T) @ tracks,
+        "arrival_weighted": path_sums(e.end, weighted, tracks),
+        "arrival_local_weighted": tracks + (weighted + weighted.T) @ tracks,
+    }
 
 
 def predict(

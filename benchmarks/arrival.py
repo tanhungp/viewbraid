@@ -11,11 +11,13 @@ from scipy.optimize import minimize
 from threadpoolctl import threadpool_limits
 
 from mtmc.appearance import Features, Probe
-from mtmc.arrival import VARIANTS, Forecast, denominators, predict, visual
+from mtmc.arrival import VARIANTS, Forecast, denominators, predict, propagation_controls, visual
+from mtmc.association import Estimator
 from mtmc.benchmark import Trial
 from mtmc.bridge import Endpoints, Routes, path_sums, repool
 from mtmc.confidence import evidence
 from mtmc.evaluate import compare
+from mtmc.reliability import measurement_fields
 from mtmc.runtime import store_json
 from mtmc.scene import SEVEN, Scene
 from mtmc.search import detector_kind
@@ -32,6 +34,7 @@ from .train import Dataset
 
 PANELS_HERE = ("development", "historical", "stress")
 REFERENCES = ("gallery10", "listwise")
+RANKINGS = (*VARIANTS, "arrival_local", "arrival_weighted", "arrival_local_weighted")
 
 
 def subsequent(e: Endpoints, time: np.ndarray, ids: np.ndarray) -> np.ndarray:
@@ -182,7 +185,7 @@ def evaluate_links(
 
 def score_session(
     s: str, root: Path, suffix: str, params: dict, routes: Routes
-) -> tuple[list[Case], dict]:
+) -> tuple[list[Case], dict, dict]:
     if s not in {k for p in PANELS_HERE for k in PANELS[p]}:
         raise ValueError("An unplanned recording cannot enter this follow-up")
     print("Indexing for later measurements", s, flush=True)
@@ -212,6 +215,18 @@ def score_session(
             raise ValueError("Different denominator from the original endpoint study")
         graphs[key] = repool(net, path_sums(ends.end, forecast.links, net.gallery.tracks))
         print(s, key, result["groups"]["all"], flush=True)
+    validity = Estimator.load(FROZEN / ("validity" + suffix) / "measurement.npz")
+    weights = validity.score(measurement_fields(x))[ends.last]
+    extra = propagation_controls(ends, pred["arrival"], net.gallery.tracks, weights)
+    graphs.update({k: repool(net, v) for k, v in extra.items()})
+    labelled = sc.who[x.obs.good][ends.last] >= 0
+    eligibility = {
+        label: dict(
+            count=int(keep.sum()),
+            mean_probability=float(weights[keep].mean()) if keep.any() else None,
+        )
+        for label, keep in (("matched", labelled), ("unmatched", ~labelled))
+    }
     seeds = [t for t in draws(s, vision=False) if t[2].t < sc.T]
     for (pid, frame, seed, _), q, old in zip(seeds, base, bridge, strict=True):
         probe = Probe(seed, frame)
@@ -225,13 +240,13 @@ def score_session(
         np.testing.assert_allclose(result["listwise"][1], q["listwise"][1], atol=1e-7)
         active = x.obs.good.copy()
         active[seed.t] = False
-        for key in VARIANTS:
+        for key in RANKINGS:
             q[key] = result[key]
             q["rival_" + key] = result["rival_" + key]
             q["evidence_" + key] = evidence(scores[key], active)
         for prefix in ("", "rival_", "evidence_"):
             q[prefix + "bridge"] = old[prefix + "bridge"]
-    return base, checks
+    return base, checks, eligibility
 
 
 def run(root: Path, detector: str, out: Path, panels: list[str], *, calibrate: bool) -> None:
@@ -268,14 +283,15 @@ def run(root: Path, detector: str, out: Path, panels: list[str], *, calibrate: b
     for panel in panels:
         rows = []
         endpoints = {}
+        sources = {}
         for s in PANELS[panel]:
-            q, endpoints[s] = score_session(s, root, suffix, params, routes)
+            q, endpoints[s], sources[s] = score_session(s, root, suffix, params, routes)
             rows.extend(q)
         if calibrate:
-            params["decision"] = policy.fit(rows, VARIANTS, {})
+            params["decision"] = policy.fit(rows, RANKINGS, {})
             store_json(model_file, params)
         else:
-            policy.apply(rows, VARIANTS, params["decision"]["confidence"])
+            policy.apply(rows, RANKINGS, params["decision"]["confidence"])
         policy.apply(rows, REFERENCES, main["confidence"])
         policy.apply(rows, ["bridge"], bridge["confidence"])
         cuts = {k: main["cutoffs"][k] for k in REFERENCES}
@@ -284,6 +300,7 @@ def run(root: Path, detector: str, out: Path, panels: list[str], *, calibrate: b
         result = dict(
             methods=summarize(rows, cuts),
             endpoints=endpoints,
+            source_validity=sources,
             comparisons={k: compare(rows, k, "arrival") for k in cuts if k != "arrival"},
         )
         if calibrate:

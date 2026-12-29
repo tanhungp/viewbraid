@@ -5,7 +5,7 @@ import pytest
 from scipy.optimize import check_grad
 
 from benchmarks.arrival import Risk, evaluate_links, score_session, subsequent
-from mtmc.arrival import Forecast, log_probabilities, predict, visual
+from mtmc.arrival import Forecast, log_probabilities, predict, propagation_controls, visual
 from mtmc.bridge import Endpoints, path_sums
 
 from .test_association import fake_index
@@ -84,3 +84,24 @@ def test_links_cannot_return_to_a_track_ending_earlier_or_an_unobserved_source()
         path_sums(e.end, f.links, np.ones((3, 2)))
     with pytest.raises(ValueError, match="unplanned"):
         score_session("006", Path("."), "", {}, None)
+
+
+def test_source_weight_interpolates_between_waiting_and_one_or_many_steps():
+    x, _ = fake_index()
+    e = Endpoints.build(x)
+    f = Forecast.empty(len(e.first))
+    # Track 2 ends at 0, track 0 at 2 and track 1 at 3.
+    f.links[2, 0] = 0.75
+    f.links[0, 1] = 0.8
+    f.absent = 1 - f.links.sum(1)
+    f.check(e)
+    basis = np.eye(len(e.first))
+    values = propagation_controls(e, f, basis, np.ones(len(e.first)))
+    np.testing.assert_allclose(values["arrival_local"], values["arrival_local_weighted"])
+    assert values["arrival_weighted"][2, 1] == pytest.approx(0.6)
+    assert values["arrival_local"][2, 1] == 0
+    empty = propagation_controls(e, f, basis, np.zeros(len(e.first)))
+    for k in ["arrival_weighted", "arrival_local_weighted"]:
+        np.testing.assert_array_equal(empty[k], basis)
+    with pytest.raises(ValueError, match="probability"):
+        propagation_controls(e, f, basis, np.full(len(e.first), np.nan))
