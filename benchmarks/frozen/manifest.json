@@ -5,6 +5,10 @@
   "sha256": {
     "bridge-rt/bridge.json": "f45efae12b370f525ca9598a82beed52e14a616458cd0a0e90fe6433e6accfb3",
     "bridge/bridge.json": "c1b51e2f2b40ffdd6a5312a9c7611a774f38861a130cacf200efb15bb6564ec2",
+    "continuity-rt/continuation.json": "a7f11a776c55ed098fb6bc77611c8038d1f6a4b5416a06245728026fd1db2376",
+    "continuity-rt/seven.json": "142b74fb6898a98e3e54f6862651721258c81c706b9794f0c75bbae0db560a00",
+    "continuity/continuation.json": "7a364a78d64512a1ca01f3c56b4c3034004a0247ea6315ee424f7741196ca54f",
+    "continuity/seven.json": "4fea768fec1e712e7e202e3bfc16cc6e0cce3ae5e30b2421d43be75539f23b72",
     "diff-models-rt/diffusion.json": "93b1d11df2eb6a0670cf511778be4cb2a1d076973a0e16b4f74d9e907f1a6090",
     "diff-models-rt/trajectory.json": "c4b6bd865d1af6f1617ca691b2e21b551a02797af7c3410a84d9af2ce97c30c4",
     "diff-models/diffusion.json": "16f7549ad6ebd1492838c041aab9ddd7480fd8d6e37920727bf0d37cc54cb002",

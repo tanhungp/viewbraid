@@ -35,6 +35,7 @@ def paths() -> list[Path]:
             "diff-models" + suffix: ("diffusion.json", "trajectory.json"),
             "validity" + suffix: ("identity.npz", "measurement.npz", "reliability.json"),
             "bridge" + suffix: ("bridge.json",),
+            "continuity" + suffix: ("continuation.json", "seven.json"),
         }
         for branch in ("camera", "single"):
             folders[f"seq{suffix}/{branch}"] = ("topology.npz", "sequence.json")
@@ -56,7 +57,8 @@ def describe(root: Path) -> dict:
         name = file.parts[0]
         suffix = "-rt" if name.endswith("-rt") else ""
         family = name.removesuffix("-rt")
-        if family not in POLICIES:
+        local = family == "continuity" and file.name == "seven.json"
+        if family not in POLICIES and not local:
             if data.get("training", data.get("recordings")) != fit:
                 raise ValueError(f"Unexpected training split in {file}")
             if family != "handoffs" and data.get("detector", "intel") != (
@@ -64,7 +66,9 @@ def describe(root: Path) -> dict:
             ):
                 raise ValueError(f"Unexpected detector in {file}")
             continue
-        if [data["calibration"]] != list(SPLITS["calibrate"]) or data["layout"] != file.stem:
+        if [data["calibration"]] != list(SPLITS["calibrate"]) or (
+            not local and data["layout"] != file.stem
+        ):
             raise ValueError(f"Unexpected calibration in {file}")
         settings: dict = {
             "models": bundle_digest(root / ("models" + (suffix or "-v1"))),
@@ -83,6 +87,8 @@ def describe(root: Path) -> dict:
             settings["reliability"] = bundle_digest(root / ("validity" + suffix))
         elif family == "transport":
             settings["bridge"] = bundle_digest(root / ("bridge" + suffix))
+        elif local:
+            settings["continuation"] = digest(root / name / "continuation.json")
         if data["settings"] != settings:
             raise ValueError(f"Calibration does not match parameters in {file}")
     return dict(training=fit, calibration=list(SPLITS["calibrate"]), sha256=hashes)

@@ -28,7 +28,11 @@ decision to cut. No code or weights from these papers are required.
   the same adjacent pairs, and observation-only pooling (zero continuation).
 * Among chronologically successive report boxes with the same motion token,
   train a standardized logistic regression on the existing edge features,
-  without route fields. Exclude training pairs when either box is unmatched.
+  without route fields. Drop same-token and same-camera indicators, and
+  same-token pooled cosine values. Their theoretical values are constant.
+  Inspection of the first training fit showed that standardization amplified
+  floating-point noise in these cosines. Exclude training pairs when either
+  box is unmatched.
   Estimate the penalty on a logarithmic grid by leaving out each training
   recording in turn. No identities or labels enter inference.
 * For a pair of observations in one local track, weight the other observation

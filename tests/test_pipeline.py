@@ -24,7 +24,11 @@ def test_pipeline_never_refits_held_out_panels():
         collect("calibrate", panels=["same_day"])
     observed = collect("calibrate")
     assert [x.count("020") for x in observed if "score" in x and "study" in x] == [1, 1]
-    assert all("development" in cmd for cmd in observed if cmd[0] != "study")
+    assert all("development" in cmd for cmd in observed if cmd[0] not in ("study", "continuity"))
+    assert [cmd[1] for cmd in observed if cmd[0] == "continuity"] == ["fit"]
+    extra = collect("continuity", panels=["primary"])
+    assert [cmd[:2] for cmd in extra] == [["continuity", "score"], ["continuity", "report"]]
+    assert all("primary" in cmd and "fit" not in cmd for cmd in extra)
     variants = collect("variants", panels=["development", "primary"])
     assert len(variants) == 6 and all("--keep-calibration" in cmd for cmd in variants)
     assert all(cmd[1] == "score" for cmd in variants)

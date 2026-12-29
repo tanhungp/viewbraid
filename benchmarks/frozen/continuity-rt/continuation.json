@@ -1,0 +1,92 @@
+{
+  "counts": {
+    "000": {
+      "adjacent": 2128,
+      "assigned": 2509,
+      "changes_across_assigned": 48,
+      "changes_adjacent": 44,
+      "minority": 99,
+      "mixed": 515,
+      "tracks": 744
+    },
+    "004": {
+      "adjacent": 2108,
+      "assigned": 2662,
+      "changes_across_assigned": 104,
+      "changes_adjacent": 76,
+      "minority": 203,
+      "mixed": 711,
+      "tracks": 872
+    }
+  },
+  "detector": "5650961749fa93567c0d46fc7f43ea4f9e914107-bilinear-rgb-640-v1",
+  "inverse_penalty": 0.1,
+  "model": {
+    "constant": 0.9716713881019831,
+    "intercept": -3.850225139660969,
+    "names": [
+      "lag",
+      "displacement",
+      "scale",
+      "min_conf",
+      "min_height",
+      "overlap",
+      "coherence",
+      "intel",
+      "intel_centered",
+      "colour",
+      "colour_centered"
+    ],
+    "weights": [
+      -0.10151366958514509,
+      -0.10787412056099324,
+      4.737753742403721,
+      -0.23216748079867205,
+      0.002099209348838851,
+      -1.5980192116044827,
+      1.4824395885269728,
+      6.494261597589775,
+      5.432545079381446,
+      0.5869602113022937,
+      0.9013793551157123
+    ]
+  },
+  "scores": [
+    {
+      "inverse_penalty": 0.01,
+      "losses": [
+        0.047385305959553294,
+        0.07852382007263911
+      ],
+      "mean": 0.0629545630160962
+    },
+    {
+      "inverse_penalty": 0.1,
+      "losses": [
+        0.03473491046163019,
+        0.05612314302735678
+      ],
+      "mean": 0.045429026744493485
+    },
+    {
+      "inverse_penalty": 1.0,
+      "losses": [
+        0.034590875439439304,
+        0.05773938745752434
+      ],
+      "mean": 0.04616513144848182
+    },
+    {
+      "inverse_penalty": 10.0,
+      "losses": [
+        0.03552638419702966,
+        0.060709699736225343
+      ],
+      "mean": 0.0481180419666275
+    }
+  ],
+  "training": [
+    "000",
+    "004"
+  ]
+}

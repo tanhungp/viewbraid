@@ -138,7 +138,7 @@ restored calibration, even for development.
 ```sh
 for sensor in intel rtdetr
 do
-  for stage in score variants report diagnose
+  for stage in score variants report diagnose continuity
   do
     python -m benchmarks.pipeline "$stage" --detector "$sensor" \
       --panels development historical stress primary same_day
@@ -175,6 +175,7 @@ python -m benchmarks.projection report --panels historical stress \
 | `{sensor}/prefix` | After-selection ticks shared by forward and retrospective methods |
 | `{sensor}/quality` | Measurement validity versus identity accuracy |
 | `{sensor}/transport` | Link representation, assignment and effect on retrieval |
+| `{sensor}/continuity` | Seven-camera pooling weighted by possible within-track switches |
 | `{sensor}/drift` | Same-rival and any-error intervals, participant influence |
 | `{sensor}/selectivity` | Precision and wrong-person exposure over retrospective coverage budgets |
 | `{sensor}/diagnostics` | Common-clock camera restriction and IoU sensitivity |
@@ -186,3 +187,37 @@ python -m benchmarks.projection report --panels historical stress \
 See [the search guide](search.md) for the actual one-box command and the
 independent end-to-end checker. The primary reproduction cannot run the
 025 example until 025 is indexed, since it downloads only 006 and 007.
+
+## Audit the published aggregate tables offline
+
+```sh
+python -m benchmarks.archive verify
+python -m benchmarks.archive extract --reports .local/reference
+```
+
+The [result directory](../benchmarks/results/study/) contains five CSV
+tables and a compressed JSON archive. Verification checks hashes, expected
+panel names, counts against component recordings, shared error windows,
+claim accounting, common candidate availability and the ordering of top-k
+results. Extracting into another directory leaves private outputs in place.
+The archive contains no individual search histories. The reference reports
+and local outputs may differ slightly after re-indexing.
+
+To collect a complete new run, include the [continuity](continuity.md) and
+[simultaneous-view](simultaneous.md) diagnostics. The additional continuity
+models fit and calibrate during the seven-camera calibration stage and ship
+with the frozen parameters. For a local aggregate comparison run the following.
+
+```sh
+python -m benchmarks.archive pack --reports .local/reports --archive .local/aggregates
+python -m benchmarks.archive verify --archive .local/aggregates
+```
+
+In the rankings table, rows marked `prefix` compare methods only on ticks
+after selection. Other groups use both directions. Each chosen method
+receives four rows in the claims table. `policy` and `strict_policy` are
+fixed operating points. `matched` and `matched_per_query` select a number
+of returns retrospectively over the panel or per seed. Selectivity curves
+also use retrospective counts, so they cannot define a deployable cutoff.
+The recovery table distinguishes `gap`, `mistake` on common gallery errors
+and `own_mistake` from each method's own returned boxes.

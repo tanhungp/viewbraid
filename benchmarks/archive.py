@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 DEFAULT = Path("benchmarks/results/study")
-GROUPS = ("main", "quality", "transport", "projection", "prefix")
+GROUPS = ("main", "quality", "transport", "projection", "prefix", "continuity")
 PANELS = ("primary", "same_day", "development", "historical", "stress")
 SINGLES = ("006", "007", "001", "002", "025", "026")
 DETECTORS = ("intel", "rtdetr")
@@ -36,6 +36,8 @@ def expected() -> list[str]:
                 )
             for layout in LAYOUTS:
                 for kind in (*GROUPS, "drift", "selectivity"):
+                    if kind == "continuity" and layout != "seven":
+                        continue
                     if kind == "projection" and (
                         sensor != "intel" or label in ("primary", "same_day")
                     ):
@@ -121,7 +123,7 @@ def validate(data: dict) -> None:
             for layout in LAYOUTS:
                 stem = f"{label}_{layout}"
                 ref = data[f"{sensor}/main/{stem}"]
-                for extra in ("quality", "transport", "projection"):
+                for extra in ("quality", "transport", "projection", "continuity"):
                     branch = data.get(f"{sensor}/{extra}/{stem}")
                     if branch is None:
                         continue
@@ -221,7 +223,7 @@ def tables(data: dict) -> dict[str, list[dict]]:
         sensor, kind, stem = parts
         label, layout = stem.rsplit("_", 1)
         for name, item in sorted(panel["methods"].items()):
-            if kind in ("quality", "projection", "transport") and name in (
+            if kind in ("quality", "projection", "transport", "continuity") and name in (
                 "gallery10",
                 "listwise",
                 "diffusion",

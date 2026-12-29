@@ -15,6 +15,7 @@ STAGES = (
     "calibrate",
     "score",
     "variants",
+    "continuity",
     "report",
     "diagnose",
     "events",
@@ -125,6 +126,23 @@ def execute(
                     where / group,
                     *frozen,
                 )
+    if stage == "calibrate" and "seven" in layouts:
+        run("continuity", "fit", "--root", root, "--detector", detector)
+    if stage == "continuity":
+        if "seven" not in layouts:
+            raise ValueError("The continuation experiment uses seven cameras")
+        for operation in ("score", "report"):
+            run(
+                "continuity",
+                operation,
+                "--root",
+                root,
+                "--detector",
+                detector,
+                *selected,
+                "--out",
+                where / "continuity",
+            )
     if stage == "diagnose":
         run(
             "selectivity",
