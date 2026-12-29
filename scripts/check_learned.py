@@ -82,6 +82,7 @@ def main() -> None:
     p.add_argument("--models", type=Path)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--summary", type=Path)
+    p.add_argument("--resume", action="store_true", help="Recheck existing outputs in this run")
     p.add_argument("--cli", default="mtmc")
     args = p.parse_args()
     args.output.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -122,7 +123,8 @@ def main() -> None:
         ]
         if args.models:
             cmd.extend(("--models", str(args.models)))
-        subprocess.run(cmd, check=True)
+        if not (args.resume and out.exists()):
+            subprocess.run(cmd, check=True)
         assert out.stat().st_mode & 0o077 == 0
         results[method] = verify(json.loads(out.read_text()), method, scene, q, cfg)
         print(method, results[method], flush=True)

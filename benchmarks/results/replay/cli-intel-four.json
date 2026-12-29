@@ -1,0 +1,54 @@
+{
+  "checks": {
+    "association": {
+      "max_probability_difference": 0.0,
+      "mode": "retrospective",
+      "returned": 17,
+      "ticks": 268
+    },
+    "diffusion": {
+      "max_probability_difference": 0.0,
+      "mode": "retrospective",
+      "returned": 44,
+      "ticks": 268
+    },
+    "listwise": {
+      "max_probability_difference": 0.0,
+      "mode": "retrospective",
+      "returned": 63,
+      "ticks": 268
+    },
+    "prefix_diffusion": {
+      "max_probability_difference": 0.0,
+      "mode": "prefix_replay",
+      "returned": 3,
+      "ticks": 188
+    },
+    "prefix_listwise": {
+      "max_probability_difference": 0.0,
+      "mode": "prefix_replay",
+      "returned": 5,
+      "ticks": 188
+    },
+    "quality_diffusion": {
+      "max_probability_difference": 0.0,
+      "mode": "retrospective",
+      "returned": 61,
+      "ticks": 268
+    },
+    "quality_listwise": {
+      "max_probability_difference": 0.0,
+      "mode": "retrospective",
+      "returned": 60,
+      "ticks": 268
+    },
+    "trajectory": {
+      "max_probability_difference": 0.0,
+      "mode": "retrospective",
+      "returned": 0,
+      "ticks": 268
+    }
+  },
+  "layout": "four",
+  "policy": "strict"
+}
