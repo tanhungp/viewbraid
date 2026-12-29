@@ -99,8 +99,20 @@ class Routes:
     def evidence(
         self, ends: Endpoints, i: np.ndarray, j: np.ndarray, *, permute: bool = False
     ) -> Columns:
+        return self.at_boxes(ends.camera, ends.entry, ends.exit, i, j, permute=permute)
+
+    def at_boxes(
+        self,
+        cam: np.ndarray,
+        entry: np.ndarray,
+        exit: np.ndarray,
+        i: np.ndarray,
+        j: np.ndarray,
+        *,
+        permute: bool = False,
+    ) -> Columns:
+        """Apply the forward and reverse location models at two measured boxes."""
         cameras = np.asarray(self.forward.cameras)
-        cam = ends.camera
         if permute:
             rng = np.random.default_rng(77)
             other = rng.permutation(cameras)
@@ -113,8 +125,8 @@ class Routes:
             x = design(boxes, np.full_like(boxes, np.nan, dtype=float), np.ones(len(boxes)))
             return log_softmax(model.logits(cam, x), axis=1)
 
-        enter = forecast(ends.exit, self.forward) - forecast(ends.exit, self.entries)
-        leave = forecast(ends.entry, self.reverse) - forecast(ends.entry, self.exits)
+        enter = forecast(exit, self.forward) - forecast(exit, self.entries)
+        leave = forecast(entry, self.reverse) - forecast(entry, self.exits)
         return {
             "distance": DIST[cam[i], cam[j]],
             "handoff": 0.5 * (enter[i, mapped[j]] + leave[j, mapped[i]]),
@@ -195,7 +207,21 @@ def propagate(ends: Endpoints, links: np.ndarray, vectors: np.ndarray) -> np.nda
         raise ValueError("Expected compatible nonnegative matching weights")
     if np.any(links[ends.end[:, None] >= ends.start] != 0):
         raise ValueError("Endpoint assignment must be acyclic in time")
-    order = np.argsort(ends.start, kind="stable")
+    return path_sums(ends.start, links, vectors)
+
+
+def path_sums(clock: np.ndarray, links: np.ndarray, vectors: np.ndarray) -> np.ndarray:
+    """Sum weighted paths on a graph with a strictly increasing ordering variable."""
+    n = len(clock)
+    if (
+        links.shape != (n, n)
+        or len(vectors) != n
+        or not np.isfinite(links).all()
+        or np.any(links < 0)
+        or np.any(links[clock[:, None] >= clock] != 0)
+    ):
+        raise ValueError("Link graph must follow a strictly increasing clock")
+    order = np.argsort(clock, kind="stable")
     system = np.eye(n) - links[np.ix_(order, order)]
     x = vectors[order]
     past = solve_triangular(system, x, trans="T", unit_diagonal=True)
@@ -205,8 +231,13 @@ def propagate(ends: Endpoints, links: np.ndarray, vectors: np.ndarray) -> np.nda
 
 def augment(net: Diffusion, ends: Endpoints, match: Assignment) -> Diffusion:
     """Change only pooled track evidence, leaving short links and retrieval neighbors fixed."""
+    return repool(net, propagate(ends, match.links, net.gallery.tracks))
+
+
+def repool(net: Diffusion, vectors: np.ndarray) -> Diffusion:
+    """Keep the same remote graph while replacing the pooled local descriptors."""
     g: Gallery = net.gallery
-    tracks = norm(propagate(ends, match.links, g.tracks)).astype(g.tracks.dtype)
+    tracks = norm(vectors).astype(g.tracks.dtype)
     node = norm(g.x.emb["intel"] - g.offset)
     new = replace(g, tracks=tracks, mixed=norm(node + tracks[g.x.group]))
     return Diffusion.build(new, net.temporal)
