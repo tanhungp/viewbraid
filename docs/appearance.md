@@ -46,3 +46,44 @@ including weak boxes retained by the index. Scoring selects the same subset
 as the baseline and checks time, camera, score and coordinates. The second
 command uses ground truth only for research query simulation. User-supplied
 rectangles are decoded and encoded directly from the selected frame.
+
+## Detector comparison
+
+[RT-DETRv2](https://arxiv.org/abs/2407.17140) is a transformer detector.
+The [Peking University R18 checkpoint](https://huggingface.co/PekingU/rtdetr_v2_r18vd/tree/5650961749fa93567c0d46fc7f43ea4f9e914107)
+is marked Apache-2.0 and trained on COCO. The
+[manifest](../src/mtmc/manifests/rtdetr-v2-r18.json) pins the 80,904,640-byte
+safetensors and the two source configs. Loader code comes from the pinned
+Transformers package. No remote Python, public uploads or redistributed
+detector weights are needed. The model card is not an audit of COCO rights.
+
+The optional run resizes RGB frames directly to 640 × 640 with bilinear
+interpolation, scales pixels by 1/255, takes the sigmoid of the person logit
+and converts normalized center boxes to clipped source pixels. It retains
+the existing minimum dimensions and score floors, with no extra NMS. It
+uses these detections at 1 Hz and the unchanged Intel measurements at
+every intervening 10 Hz tick. Local motion IDs are recomputed. A different
+candidate set means any end-to-end difference also reflects the detector.
+The proposal precision here is the fraction of measured detections matched
+to a reference label. An unmatched proposal need not be background.
+
+Use an empty, private directory for the second cache. Merge creates links
+to the original verified research inputs and simulated query caches to avoid
+duplicating the videos. The links depend on the original cache staying in place.
+Run the following with the optional environment from the previous section.
+The study inputs, full-rate indexing and simulated starts must be available.
+
+```sh
+alt="$PWD/.local/rtdetr"
+sessions="000 004 020 024 025 026 001 002 006 007"
+"$v" -m benchmarks.redetect extract --device "$device" --download \
+    --out "$alt" --recordings $sessions
+uv run --frozen python -m benchmarks.redetect merge --out "$alt" --recordings $sessions
+uv run --frozen python -m benchmarks.detection --alternative "$alt" \
+    --panels development historical stress primary same_day
+```
+
+Use a POSIX shell (for instance `sh`) for word splitting of `sessions` or pass
+the recording names individually. Leave the original cache unchanged. Set
+`MTMC_CACHE` to the second cache and change `MTMC_RUN` to an empty directory
+before repeating the fit and scoring commands with the new observations.
