@@ -1,0 +1,4 @@
+# Optional frozen feature extraction. No model weights in the package.
+torch==2.10.0
+transformers==4.57.6
+safetensors==0.7.0

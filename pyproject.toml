@@ -64,5 +64,5 @@ warn_unused_ignores = true
 exclude = '(^\.local/|^build/|^dist/)'
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "sklearn.*", "openvino.*", "reportlab.*", "pypdfium2.*"]
+module = ["scipy.*", "sklearn.*", "openvino.*", "reportlab.*", "pypdfium2.*", "torch.*", "transformers.*"]
 ignore_missing_imports = true
