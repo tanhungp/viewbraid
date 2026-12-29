@@ -102,13 +102,14 @@ class Association:
         direct = Estimator.load(path / "direct.npz")
         head = Estimator.load(path / "head.npz")
         edge = Estimator.load(path / "edge.npz")
-        graphs = {"association": Links.build(x, edge, Topology.load(path / "topology.npz"))}
+        priors: dict[str, Topology | None] = {"association": Topology.load(path / "topology.npz")}
         if ablations:
-            graphs["distance_only"] = Links.build(x, edge, None)
+            priors.update(distance_only=None, shifted=Topology.load(path / "shifted.npz"))
+        graphs = Links.variants(x, edge, priors)
+        if ablations:
             graphs["association_generic"] = Links.build(
                 x, Estimator.load(path / "generic.npz"), None, known_distance=False
             )
-            graphs["shifted"] = Links.build(x, edge, Topology.load(path / "shifted.npz"))
         return cls(x, direct, head, graphs)
 
     def score(self, probe: Probe, *, controls: bool = False) -> dict[str, np.ndarray]:

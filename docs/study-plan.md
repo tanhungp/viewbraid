@@ -127,3 +127,24 @@ multiple-person subset. Reuse the regular seven-camera decision thresholds
 without recalibration. This is a different task from the rough-box panel.
 It measures retrospective retrieval with a possibly very partial seed,
 not official tracking accuracy or a live claim of five-second latency.
+
+## Negative control and inference policy
+
+A single ordered-camera derangement is fixed before assessing the new
+models. Replace lookup IDs 1 through 7 by [5, 6, 7, 1, 4, 3, 2] respectively
+(NumPy default_rng seed 77). This leaves crops, local tracks, time, same-view
+relationships, model coefficients and all decision settings alone. A second
+ablation removes the learned table and retains the known graph distance.
+A third uses an edge model fitted on the same pairs without either cue.
+It shares the same query scorer and final classifier. The released gallery
+uses the exact generic branch of its own algorithm.
+
+For learned rankings, estimate the probabilities of a correct winner,
+another available match and no eligible measurement with a multinomial
+regression on the 020 rough starts separately per layout. Its inputs summarize
+the top scores, candidate count and total competing mass. Calibration cannot
+change the order within a second. A candidate-free second is necessarily
+unknown. Choose F1 and precision operating points on 020, preserving original
+cutoffs for all inherited methods. A matched ablation uses the same policy as
+its reference, including the fitted confidence coefficients. Precision on
+020 is a calibration-set measurement, not a guarantee on another recording.

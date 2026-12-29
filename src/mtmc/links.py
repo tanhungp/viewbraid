@@ -97,6 +97,21 @@ class Links:
         horizon: int = L,
         known_distance: bool = True,
     ) -> "Links":
+        graphs = cls.variants(
+            x, model, {"graph": topology}, horizon=horizon, known_distance=known_distance
+        )
+        return graphs["graph"]
+
+    @classmethod
+    def variants(
+        cls,
+        x: Features,
+        model: Predictor,
+        priors: dict[str, Topology | None],
+        *,
+        horizon: int = L,
+        known_distance: bool = True,
+    ) -> dict[str, "Links"]:
         if not 0 <= horizon <= L:
             raise ValueError("Lag outside the fitted table")
         i, j = nearby(x.time, horizon)
@@ -104,11 +119,18 @@ class Links:
         if known_distance:
             fields["distance"] = DIST[x.cam[i], x.cam[j]]
         logits = model.logits(fields) if len(i) else np.empty(0)
-        if topology is not None:
-            logits = logits + topology.adjustment(i, j, x.time[j] - x.time[i], x.cam, x.box)
-        weights = reciprocal(i, j, x.time, x.cam, logits)
+        graphs = {}
+        for name, topology in priors.items():
+            z = logits
+            if topology is not None:
+                z = z + topology.adjustment(i, j, x.time[j] - x.time[i], x.cam, x.box)
+            graphs[name] = cls.from_affinity(x.time, reciprocal(i, j, x.time, x.cam, z))
+        return graphs
+
+    @classmethod
+    def from_affinity(cls, time: np.ndarray, weights: csr_matrix) -> "Links":
         u = weights.tocoo()
-        t = x.time[u.col] - x.time[u.row]
+        t = time[u.col] - time[u.row]
         strength = np.asarray(weights.sum(axis=1)).ravel()
 
         def direction(selected: np.ndarray) -> csr_matrix:
