@@ -111,3 +111,50 @@ The additional rows are named `arrival_local` (direct edges),
 `arrival_local_weighted` (both). Report probability assigned to
 source validity separately for matched and unmatched endpoints.
 A box that cannot be labelled can still be a real person.
+
+## Observed results
+
+Every numerator below is a first-choice hit at the **exact** next
+measured instant. The denominator includes every labelled end with a
+later match, even if there was no fresh track to join. The gap subset
+requires at least two intervening ticks with no measured match. Counts
+within a recording share people, times and cameras.
+
+| Inputs and recordings | Starts alone | Any box | No route terms | Permuted | Gap, starts | Gap, any |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Intel 025/026 | 265/601 | 481/601 | 474/601 | 472/601 | 68/102 | 59/102 |
+| Intel 024 | 133/318 | 229/318 | 229/318 | 227/318 | 23/40 | 17/40 |
+| RT 025/026 | 338/876 | 671/876 | 647/876 | 652/876 | 24/62 | 11/62 |
+| RT 024 | 216/637 | 470/637 | 459/637 | 450/637 | 10/22 | 7/22 |
+
+Ongoing tracks explain most of the gain in local link accuracy. For
+example, 231 of the 292 historical Intel cases with no new fragment
+became first-choice hits. Among the other 309, first-choice hits fell
+from 265 to 250. A broader choice especially hurts after a gap. A
+competing person can absorb much of the projected probability of return
+before the correct box is available. Only 6/15, 2/6, 1/15 and 1/8 links
+beyond nine seconds were first in the same row order.
+
+The table below uses the full retrospective search, with all labelled
+non-seed seconds in the denominator. Each cell gives **top-1 percent /
+rival seconds at the gallery's number of claims**. A lower rival count
+can coincide with a larger number of unassigned wrong boxes. Direct
+uses only adjacent links. Weighted uses the measurement model. Both
+uses direct links and weighting.
+
+| Inputs and recordings | Claims | Listwise | All paths | Direct | Weighted | Both |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Intel 025/026 | 5,539 | 72.265 / 180 | 71.487 / 64 | 72.210 / 213 | 71.753 / 122 | 72.869 / 179 |
+| Intel 024 | 7,017 | 51.710 / 36 | 48.748 / 118 | 51.542 / 55 | 51.331 / 49 | 50.476 / 52 |
+| RT 025/026 | 5,145 | 84.623 / 182 | 83.827 / 208 | 83.397 / 200 | 84.541 / 192 | 84.760 / 187 |
+| RT 024 | 7,075 | 78.944 / 18 | 74.837 / 24 | 79.191 / 19 | 76.758 / 23 | 78.759 / 19 |
+
+The extra validity estimate distinguished labelled from unmatched
+endpoints. Its means for these groups were 0.835/0.273 and 0.789/0.237
+for Intel, 0.777/0.180 and 0.725/0.199 for RT. This did not translate
+into consistent gains. With both changes, historical Intel intact
+windows increased from 38.426% to 39.956%, while historical RT declined
+from 57.653% to 57.449%. None of the variants improved ranking,
+continuity and wrong-person exposure together across recordings.
+The [aggregate tables](../benchmarks/results/study/) retain the separate
+first-return and search results including thresholds and error windows.
