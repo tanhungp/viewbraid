@@ -7,7 +7,7 @@ from .download import fetch
 from .model_io import MODELS
 from .retrieval import METHODS as NEW_METHODS
 from .runtime import JOBS, WORK
-from .scoring import FINAL, METHODS
+from .scoring import METHODS
 
 
 def main():
@@ -63,6 +63,11 @@ def main():
         help="Also decode five full R2 histories and diverse alternatives",
     )
     one.add_argument(
+        "--offer-review",
+        action="store_true",
+        help="Offer one optional review of the listwise search, without assuming a response",
+    )
+    one.add_argument(
         "--confirm",
         nargs=6,
         type=int,
@@ -91,18 +96,19 @@ def main():
         from threadpoolctl import threadpool_limits
 
         from .runtime import LAYOUT
-        from .search import private_write, query
+        from .search import check_options, private_write, query
 
         if a.camera not in LAYOUT[a.layout]:
             parser.error("Choose a camera from the selected layout")
-        if (a.paths or a.confirm) and (a.policy != "balanced" or a.method not in ("all", FINAL)):
-            parser.error("Paths and review require the balanced reranked or all setting")
+        try:
+            check_options(a.method, a.policy, a.paths, a.offer_review, a.confirm)
+        except ValueError as exc:
+            parser.error(str(exc))
         if a.out.exists():
             parser.error("Choose a new output path")
         with threadpool_limits(limits=1):
-            private_write(
-                a.out,
-                query(
+            try:
+                result = query(
                     a.recording,
                     a.layout,
                     a.camera,
@@ -113,8 +119,11 @@ def main():
                     a.models,
                     a.paths,
                     a.confirm,
-                ),
-            )
+                    a.offer_review,
+                )
+            except ValueError as exc:
+                parser.error(str(exc))
+            private_write(a.out, result)
         print("Saved private search to", a.out)
     else:
         import shutil

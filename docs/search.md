@@ -112,3 +112,36 @@ This measures elapsed time with a populated detection cache. It includes
 verification and exact-frame crop extraction. It excludes the original
 video indexing. It cannot establish live throughput or memory requirements
 for a substantially longer recording.
+
+## Optional second selection
+
+Use the same 025 example to request a review from the seven-camera
+listwise model. Only the review request is added to the original output.
+No candidate is automatically approved.
+
+```sh
+mtmc search --recording 025 --layout seven --camera 6 --frame 2393 \
+  --box 553 186 633 622 --method listwise --offer-review --out .local/offer.json
+python -c 'import json; print(json.load(open(".local/offer.json")).get("review_request"))'
+```
+
+If candidates exist, each entry in `confirm_options` lists a report
+second, camera and four pixel coordinates. Inspect the indicated frame
+in the authorized recording. To decline, keep the first response. To
+confirm a measured box, repeat the same search with `--confirm` followed
+by its six integers in place of `--offer-review`. Choose a fresh output
+file. There is no stateful update. The command recomputes the offer,
+rejects an ambiguous or missing option and emits a separate `assisted`
+result alongside the unmodified `listwise` result. The assisted response
+excludes the supplied second as `reviewed` and never scores the seed.
+The equivalent Python arguments are `offer_review=True` and
+`confirm=selected_option`.
+
+The request maximizes estimated probability that a different candidate
+could match. The reviewer can only see five suggestions. The assisted
+ranking combines two fresh searches with equal weights in log odds.
+Decision forecasts reuse the single-selection model and may be
+miscalibrated. This optional comparison is retrospective. See the
+[review simulation](review-study.md) for its denominators and limitations.
+Use `python -m scripts.check_feedback` for an offline wiring check with
+a designated test option on 025. That option carries no claim of correctness.

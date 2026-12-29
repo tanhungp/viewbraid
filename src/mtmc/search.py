@@ -7,9 +7,10 @@ from typing import Any
 
 import numpy as np
 
-from . import dense, retrieval
+from . import dense, feedback, retrieval
 from .appearance import Probe
 from .confidence import STATES
+from .confidence import evidence as decision_fields
 from .download import R
 from .fusion import Motion
 from .graph import Graph
@@ -115,6 +116,17 @@ def select_seed(recording, camera, frame, box, cameras, length):
     return Seed(t, camera, np.array(box), v[:256], v[256:])
 
 
+def check_options(method: str, policy: str, with_paths: bool, offer_review: bool, confirm) -> None:
+    """Validate optional command arguments before loading an index."""
+    legacy = method in ("all", FINAL) and policy == "balanced"
+    if with_paths and not legacy:
+        raise ValueError("Paths require balanced reranked or all")
+    if offer_review and method != "listwise":
+        raise ValueError("Use --offer-review with listwise. Balanced R2 already offers review")
+    if confirm is not None and not (legacy or method == "listwise"):
+        raise ValueError("Review requires listwise or the balanced reranked or all setting")
+
+
 class SearchSession:
     """Load one recording and method once. No query, confirmation or score is shared."""
 
@@ -153,18 +165,23 @@ class SearchSession:
         policy: str = "balanced",
         with_paths: bool = False,
         confirm=None,
+        offer_review: bool = False,
     ) -> dict:
         recording, layout, method = self.recording, self.layout, self.method
-        if (confirm is not None or with_paths) and (
-            policy != "balanced" or method not in ("all", FINAL)
-        ):
-            raise ValueError("Paths and review require the balanced R2 model")
+        check_options(method, policy, with_paths, offer_review, confirm)
         o = self.o
         seed = select_seed(recording, camera, frame, box, LAYOUT[layout], o.shape[0])
         review = None
-        probabilities = None
+        offer = None
+        review_key = "listwise" if method == "listwise" else FINAL
+        posterior: dict[str, np.ndarray] = {}
         if self.learned is not None:
             measured, active, probabilities, levels = self.learned.score(Probe(seed, frame))
+            posterior[method] = probabilities
+            if offer_review or confirm is not None:
+                offer = feedback.propose(measured, active, probabilities)
+                if offer is not None:
+                    review = offer.tick
             scores = {method: measured}
             cutoffs = {method: levels}
         else:
@@ -187,25 +204,35 @@ class SearchSession:
                 scores = {method: score}
         methods = METHODS if method == "all" else (method,)
         order = {m: top(scores[m], active) for m in methods}
-        if probabilities is not None:
-            order[method] = (order[method][0], probabilities[:, 0])
         thresholds = {m: cutoffs[m][policy] for m in methods}
         if confirm is not None:
             t, c, *bb = confirm
-            if t != review:
+            if review is None or t != review:
                 raise ValueError("Confirmation does not match the requested review second")
             valid = [
                 j
-                for j in order[FINAL][0][t]
+                for j in order[review_key][0][t]
                 if j >= 0 and o.cam[t, j] == c and o.box[t, j].tolist() == bb
             ]
             if len(valid) != 1:
                 raise ValueError("Confirmation must identify exactly one displayed candidate")
-            scores["assisted"] = rescore_confirmed(index, reranker, scores, active, t, valid[0])
             assisted_active = active.copy()
             assisted_active[t] = False
+            if self.learned is not None:
+                if offer is None:
+                    raise ValueError("No second probe was requested")
+                extra = feedback.second_probe(self.learned, offer, int(valid[0]))
+                pooled = feedback.combine(scores[method], extra, o.good)
+                scores["assisted"] = pooled
+                posterior["assisted"] = self.learned.confidence.predict(
+                    decision_fields(pooled, assisted_active)
+                )
+            else:
+                scores["assisted"] = rescore_confirmed(index, reranker, scores, active, t, valid[0])
             order["assisted"] = top(scores["assisted"], assisted_active)
-            thresholds["assisted"] = cutoffs[FINAL][policy]
+            thresholds["assisted"] = cutoffs[review_key][policy]
+        for m, post in posterior.items():
+            order[m] = (order[m][0], post[:, 0])
         res: dict[str, Any] = {
             "mode": "prefix_replay" if method in retrieval.PREFIX else "retrospective",
             "recording": recording,
@@ -239,13 +266,13 @@ class SearchSession:
                     row[m] = dict(
                         state="returned" if accepted else "unknown", suggestions=suggestions
                     )
-                    if probabilities is not None:
+                    if m in posterior:
                         row[m]["decision"] = dict(
-                            zip(STATES, probabilities[t].tolist(), strict=True)
+                            zip(STATES, posterior[m][t].tolist(), strict=True)
                         )
             res["ticks"].append(row)
         if review is not None:
-            items = res["ticks"][review][FINAL]["suggestions"]
+            items = res["ticks"][review][review_key]["suggestions"]
             res["review_request"] = dict(
                 second=review,
                 frame=review * 30 + 1,
@@ -274,9 +301,16 @@ def query(
     models=MODELS,
     with_paths=False,
     confirm=None,
+    offer_review=False,
 ):
     return SearchSession(recording, layout, method, models).search(
-        cam, frame, box, policy=policy, with_paths=with_paths, confirm=confirm
+        cam,
+        frame,
+        box,
+        policy=policy,
+        with_paths=with_paths,
+        confirm=confirm,
+        offer_review=offer_review,
     )
 
 

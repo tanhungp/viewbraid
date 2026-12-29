@@ -51,6 +51,8 @@ def test_reuse_loads_observations_once_and_does_not_change_a_previous_result(mon
     from .test_association import fake_index
 
     x, seed = fake_index()
+    x.attachment.rows[2] = np.array([[20, 1, 10, 5, 30, 65], [30, 1, 10, 5, 30, 65]])
+    x.attachment.tokens[2] = np.array([12, 12])
     reads = []
 
     def read(recording, cameras):
@@ -72,6 +74,27 @@ def test_reuse_loads_observations_once_and_does_not_change_a_previous_result(mon
     strict = index.search(1, 4, seed.box, policy="strict")
     assert strict["policy"] == "strict" and strict["cutoffs"] != a["cutoffs"]
     assert a["ticks"][0]["seed"] and a["ticks"][1]["listwise"]["decision"]["no_eligible"] == 1.0
+    offered = index.search(1, 4, seed.box, offer_review=True)
+    assert offered["ticks"] == a["ticks"] and "review_request" not in a
+    choice = offered["review_request"]["confirm_options"][0]
+    second = choice[0]
+    assert second >= 2
+    with pytest.raises(ValueError, match="second"):
+        index.search(1, 4, seed.box, confirm=[1, *choice[1:]])
+    with pytest.raises(ValueError, match="displayed"):
+        index.search(1, 4, seed.box, confirm=[second, 99, *choice[2:]])
+    reviewed = index.search(1, 4, seed.box, confirm=choice)
+    assert reviewed["review_request"]["confirmed"] == choice
+    for original, after in zip(a["ticks"], reviewed["ticks"], strict=True):
+        if original.get("seed"):
+            assert original == after
+        else:
+            assert after["listwise"] == original["listwise"]
+            if after["second"] == second:
+                assert after["assisted"] == {"state": "reviewed", "suggestions": []}
+            else:
+                assert sum(after["assisted"]["decision"].values()) == pytest.approx(1.0)
+    assert index.search(1, 4, seed.box) == a
     assert len(reads) == 1
     with pytest.raises(ValueError):
         index.search(1, 4, seed.box, with_paths=True)
