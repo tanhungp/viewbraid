@@ -13,6 +13,7 @@ dependencies = [
     "numpy==2.3.5",
     "scipy==1.17.0",
     "scikit-learn==1.8.0",
+    "threadpoolctl==3.8.0",
     "pillow==13.0.0",
     "openvino==2026.5.1",
 ]
@@ -64,5 +65,5 @@ warn_unused_ignores = true
 exclude = '(^\.local/|^build/|^dist/)'
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "sklearn.*", "openvino.*", "reportlab.*", "pypdfium2.*", "torch.*", "transformers.*"]
+module = ["scipy.*", "sklearn.*", "openvino.*", "reportlab.*", "pypdfium2.*", "torch.*", "transformers.*", "threadpoolctl"]
 ignore_missing_imports = true

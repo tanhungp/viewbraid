@@ -14,7 +14,7 @@ from .scoring import COLUMNS
 MODELS = Path(__file__).parent / "models"
 
 
-def export(model, dest, check_x):
+def export(model, dest, check_x, *, schema=COLUMNS):
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     trees = [r[0].nodes for r in model._predictors]
@@ -31,9 +31,9 @@ def export(model, dest, check_x):
         intercept=model._baseline_prediction.item(),
         features=model.n_features_in_,
         tree=table,
-        schema=np.asarray(COLUMNS),
+        schema=np.asarray(schema),
     )
-    loaded = FrozenTrees(tmp)
+    loaded = FrozenTrees(tmp, schema=schema)
     sample = check_x[:8192]
     np.testing.assert_allclose(
         loaded.decision_function(sample),
@@ -45,9 +45,10 @@ def export(model, dest, check_x):
 
 
 class FrozenTrees:
-    def __init__(self, path):
+    def __init__(self, path, *, schema=COLUMNS):
         with np.load(path, allow_pickle=False) as z:
-            if tuple(z["schema"]) != COLUMNS:
+            self.schema = tuple(str(name) for name in z["schema"])
+            if schema is not None and self.schema != schema:
                 raise ValueError("Model schema mismatch")
             self.intercept = float(z["intercept"])
             self.features = int(z["features"])
