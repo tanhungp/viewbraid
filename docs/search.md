@@ -71,3 +71,44 @@ The checker invokes the installed binary, confirms each seed and frame, maps
 every displayed box back to a measurement, and verifies the winning slot,
 top-five target rank, confidence vector, return state and output permissions.
 Only the checker has access to reference identities.
+
+## Several searches in one recording
+
+Use a session to load the measured observations, fit-free models and
+reusable graph for one recording, layout and method. Each call decodes the
+selected frame and starts with a fresh probe. It never updates another
+query's reference. The session keeps derived features in memory. Rebuild
+it if its input cache or fitted parameters change.
+
+```python
+from pathlib import Path
+
+from threadpoolctl import threadpool_limits
+
+from mtmc.search import SearchSession, private_write
+
+with threadpool_limits(limits=1):
+    session = SearchSession("025", "seven", "listwise")
+    box = [553, 186, 633, 622]
+    result = session.search(camera=6, frame=2393, box=box)
+    strict = session.search(camera=6, frame=2393, box=box, policy="strict")
+
+private_write(Path(".local/balanced.json"), result)
+private_write(Path(".local/strict.json"), strict)
+```
+
+The policy can be changed without rebuilding the index. The interface
+retains the CLI's seed exclusion, unknown results, measured suggestions
+and file permissions. Only the actual research adapter needs an indexed
+recording. For a local timing and independence check, the following command
+uses three recorded rough starts. It compares every output field from a
+fresh search against the retained session and then repeats the first query.
+
+```sh
+python -m scripts.profile_search --method listwise --count 3
+```
+
+This measures elapsed time with a populated detection cache. It includes
+verification and exact-frame crop extraction. It excludes the original
+video indexing. It cannot establish live throughput or memory requirements
+for a substantially longer recording.

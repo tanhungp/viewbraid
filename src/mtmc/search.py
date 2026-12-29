@@ -115,6 +115,154 @@ def select_seed(recording, camera, frame, box, cameras, length):
     return Seed(t, camera, np.array(box), v[:256], v[256:])
 
 
+class SearchSession:
+    """Load one recording and method once. No query, confirmation or score is shared."""
+
+    def __init__(self, recording: str, layout: str, method: str = FINAL, models: Path = MODELS):
+        self.recording = recording
+        self.layout = layout
+        self.method = method
+        self.learned: retrieval.Prepared | None = None
+        self.rate = {"gallery5": 5, "gallery10": 10}.get(method)
+        if method in retrieval.METHODS:
+            cameras = LAYOUT[layout]
+            detector = detector_kind(recording, cameras)
+            directory = Path(models)
+            if directory.resolve() == MODELS.resolve():
+                directory = MODELS / (
+                    "association" if detector == "intel" else "association-rtdetr"
+                )
+            self.o = read_obs(recording, cameras)
+            self.learned = retrieval.prepare(
+                recording, layout, cameras, detector, directory, method, self.o
+            )
+        elif method in (*METHODS, "all"):
+            self.index, self.reranker, self.cutoffs = frozen_index(
+                recording, layout, models, self.rate
+            )
+            self.o = self.index.o
+        else:
+            raise ValueError(f"Unknown method: {method}")
+
+    def search(
+        self,
+        camera: int,
+        frame: int,
+        box,
+        *,
+        policy: str = "balanced",
+        with_paths: bool = False,
+        confirm=None,
+    ) -> dict:
+        recording, layout, method = self.recording, self.layout, self.method
+        if (confirm is not None or with_paths) and (
+            policy != "balanced" or method not in ("all", FINAL)
+        ):
+            raise ValueError("Paths and review require the balanced R2 model")
+        o = self.o
+        seed = select_seed(recording, camera, frame, box, LAYOUT[layout], o.shape[0])
+        review = None
+        probabilities = None
+        if self.learned is not None:
+            measured, active, probabilities, levels = self.learned.score(Probe(seed, frame))
+            scores = {method: measured}
+            cutoffs = {method: levels}
+        else:
+            index = self.index
+            reranker = self.reranker
+            cutoffs = self.cutoffs
+            if self.rate is None:
+                evidence = index.evidence(seed, frame)
+                scores = evidence.rank(reranker)
+                active = evidence.active
+                if method in ("all", FINAL) and policy == "balanced":
+                    review = propose_review(scores, active, seed.t)
+            else:
+                selected = (
+                    attach(seed, frame, recording, index.motion) if (frame - 1) % 30 else seed
+                )
+                score = index.motion.run(index.graph, index.appearance, selected, "multi")[1]
+                active = o.good.copy()
+                active[seed.t] = False
+                scores = {method: score}
+        methods = METHODS if method == "all" else (method,)
+        order = {m: top(scores[m], active) for m in methods}
+        if probabilities is not None:
+            order[method] = (order[method][0], probabilities[:, 0])
+        thresholds = {m: cutoffs[m][policy] for m in methods}
+        if confirm is not None:
+            t, c, *bb = confirm
+            if t != review:
+                raise ValueError("Confirmation does not match the requested review second")
+            valid = [
+                j
+                for j in order[FINAL][0][t]
+                if j >= 0 and o.cam[t, j] == c and o.box[t, j].tolist() == bb
+            ]
+            if len(valid) != 1:
+                raise ValueError("Confirmation must identify exactly one displayed candidate")
+            scores["assisted"] = rescore_confirmed(index, reranker, scores, active, t, valid[0])
+            assisted_active = active.copy()
+            assisted_active[t] = False
+            order["assisted"] = top(scores["assisted"], assisted_active)
+            thresholds["assisted"] = cutoffs[FINAL][policy]
+        res: dict[str, Any] = {
+            "mode": "prefix_replay" if method in retrieval.PREFIX else "retrospective",
+            "recording": recording,
+            "cameras": list(LAYOUT[layout]),
+            "policy": policy,
+            "cutoffs": thresholds,
+            "seed": dict(camera=camera, frame=frame, xyxy=list(box), second=seed.t),
+            "ticks": [],
+        }
+        for t in range(o.shape[0]):
+            row: dict[str, Any] = dict(second=t, frame=30 * t + 1)
+            if t == seed.t:
+                row["seed"] = True
+            elif method in retrieval.PREFIX and t < seed.t:
+                row[method] = dict(state="before_selection", suggestions=[])
+            else:
+                for m, (ix, conf) in order.items():
+                    if m == "assisted" and t == review:
+                        row[m] = dict(state="reviewed", suggestions=[])
+                        continue
+                    accepted = bool(ix[t, 0] >= 0 and conf[t] >= thresholds[m])
+                    suggestions = [
+                        dict(
+                            camera=int(o.cam[t, j]),
+                            xyxy=o.box[t, j].astype(int).tolist(),
+                            score=float(scores[m][t, j]),
+                        )
+                        for j in ix[t]
+                        if j >= 0
+                    ]
+                    row[m] = dict(
+                        state="returned" if accepted else "unknown", suggestions=suggestions
+                    )
+                    if probabilities is not None:
+                        row[m]["decision"] = dict(
+                            zip(STATES, probabilities[t].tolist(), strict=True)
+                        )
+            res["ticks"].append(row)
+        if review is not None:
+            items = res["ticks"][review][FINAL]["suggestions"]
+            res["review_request"] = dict(
+                second=review,
+                frame=review * 30 + 1,
+                confirm_options=[[review, v["camera"], *v["xyxy"]] for v in items],
+                confirmed=list(confirm) if confirm is not None else None,
+            )
+        if with_paths:
+            from .routes import describe, paths
+
+            if policy != "balanced":
+                raise ValueError("Paths were evaluated with the balanced R2 policy only")
+            res["paths"] = describe(
+                o, *paths(index, seed, active, scores[FINAL], cutoffs[FINAL]["balanced"])
+            )
+        return res
+
+
 def query(
     recording,
     layout,
@@ -127,114 +275,9 @@ def query(
     with_paths=False,
     confirm=None,
 ):
-    if (confirm is not None or with_paths) and (
-        policy != "balanced" or method not in ("all", FINAL)
-    ):
-        raise ValueError("Paths and review require the balanced R2 model")
-    review = None
-    probabilities = None
-    if method in retrieval.METHODS:
-        cameras = LAYOUT[layout]
-        detector = detector_kind(recording, cameras)
-        directory = Path(models)
-        if directory.resolve() == MODELS.resolve():
-            directory = MODELS / ("association" if detector == "intel" else "association-rtdetr")
-        o = read_obs(recording, cameras)
-        seed = select_seed(recording, cam, frame, box, cameras, o.shape[0])
-        measured, active, probabilities, levels = retrieval.score(
-            recording, layout, cameras, detector, directory, method, o, Probe(seed, frame)
-        )
-        scores = {method: measured}
-        cutoffs = {method: levels}
-    else:
-        rate = {"gallery5": 5, "gallery10": 10}.get(method)
-        index, reranker, cutoffs = frozen_index(recording, layout, models, rate)
-        seed = select(recording, cam, frame, box, index)
-        o = index.o
-        if rate is None:
-            evidence = index.evidence(seed, frame)
-            scores = evidence.rank(reranker)
-            active = evidence.active
-            if method in ("all", FINAL) and policy == "balanced":
-                review = propose_review(scores, active, seed.t)
-        else:
-            selected = attach(seed, frame, recording, index.motion) if (frame - 1) % 30 else seed
-            score = index.motion.run(index.graph, index.appearance, selected, "multi")[1]
-            active = o.good.copy()
-            active[seed.t] = False
-            scores = {method: score}
-    methods = METHODS if method == "all" else (method,)
-    order = {m: top(scores[m], active) for m in methods}
-    if probabilities is not None:
-        order[method] = (order[method][0], probabilities[:, 0])
-    thresholds = {m: cutoffs[m][policy] for m in methods}
-    if confirm is not None:
-        t, c, *bb = confirm
-        if t != review:
-            raise ValueError("Confirmation does not match the requested review second")
-        valid = [
-            j
-            for j in order[FINAL][0][t]
-            if j >= 0 and o.cam[t, j] == c and o.box[t, j].tolist() == bb
-        ]
-        if len(valid) != 1:
-            raise ValueError("Confirmation must identify exactly one displayed candidate")
-        scores["assisted"] = rescore_confirmed(index, reranker, scores, active, t, valid[0])
-        assisted_active = active.copy()
-        assisted_active[t] = False
-        order["assisted"] = top(scores["assisted"], assisted_active)
-        thresholds["assisted"] = cutoffs[FINAL][policy]
-    res = {
-        "mode": "prefix_replay" if method in retrieval.PREFIX else "retrospective",
-        "recording": recording,
-        "cameras": list(LAYOUT[layout]),
-        "policy": policy,
-        "cutoffs": thresholds,
-        "seed": dict(camera=cam, frame=frame, xyxy=list(box), second=seed.t),
-        "ticks": [],
-    }
-    for t in range(o.shape[0]):
-        row: dict[str, Any] = dict(second=t, frame=30 * t + 1)
-        if t == seed.t:
-            row["seed"] = True
-        elif method in retrieval.PREFIX and t < seed.t:
-            row[method] = dict(state="before_selection", suggestions=[])
-        else:
-            for m, (ix, conf) in order.items():
-                if m == "assisted" and t == review:
-                    row[m] = dict(state="reviewed", suggestions=[])
-                    continue
-                accepted = bool(ix[t, 0] >= 0 and conf[t] >= thresholds[m])
-                suggestions = [
-                    dict(
-                        camera=int(o.cam[t, j]),
-                        xyxy=o.box[t, j].astype(int).tolist(),
-                        score=float(scores[m][t, j]),
-                    )
-                    for j in ix[t]
-                    if j >= 0
-                ]
-                row[m] = dict(state="returned" if accepted else "unknown", suggestions=suggestions)
-                if probabilities is not None:
-                    row[m]["decision"] = dict(zip(STATES, probabilities[t].tolist(), strict=True))
-        res["ticks"].append(row)
-    if review is not None:
-        items = res["ticks"][review][FINAL]["suggestions"]
-        res["review_request"] = dict(
-            second=review,
-            frame=review * 30 + 1,
-            confirm_options=[[review, v["camera"], *v["xyxy"]] for v in items],
-            confirmed=list(confirm) if confirm is not None else None,
-        )
-    if with_paths:
-        from .routes import describe, paths
-
-        if policy != "balanced":
-            raise ValueError("Paths were evaluated with the balanced R2 policy only")
-        res["paths"] = describe(
-            o, *paths(index, seed, active, scores[FINAL], cutoffs[FINAL]["balanced"])
-        )
-    return res
+    return SearchSession(recording, layout, method, models).search(
+        cam, frame, box, policy=policy, with_paths=with_paths, confirm=confirm
+    )
 
 
 def private_write(dest, data):
