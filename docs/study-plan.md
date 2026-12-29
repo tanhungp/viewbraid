@@ -77,3 +77,33 @@ inputs, per-query timelines, features, labels and identity keys in ignored priva
 storage. Store aggregate summaries, numerical association parameters and file
 digests only. The inference API receives an observation set and a timed rectangle,
 never a label or participant number. Do not publish or relicense the repository.
+
+## Matched route and recovery checks
+
+For the released gallery, use precisely its generic cross-camera edge variant
+in place of its topology branch, including the edge from the selection.
+The motion tracker, candidate mask, restart horizon, original appearance,
+refresh calculation, within-camera edges and policy remain fixed. For the learned
+model also isolate camera-pair geometry and timing from generic appearance
+and within-view motion. Keep the same session order, query set and report times.
+Use whole recordings in every partition, with no frame-wise random split.
+Report training sensitivity to a one-second offset on the single camera with
+an earlier timestamp in 000. The primary alignment remains frame-relative.
+
+Scan each side of a query independently. Score ordinary gaps starting at the
+first label after at least two blank seconds. Score identity recovery on the
+five samples **after** the first accepted rival in a run. Keep all complete
+windows as well as the subset with at least one target label, and show whether
+a matching detection was available. Use both shared gallery10 windows and
+method-specific windows. Count coverage, wrong seconds, rival seconds,
+unmatched seconds, abstentions and same-rival runs. Separate four-view gaps
+with positive evidence in withheld cameras from globally unlabelled gaps.
+
+The earlier motion report used successful detector clicks. Its seven-camera
+gallery had 182 eligible natural returns with 85.2% raw recovery by five
+seconds. After a wrong-person return it had 15 runs with full follow-up, of
+which eight had a labelled target. The top five found the target in eight
+runs and rank one in one. The later rough-box comparison uses a different
+population and error eligibility rule. In the published gallery10 row, 171
+of 213 natural returns and 17 of 65 visible-again mistake windows had a top-1
+hit. Keep these protocols separate.

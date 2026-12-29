@@ -1,0 +1,18 @@
+{
+  "metadata/tracking_brief_occlusions_test.csv": {
+    "bytes": 110979,
+    "sha256": "5e426fba9c129250b459ac41319c00997402a84388d5962db194a7519a46efe2"
+  },
+  "metadata/tracking_brief_occlusions_train.csv": {
+    "bytes": 36593,
+    "sha256": "d34b632b05026bbc2f41c3910d674d215fa4b930f63023f6efab81023796ec9b"
+  },
+  "metadata/tracking_multiple_people_occlusions_test.csv": {
+    "bytes": 19867,
+    "sha256": "2b214a53aa12049c8adbea90ef326d42241e5e173a00aa059cec107a75b856ed"
+  },
+  "metadata/tracking_multiple_people_occlusions_train.csv": {
+    "bytes": 3849,
+    "sha256": "e646817fbeca3c12e8414480e41f7c3633a3715b1e946b2993bcd9d43762725f"
+  }
+}
