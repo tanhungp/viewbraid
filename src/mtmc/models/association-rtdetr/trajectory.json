@@ -1,0 +1,55 @@
+{
+  "detector": "5650961749fa93567c0d46fc7f43ea4f9e914107-bilinear-rgb-640-v1",
+  "fit": {
+    "converged": true,
+    "evaluations": 221,
+    "l2": 10.0,
+    "objective": 23747.99966197083,
+    "reason": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "steps": 202
+  },
+  "settings": {
+    "neighbors": 128,
+    "temperature": 12.0
+  },
+  "training": [
+    "000",
+    "004"
+  ],
+  "trajectory": {
+    "edge": {
+      "camera_stay": 2.15317494118709,
+      "camera_to_measurement": -0.5427813514189437,
+      "colour": -0.4889992798527536,
+      "crowding": -0.5589039222458834,
+      "displacement": -0.9580422028599092,
+      "distance": 0.22547753706840087,
+      "measurement_to_camera": 0.2004222913027994,
+      "outside_stay": 0.004278602499205654,
+      "pair_evidence": 0.20653833590913676,
+      "same_camera": 1.7020296935683839,
+      "same_token": 0.7296227053177948,
+      "same_view": -0.1974666758818233,
+      "size_change": 1.3052776144745024,
+      "spatial_evidence": 0.666697027489316,
+      "track_visual": 1.9964869656374051,
+      "two_measurements": -0.9935834843585414,
+      "visual": 0.7063442206210674
+    },
+    "memory": true,
+    "node": {
+      "colour": -0.7760132395946711,
+      "crop": 1.9315742050372426,
+      "detector": 3.4823901752485926,
+      "distractor": -1.1133333639588456,
+      "layer_1": -1.1433843587288208,
+      "layer_2": 0.3959325729013816,
+      "layer_3": 1.4268468488706554,
+      "local": 0.11245284150348314,
+      "measurement": -2.227807988272513,
+      "mixed": -3.136684613369279,
+      "overlap": 1.5668051777244751,
+      "reference": 4.105283157269288
+    }
+  }
+}

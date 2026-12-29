@@ -1,0 +1,34 @@
+{
+  "counts": {
+    "000_four": {
+      "candidates": 1614,
+      "labelled": 1210,
+      "rough": 24,
+      "starts": 72
+    },
+    "000_seven": {
+      "candidates": 3729,
+      "labelled": 2509,
+      "rough": 24,
+      "starts": 72
+    },
+    "004_four": {
+      "candidates": 1668,
+      "labelled": 1210,
+      "rough": 24,
+      "starts": 72
+    },
+    "004_seven": {
+      "candidates": 3967,
+      "labelled": 2662,
+      "rough": 24,
+      "starts": 72
+    }
+  },
+  "detector": "5650961749fa93567c0d46fc7f43ea4f9e914107-bilinear-rgb-640-v1",
+  "training": [
+    "000",
+    "004"
+  ],
+  "vision": false
+}

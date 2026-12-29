@@ -1,0 +1,9 @@
+{
+  "detector": "intel",
+  "identity_examples": 337626,
+  "measurements": 6884,
+  "training": [
+    "000",
+    "004"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "counts": {
+    "000_four": {
+      "candidates": 1995,
+      "labelled": 652,
+      "rough": 24,
+      "starts": 60
+    },
+    "000_seven": {
+      "candidates": 3515,
+      "labelled": 1605,
+      "rough": 24,
+      "starts": 60
+    },
+    "004_four": {
+      "candidates": 1647,
+      "labelled": 919,
+      "rough": 24,
+      "starts": 72
+    },
+    "004_seven": {
+      "candidates": 3369,
+      "labelled": 1908,
+      "rough": 24,
+      "starts": 72
+    }
+  },
+  "detector": "intel",
+  "training": [
+    "000",
+    "004"
+  ],
+  "vision": true
+}

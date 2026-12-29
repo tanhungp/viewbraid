@@ -1,0 +1,61 @@
+{
+  "detector": "intel",
+  "fit": {
+    "converged": true,
+    "evaluations": 143,
+    "l2": 10.0,
+    "objective": 20800.475178257617,
+    "reason": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "steps": 135
+  },
+  "parameters": {
+    "edge": {
+      "colour": 0.1644281578986562,
+      "crowding": -0.7911419573139342,
+      "displacement": -0.1998751073461724,
+      "distance": -0.5267852135324456,
+      "pair_evidence": 0.10465889790329341,
+      "same_camera": -0.2219512488349793,
+      "same_token": 1.5355317386836755,
+      "same_view": -0.2219512488349793,
+      "size_change": 0.5872509501523786,
+      "spatial_evidence": 0.7904822328968719,
+      "track_visual": 0.864733191132474,
+      "two_measurements": 0.06959500768366361,
+      "visual": 3.9947475810388053
+    },
+    "memory": false,
+    "node": {
+      "coherence": -3.8207992427140223,
+      "colour": 0.49831553168634757,
+      "colour_centered": -0.10517752787743441,
+      "colour_joint": 0.008599143001418617,
+      "colour_lead": 1.126054782878116,
+      "colour_pooled": -0.8195980727142954,
+      "colour_pooled_lead": -0.45180265126584085,
+      "colour_seed_mix": -0.5614439850711175,
+      "competition": -1.2389663229788916,
+      "elapsed": 0.032108203447094454,
+      "height": -0.004086586519724856,
+      "intel": -0.5723903561593873,
+      "intel_centered": 0.972626093662941,
+      "intel_joint": 1.7883958684580128,
+      "intel_lead": -0.2200837759408722,
+      "intel_pooled": -0.8743429999955323,
+      "intel_pooled_lead": 0.7482719572008869,
+      "intel_seed_mix": 3.851944941253803,
+      "measurement": 0.3379455017223662,
+      "overlap": 0.2482873477256512,
+      "proportion": 0.22435066148519944,
+      "quality": 0.008798732943636246,
+      "same_camera": -0.42313911145352684,
+      "scale_change": 0.2272878046693491,
+      "track_length": -0.872239630119202,
+      "track_support": -0.8596635948472732
+    }
+  },
+  "recordings": [
+    "000",
+    "004"
+  ]
+}

@@ -19,6 +19,7 @@ data/raw/
 *.npz
 !src/mtmc/models/*.npz
 !src/mtmc/models/association*/*.npz
+!benchmarks/frozen/**/*.npz
 *.safetensors
 *.pth
 *.ckpt

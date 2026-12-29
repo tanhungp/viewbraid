@@ -1,0 +1,9 @@
+{
+  "detector": "5650961749fa93567c0d46fc7f43ea4f9e914107-bilinear-rgb-640-v1",
+  "identity_examples": 544504,
+  "measurements": 7696,
+  "training": [
+    "000",
+    "004"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "detector": "5650961749fa93567c0d46fc7f43ea4f9e914107-bilinear-rgb-640-v1",
+  "fit": {
+    "converged": true,
+    "evaluations": 135,
+    "l2": 10.0,
+    "objective": 22134.973980691364,
+    "reason": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "steps": 127
+  },
+  "parameters": {
+    "edge": {
+      "colour": 0.42741904115507184,
+      "crowding": -0.19197137077609766,
+      "displacement": -1.254285383660978,
+      "distance": -0.2701450449764854,
+      "pair_evidence": 0.1296076470584114,
+      "same_camera": 0.507159778412751,
+      "same_token": 1.2030909793236462,
+      "same_view": 0.507159778412751,
+      "size_change": 1.3629590490180046,
+      "spatial_evidence": 0.9129682888584275,
+      "track_visual": 0.7808495378248322,
+      "two_measurements": 0.5799708899368736,
+      "visual": 2.8342185964064948
+    },
+    "memory": false,
+    "node": {
+      "coherence": -3.0600874385325887,
+      "colour": 0.6947925476221749,
+      "colour_centered": 0.35405742447459704,
+      "colour_joint": -0.4224004633685438,
+      "colour_lead": -0.20747749245359204,
+      "colour_pooled": -0.20051391846652977,
+      "colour_pooled_lead": 0.37931454659271285,
+      "colour_seed_mix": -0.9029858058950749,
+      "competition": -0.8713268648278112,
+      "elapsed": 0.02546454180043328,
+      "height": 0.09782100937599726,
+      "intel": -0.8153443625005781,
+      "intel_centered": 3.1698128008113247,
+      "intel_joint": 1.5403801892155575,
+      "intel_lead": -0.3334490253370685,
+      "intel_pooled": -0.862018848612067,
+      "intel_pooled_lead": 0.8358751410393753,
+      "intel_seed_mix": 2.4272132668422812,
+      "measurement": -2.8408071986619516,
+      "overlap": 0.5512176616965053,
+      "proportion": -0.07661779027562733,
+      "quality": 0.28005952987613375,
+      "same_camera": -0.14967195382437554,
+      "scale_change": 0.16842929236086812,
+      "track_length": -0.5914209135873115,
+      "track_support": -0.07949979632173736
+    }
+  },
+  "recordings": [
+    "000",
+    "004"
+  ]
+}

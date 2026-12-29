@@ -1,0 +1,65 @@
+{
+  "detector": "5650961749fa93567c0d46fc7f43ea4f9e914107-bilinear-rgb-640-v1",
+  "fit": {
+    "converged": true,
+    "evaluations": 271,
+    "l2": 10.0,
+    "objective": 21688.599218624768,
+    "reason": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "steps": 246
+  },
+  "parameters": {
+    "edge": {
+      "camera_stay": 1.3192307117345232,
+      "camera_to_measurement": -0.5823701599179263,
+      "colour": 0.4128805642658971,
+      "crowding": -0.20343005838340442,
+      "displacement": -1.2749520016950908,
+      "distance": -0.03696504233654944,
+      "measurement_to_camera": 0.5903131701785759,
+      "outside_stay": -0.0011937251978862149,
+      "pair_evidence": 0.22270975485086061,
+      "same_camera": 1.729895584582149,
+      "same_token": 1.1882609795422023,
+      "same_view": -0.4364147249405423,
+      "size_change": 1.3402947945083092,
+      "spatial_evidence": 0.9159680783471924,
+      "track_visual": 0.8384386394796508,
+      "two_measurements": -0.34181616458964537,
+      "visual": 2.695537344181223
+    },
+    "memory": true,
+    "node": {
+      "coherence": -2.917958759574994,
+      "colour": 0.680296102210842,
+      "colour_centered": 0.36058822967514365,
+      "colour_joint": -0.43298196976608316,
+      "colour_lead": -0.27539462833368006,
+      "colour_pooled": -0.05952112363358343,
+      "colour_pooled_lead": 0.2886316747380326,
+      "colour_seed_mix": -0.8319013442989688,
+      "competition": -0.8382517776155837,
+      "elapsed": 0.03257724705189964,
+      "height": 0.08064437606645954,
+      "intel": -0.7949546769765307,
+      "intel_centered": 3.14062615812096,
+      "intel_joint": 1.4892199297685818,
+      "intel_lead": -0.3373905185122285,
+      "intel_pooled": -0.8624304198949831,
+      "intel_pooled_lead": 0.8561850079627277,
+      "intel_seed_mix": 2.422518278771862,
+      "measurement": 1.0744284801225128,
+      "overlap": 0.5835630595212118,
+      "proportion": -0.10155938442141497,
+      "quality": 0.30480801274192926,
+      "same_camera": -0.15677282030129946,
+      "scale_change": 0.17615905053198433,
+      "track_length": -0.5820110623206175,
+      "track_support": -0.16638113667577123
+    }
+  },
+  "recordings": [
+    "000",
+    "004"
+  ]
+}
