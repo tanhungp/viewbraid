@@ -62,14 +62,20 @@ class FrozenTrees:
         score = np.full(len(x), self.intercept)
         row = np.arange(len(x))
         for nodes in self.tree:
+            # Index only the needed column per branch. Repeating all six columns
+            # per edge and tree level dominated memory traffic on dense graphs.
+            feature = nodes[:, 0].astype(int)
+            threshold = nodes[:, 1]
+            leaf = nodes[:, 5] > 0
+            index = np.arange(len(nodes))
+            left = np.where(leaf, index, nodes[:, 2].astype(int))
+            right = np.where(leaf, index, nodes[:, 3].astype(int))
             idx = np.zeros(len(x), int)
             for _ in range(len(nodes) + 1):
-                q = nodes[idx]
-                leaf = q[:, 5] > 0
-                if leaf.all():
+                if leaf[idx].all():
                     break
-                nxt = np.where(x[row, q[:, 0].astype(int)] <= q[:, 1], q[:, 2], q[:, 3])
-                idx = np.where(leaf, idx, nxt).astype(int)
+                test = x[row, feature[idx]] <= threshold[idx]
+                idx = np.where(test, left[idx], right[idx])
             else:
                 raise ValueError("Cycle in tree")
             score += nodes[idx, 4]
