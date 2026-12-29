@@ -41,3 +41,23 @@ The original [decision](decision.md) and all fitted parameters remain frozen.
 These requests reuse recordings and people. They probe a selection bias
 in the original benchmark and add no new test days. A high score can
 still reflect repeated views of one source or a few stationary subjects.
+
+## Reproduction
+
+The [study guide](replicate-study.md) includes the new draws and pipeline
+stage. This stage uses the frozen parameters under `benchmarks/frozen/`
+even if another run root is specified. The original study and continuity
+outputs allow a separate parity check. Use the original environment for
+the following checks. Historical starts are not part of model training.
+
+```sh
+python -m benchmarks.source_views verify --panels historical
+MTMC_CACHE="$PWD/.local/rtdetr" MTMC_RUN="$PWD/.local/alt" \
+  python -m benchmarks.source_views verify --panels historical --detector rtdetr
+```
+
+The checker compares the first original rough start in each historical
+session through the reduced and full pipelines. It checks every non-seed
+rank, first box, rival flag and decision statistic before calibration.
+The aggregate tables mark the new rows with `comparison=source_views`.
+The JSON archive also retains `by_camera`, `by_recording` and `balanced`.

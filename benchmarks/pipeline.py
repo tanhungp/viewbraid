@@ -16,6 +16,7 @@ STAGES = (
     "score",
     "variants",
     "continuity",
+    "source_views",
     "report",
     "diagnose",
     "events",
@@ -128,12 +129,14 @@ def execute(
                 )
     if stage == "calibrate" and "seven" in layouts:
         run("continuity", "fit", "--root", root, "--detector", detector)
-    if stage == "continuity":
+    if stage in ("continuity", "source_views"):
         if "seven" not in layouts:
-            raise ValueError("The continuation experiment uses seven cameras")
+            raise ValueError(f"{stage} uses seven cameras")
+        if stage == "source_views" and "development" in panels:
+            raise ValueError("Source views cover only the four evaluation panels")
         for operation in ("score", "report"):
             run(
-                "continuity",
+                stage,
                 operation,
                 "--root",
                 root,
@@ -141,7 +144,7 @@ def execute(
                 detector,
                 *selected,
                 "--out",
-                where / "continuity",
+                where / stage,
             )
     if stage == "diagnose":
         run(

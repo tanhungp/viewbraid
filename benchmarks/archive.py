@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 DEFAULT = Path("benchmarks/results/study")
-GROUPS = ("main", "quality", "transport", "projection", "prefix", "continuity")
+GROUPS = ("main", "quality", "transport", "projection", "prefix", "continuity", "source_views")
 PANELS = ("primary", "same_day", "development", "historical", "stress")
 SINGLES = ("006", "007", "001", "002", "025", "026")
 DETECTORS = ("intel", "rtdetr")
@@ -36,6 +36,8 @@ def expected() -> list[str]:
                 )
             for layout in LAYOUTS:
                 for kind in (*GROUPS, "drift", "selectivity"):
+                    if kind == "source_views" and (layout != "seven" or label == "development"):
+                        continue
                     if kind == "continuity" and layout != "seven":
                         continue
                     if kind == "projection" and (
@@ -118,6 +120,30 @@ def validate(data: dict) -> None:
         parts = path.split("/")
         if len(parts) == 3 and parts[1] in GROUPS:
             check_panel(panel)
+        if len(parts) == 3 and parts[1] == "source_views":
+            for group in ("by_camera", "by_recording"):
+                for method, row in panel["methods"].items():
+                    for k in (
+                        "queries",
+                        "visible",
+                        "elapsed",
+                        "possible",
+                        "top1",
+                        "top5",
+                        "accepted",
+                        "rival",
+                    ):
+                        if (
+                            sum(m["methods"][method][k] for m in panel[group].values())
+                            != row["all"][k]
+                        ):
+                            raise ValueError(f"Invalid starting view total for {path}/{method}/{k}")
+            if parts[0] == "intel":
+                for key, item in panel["by_camera"].items():
+                    peer = data["rtdetr/source_views/" + parts[2]]["by_camera"][key]
+                    for k in ("queries", "visible", "elapsed", "windows"):
+                        if item["methods"]["gallery10"][k] != peer["methods"]["gallery10"][k]:
+                            raise ValueError(f"Changed starting camera population for {path}")
     for sensor in DETECTORS:
         for label in PANELS:
             for layout in LAYOUTS:

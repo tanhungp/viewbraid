@@ -136,6 +136,7 @@ run one panel at a time. `score` writes the private multi-method query files.
 restored calibration, even for development.
 
 ```sh
+python -m benchmarks.source_draws --panels primary same_day historical stress
 for sensor in intel rtdetr
 do
   for stage in score variants report diagnose continuity
@@ -143,6 +144,8 @@ do
     python -m benchmarks.pipeline "$stage" --detector "$sensor" \
       --panels development historical stress primary same_day
   done
+  python -m benchmarks.pipeline source_views --detector "$sensor" \
+    --panels primary same_day historical stress
   python -m benchmarks.pipeline events --detector "$sensor" --panels primary same_day
   python -m benchmarks.pipeline outages --detector "$sensor" --panels historical primary same_day
 done
@@ -172,6 +175,7 @@ python -m benchmarks.projection report --panels historical stress \
 | Relative to `.local/reports` | Purpose |
 | --- | --- |
 | `intel/main` and `rtdetr/main` | Recording and pooled rankings, policies, coverage and recovery |
+| `{sensor}/source_views` | Additional starts from every eligible camera and per-source breakdowns |
 | `{sensor}/prefix` | After-selection ticks shared by forward and retrospective methods |
 | `{sensor}/quality` | Measurement validity versus identity accuracy |
 | `{sensor}/transport` | Link representation, assignment and effect on retrieval |
@@ -214,7 +218,8 @@ python -m benchmarks.archive verify --archive .local/aggregates
 ```
 
 In the rankings table, rows marked `prefix` compare methods only on ticks
-after selection. Other groups use both directions. Each chosen method
+after selection. Other groups use both directions. The source_views group uses its own
+starting distribution and must be interpreted separately. Each chosen method
 receives four rows in the claims table. `policy` and `strict_policy` are
 fixed operating points. `matched` and `matched_per_query` select a number
 of returns retrospectively over the panel or per seed. Selectivity curves
