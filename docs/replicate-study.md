@@ -19,6 +19,7 @@ export MTMC_CACHE="$PWD/.local/cache"
 export MTMC_RUN="$PWD/.local/replication"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m benchmarks.freeze verify
+python -m benchmarks.archive verify
 pytest -q
 pre-commit run --all-files
 mtmc handoff --layout seven --exit 6 553 186 633 622
@@ -155,7 +156,7 @@ numerical arrays and choices before attributing a hash difference to a model.
 The comparison command first verifies both manifests. It accepts that
 single default and the references to its verified digest, JSON formatting
 and lossless changes in array storage. It exits with an error for any
-other difference, including a changed cutoff or precision. Tiny optimizer
+other difference, including a changed cutoff or precision. The [refit receipt](../benchmarks/results/refit.json) records 55 identical files and ten equivalent metadata files, with every fitted value unchanged. Tiny optimizer
 differences across hosts can affect exact coefficients.
 
 ## Score and report from restored models
@@ -183,6 +184,8 @@ do
   python -m benchmarks.pipeline feedback --detector "$sensor" --panels historical stress
   python -m benchmarks.pipeline arrival_fit --detector "$sensor"
   python -m benchmarks.pipeline arrival --detector "$sensor" --panels historical stress
+  python -m benchmarks.pipeline competition_fit --detector "$sensor"
+  python -m benchmarks.pipeline competition --detector "$sensor" --panels historical stress
   python -m benchmarks.pipeline events --detector "$sensor" --panels primary same_day
   python -m benchmarks.pipeline outages --detector "$sensor" --panels historical primary same_day
 done
@@ -218,6 +221,7 @@ python -m benchmarks.projection report --panels historical stress \
 | `{sensor}/quality` | Measurement validity versus identity accuracy |
 | `{sensor}/transport` | Link representation, assignment and effect on retrieval |
 | `{sensor}/continuity` | Seven-camera pooling weighted by possible within-track switches |
+| `{sensor}/competition`, `{sensor}/competition_views` | Co-visible alternatives on original and expanded starts, previously seen sessions only |
 | `{sensor}/arrival` | Exploratory first-return distribution over all future measured boxes and controls |
 | `{sensor}/feedback` | One optional confirmation on seen recordings and automatic or adverse controls |
 | `{sensor}/drift` | Same-rival and any-error intervals, participant influence |
@@ -279,3 +283,25 @@ and `own_mistake` from each method's own returned boxes. The separate
 [feedback](review-study.md) table uses the unassisted listwise search as
 its reference. All rows omit the review tick and some omit the five
 seconds around it. Do not pool those populations.
+
+The [competing-source study](competition.md) fits its own choice odds
+on the two training recordings and calibrates on 020. The report stage
+reads the study and expanded-start caches and uses only the previously
+seen panels. The JSON diagnostics retain solver convergence, matched
+source counts and all outcomes on common worst intervals. In the CSVs,
+look up its comparison rows under `main` for original starts and
+`source_views` or `source_robustness` for expanded starts. The archive
+checks all of these controls before dropping redundant CSV rows.
+
+## Rebuild the private report
+
+From the repository root, choose a new output file. The report describes
+the committed study, including its fixed editorial conclusions. Do not
+use that text to characterize a different set of measurements.
+
+```sh
+uv run --frozen --group report python -m scripts.report --out .local/study.pdf
+```
+
+The PDF reads the verified archive and the indexed-query timing receipt.
+It contains aggregate results and references. No study input is required.

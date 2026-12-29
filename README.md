@@ -1,42 +1,70 @@
 # Multi-camera tracking
 
-Private research on reconstructing a selected subject's earlier and later
-observations across cameras, including time outside coverage. The seed is a
-single rectangle on a source frame. A missing measurement stays unknown.
+Given one rectangle in a video frame, find measured observations of that
+person earlier and later across synchronized cameras. The search can return a
+box, rank alternatives or report an unknown location. It can use overlapping
+views, uncertain local tracks and learned camera transitions. This is a
+private research project using the consented CHIRLA benchmark.
 
-## Setup
+**Start with the [results and limitations](docs/results.md).** The
+preselected ranker lost to the frozen gallery on the separate date
+(56.222% versus 58.887%). The strongest secondary result paired RT-DETRv2
+report measurements with the association model (84.909% versus 77.778%
+for the gallery on the same boxes). A broader start distribution exposed
+multi-minute wrong-person runs. This remains a research comparison.
 
-Use Python 3.12, uv, FFmpeg and ffprobe 7.1.6. The package pins the model
-runtime and Python scientific stack used by the source study.
+## Quick start without video
+
+Use Python 3.12 and [uv](https://docs.astral.sh/uv/). To restore the
+private transfer, first run `git clone MTMC-Research.bundle multi_camera_tracking`
+and change into that directory. The original Mac checkout needs no clone.
 
 ```sh
 uv sync --frozen
+uv run --frozen python -m benchmarks.freeze verify
+uv run --frozen python -m benchmarks.archive verify
 uv run --frozen pytest -q
-uv run --frozen mtmc --help
-uv run --frozen pre-commit run --all-files
+uv run --frozen mtmc handoff --layout seven --exit 6 553 186 633 622
 ```
 
-Read the [study plan](docs/study-plan.md), [data notes](data/README.md)
-and [usage terms](docs/handover/notices.md) before downloading anything.
-See [the reproduction guide](docs/reproduction.md) and [the example](examples/search.sh).
-The [original aggregate measurements](benchmarks/published/) and
-[original evaluation contract](docs/handover/evaluation.md) are preserved.
-The tag `baseline-v2` retains the original runnable source layout. The
-[handover folder](docs/handover/) is historical and describes the larger private archive.
+The last command ranks likely next views given a departure. It does not
+claim a sighting. The [aggregate tables](benchmarks/results/study/) and
+their checksums are included. To rebuild the study PDF from those tables
+use `uv run --frozen --group report python -m scripts.report --out .local/study.pdf`
+with a new output path.
+
+## Reproduce or search
+
+* Follow the [replication guide](docs/replicate-study.md) for the small
+  two-session replay, alternate detector overlay, full corpus, independently
+  refitted models and all comparisons. It gives the required cache variables
+  and FFmpeg 7.1.6 commands. Read the [data terms](data/README.md) first.
+* See [one-box search and optional confirmation](docs/search.md) for the
+  CLI and reusable Python session. After indexing 025, run
+  `./examples/retrieve.sh listwise .local/query.json`. The prefix variant
+  uses evidence available through each report. It is evaluated in replay.
+* Read [the original reproduction](docs/reproduction.md), [study plan](docs/study-plan.md),
+  [decision lock](docs/decision.md), [research critique](docs/research.md)
+  and [method notes](docs/association.md). Tag `baseline-v2` preserves the
+  imported source layout. Tag `study-v1-lock` marks the primary decision.
+* For changes, follow the [contribution guide](CONTRIBUTING.md) and run
+  `uv run --frozen pre-commit run --all-files`.
 
 ## Layout
 
 | Directory | Contents |
 | --- | --- |
-| `src/mtmc/` | Package, command line, inference and CHIRLA adapters |
-| `src/mtmc/manifests/` | Public input filenames, byte counts and checksums |
-| `src/mtmc/models/` | Small numerical association models and calibration data |
-| `benchmarks/` | Research runners and aggregate measurements |
-| `examples/` | Single-query command |
-| `tests/` | Offline checks |
-| `.local/` | Ignored local inputs, features, logs and private outputs |
+| `src/mtmc/` | CLI, query API, scoring, motion and data adapters |
+| `src/mtmc/manifests/` | Source filenames, byte counts and checksums |
+| `src/mtmc/models/`, `benchmarks/frozen/` | Small association parameters and calibration models |
+| `benchmarks/` | Reproduction, training, controls and evaluation |
+| `benchmarks/published/`, `benchmarks/results/` | Handover evidence, local replay and aggregate study |
+| `scripts/`, `examples/`, `tests/` | Verification, report generation, examples and offline tests |
+| `docs/`, `data/` | Research notes, source attribution and input setup |
+| `.local/` | Ignored downloads, features, private runs and outputs |
 
-No repository licence has been granted. This private work does not confer
-redistribution rights. CHIRLA is credited under CC BY 4.0 in the data notes.
-Use only for authorized, consented research. Do not upload private runs,
-videos, labels or descriptors.
+No repository licence has been granted. This checkout confers no
+redistribution rights. CHIRLA is credited under CC BY 4.0 in the data
+notes. Review the [component notices](docs/handover/notices.md). Keep
+footage, labels, descriptors, query documents and network downloads private
+and outside version control.
