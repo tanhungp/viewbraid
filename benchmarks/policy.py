@@ -18,6 +18,8 @@ MATCHED = {
     "distance_only": "association",
     "shifted": "association",
     "permuted": "association",
+    "sequence_generic": "sequence",
+    "sequence_permuted": "sequence",
 }
 
 

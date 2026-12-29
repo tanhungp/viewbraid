@@ -25,6 +25,7 @@ from mtmc.model_io import MODELS
 from mtmc.runtime import LAYOUT, WORK, store_json
 from mtmc.scene import SEVEN, Scene
 from mtmc.search import detector_kind
+from mtmc.sequence import Parameters
 from mtmc.topology import Topology
 
 from . import forward, policy
@@ -75,6 +76,7 @@ class Index:
         models: Path,
         *,
         vision: Path | None = None,
+        sequence: Path | None = None,
         ablations: bool = True,
         full_baseline: bool = False,
     ):
@@ -99,6 +101,25 @@ class Index:
             self.main.graphs["permuted"] = Links.build(
                 changed, Estimator.load(models / "edge.npz"), Topology.load(models / "topology.npz")
             )
+        self.sequences: dict[str, tuple[Parameters, np.ndarray]] = {}
+        if sequence is not None:
+            for name, folder in (("sequence", "camera"), ("single", "single")):
+                root = sequence / folder
+                payload = json.loads((root / "sequence.json").read_text())
+                if payload["detector"] != detector_kind(s, cameras):
+                    raise ValueError("Sequence model detector mismatch")
+                if not payload["fit"]["converged"]:
+                    raise ValueError("Conditional sequence fit did not converge")
+                parameters = Parameters(**payload["parameters"])
+                if parameters.memory != (name == "sequence"):
+                    raise ValueError("Unexpected hidden state configuration")
+                topo = Topology.load(root / "topology.npz")
+                variants = (
+                    ["real", "generic", "permuted"] if ablations and parameters.memory else ["real"]
+                )
+                for variant in variants:
+                    key = name if variant == "real" else f"{name}_{variant}"
+                    self.sequences[key] = parameters, parameters.moves(x, topo, variant)
         self.extra: Association | None = None
         self.visual: VisualControls | None = None
         if vision is not None:
@@ -123,6 +144,11 @@ class Index:
         if not self.ablations:
             ranking = {name: ranking[name] for name in ("cosine", "gallery10", "generic")}
         ranking.update(self.main.score(probe, controls=self.ablations))
+        if self.sequences:
+            x = self.main.features
+            fields = x.query(probe)
+            for name, (model, moves) in self.sequences.items():
+                ranking[name] = model.scores(x, fields, moves, probe)
         if self.extra is not None and self.visual is not None:
             if probe.dino is None:
                 raise ValueError("Second-descriptor comparison requires off-grid features")
@@ -147,7 +173,8 @@ def score_case(
     active = sc.obs.good.copy()
     active[trial.seed.t] = False
     for key, value in rankings.items():
-        if key.startswith("association") or key in (
+        if key.startswith(("association", "sequence")) or key in (
+            "single",
             "distance_only",
             "shifted",
             "permuted",
@@ -174,6 +201,7 @@ def score(
     run: Path,
     *,
     vision: Path | None = None,
+    sequence: Path | None = None,
     full_baseline: bool = False,
 ) -> None:
     folder = run / f"{s}_{layout}"
@@ -181,10 +209,13 @@ def score(
     settings = dict(
         models=bundle_digest(models),
         vision=bundle_digest(vision) if vision else None,
+        sequence={part: bundle_digest(sequence / part) for part in ("camera", "single")}
+        if sequence
+        else None,
         full_baseline=full_baseline,
     )
     print("Index", s, layout, flush=True)
-    idx = Index(s, layout, models, vision=vision, full_baseline=full_baseline)
+    idx = Index(s, layout, models, vision=vision, sequence=sequence, full_baseline=full_baseline)
     sc = Scene(s, LAYOUT[layout])
     for name in ("box", "cam", "conf", "feat", "col"):
         np.testing.assert_array_equal(getattr(idx.obs, name), getattr(sc.obs, name))
@@ -286,6 +317,9 @@ def report_panel(run: Path, layout: str, params: dict, recordings: tuple[str, ..
         ("shifted", "association"),
         ("permuted", "association"),
         ("direct", "association"),
+        ("single", "sequence"),
+        ("sequence_generic", "sequence"),
+        ("sequence_permuted", "sequence"),
         ("direct", "direct_dino"),
         ("association", "association_dino"),
     ):
@@ -382,6 +416,7 @@ def main() -> None:
     calc.add_argument("recordings", nargs="+", choices=choices)
     calc.add_argument("--models", type=Path, default=WORK / "association")
     calc.add_argument("--vision", type=Path)
+    calc.add_argument("--sequence", type=Path)
     calc.add_argument("--full-baseline", action="store_true")
     cmd.add_parser("calibrate")
     export = cmd.add_parser("report")
@@ -398,6 +433,7 @@ def main() -> None:
                         args.models,
                         args.run,
                         vision=args.vision,
+                        sequence=args.sequence,
                         full_baseline=args.full_baseline,
                     )
             elif args.action == "calibrate":
