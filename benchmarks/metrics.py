@@ -144,6 +144,53 @@ def matched_volume(qs: Sequence[Case], method: str, wanted: int) -> dict:
     return dict(wanted=wanted, **costs(qs, method, masks))
 
 
+def matched_per_query(qs: Sequence[Case], method: str, reference: str, cutoff: float) -> dict:
+    """Do not move the gallery's budget from difficult starts to easier starts."""
+    masks = []
+    wanted = 0
+    for q in qs:
+        n = int(decisions(q, reference, cutoff).sum())
+        wanted += n
+        _, score, index, _ = q[method]
+        eligible = np.flatnonzero(q["truth"][0] & (index >= 0))
+        ranked = eligible[np.argsort(-score[eligible], kind="stable")]
+        if n > len(ranked):
+            raise ValueError("Candidate coverage differs from the reference")
+        keep = np.zeros_like(score, dtype=bool)
+        keep[ranked[:n]] = True
+        masks.append(keep)
+    return dict(wanted=wanted, **costs(qs, method, masks))
+
+
+def by_start(qs: Sequence[Case], method: str, masks: Sequence[np.ndarray]) -> dict:
+    rates = []
+    zero_first = zero_return = no_claims = empty = 0
+    for q, mask in zip(qs, masks, strict=True):
+        active, visible, possible = q["truth"][:3]
+        count = int((active & visible).sum())
+        if not count:
+            empty += 1
+            continue
+        hit = active & (q[method][0] == 1)
+        rates.append(100 * float(hit.sum()) / count)
+        if (active & possible).any():
+            zero_first += int(not hit.any())
+            zero_return += int(not (hit & mask).any())
+        no_claims += int(not mask.any())
+    return dict(
+        visible_starts=len(rates),
+        empty=empty,
+        top1_percentiles={
+            str(i): round(float(np.percentile(rates, i)), 3) for i in (0, 10, 25, 50, 75, 90, 100)
+        }
+        if rates
+        else {},
+        no_top1_despite_candidate=zero_first,
+        no_correct_claim_despite_candidate=zero_return,
+        no_claims=no_claims,
+    )
+
+
 @dataclass(frozen=True)
 class Episode:
     kind: str
@@ -268,6 +315,11 @@ def summarize(
         if full:
             row["events"] = recovery(qs, name, cfg, reference=reference)
             row["matched_half"] = matched_volume(qs, name, summary["elapsed"] // 2)
+            row["matched_per_query"] = matched_per_query(
+                qs, name, reference, cfg[reference]["balanced"]
+            )
+            row["by_start"] = by_start(qs, name, masks)
+            row["strict_policy"] = costs(qs, name, [decisions(q, name, cut["strict"]) for q in qs])
             for subset in ("other", "distant", "detected"):
                 row[subset] = compare(qs, reference, name, subset)
             for group, subset_q in {

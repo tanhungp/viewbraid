@@ -10,6 +10,7 @@ from mtmc.filtering import forward_scores
 from mtmc.graph import Graph
 from mtmc.model_io import FrozenTrees
 from mtmc.scene import Obs, Scene
+from mtmc.trajectory import METHODS as DIFFUSION_METHODS
 
 from .metrics import Case, Cutoffs, calibrate, costs, decisions
 
@@ -52,7 +53,9 @@ def fit(rows: Sequence[Case]) -> Cutoffs:
 def report(rows: Sequence[Case], cfg: Cutoffs) -> dict:
     qs = [after(q) for q in rows]
     result = {}
-    for method in ("cosine", "filter", "smoother", "gallery10", "association"):
+    for method in ("cosine", "filter", "smoother", "gallery10", "association", *DIFFUSION_METHODS):
+        if method not in cfg:
+            continue
         cut = cfg[method]
         masks = [decisions(q, method, cut["balanced"]) for q in qs]
         result[method] = dict(

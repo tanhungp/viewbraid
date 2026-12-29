@@ -5,6 +5,7 @@ from benchmarks.metrics import (
     calibrate,
     costs,
     decisions,
+    matched_per_query,
     matched_volume,
     recovery,
     same_identity_runs,
@@ -159,3 +160,24 @@ def test_visible_recovery_matches_original_over_random_masks() -> None:
             ("stable2", "stable_2"),
         ]:
             assert old[kind + "_" + attr] == new[group][key]
+
+
+def test_per_query_matched_budget_prevents_cherry_picking_easy_queries() -> None:
+    easy, hard = fixture(), fixture()
+    for q in (easy, hard):
+        q["gallery10"][1, :] = 0
+        q["gallery10"][1, 0] = 1
+    easy["new"][1] = 0.9
+    hard["new"][1] = 0.1
+    for t in np.flatnonzero(hard["truth"][0]):
+        competing(hard, "new", t, 7)
+    qs = [easy, hard]
+    pooled = matched_volume(qs, "new", 2)
+    within = matched_per_query(qs, "new", "gallery10", 0.5)
+    assert pooled["claims"] == within["claims"] == 2
+    assert pooled["rival"] == 0 and within["rival"] == 1
+    summary = summarize(qs, CUTS)["new"]
+    assert summary["by_start"]["no_top1_despite_candidate"] == 1
+    assert summary["by_start"]["no_claims"] == 1
+    assert summary["matched_per_query"] == within
+    assert summary["strict_policy"]["claims"] == 16
