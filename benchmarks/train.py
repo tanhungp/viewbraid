@@ -19,6 +19,7 @@ from mtmc.links import Links, edge_features, nearby
 from mtmc.model_io import export
 from mtmc.runtime import LAYOUT, WORK, store_json
 from mtmc.scene import Scene, Seed
+from mtmc.search import detector_kind
 from mtmc.topology import Topology
 
 from .corpus import SPLITS
@@ -159,6 +160,9 @@ def train(out: Path, *, vision: bool) -> None:
     start = monotonic()
     out.mkdir(parents=True, exist_ok=True)
     parts = SPLITS["fit"]
+    detectors = {detector_kind(s, LAYOUT["seven"]) for s in parts}
+    if len(detectors) != 1:
+        raise ValueError("Inconsistent training detectors")
     data = [Dataset.read(s, layout, vision=vision) for s in parts for layout in LAYOUT]
     counts = {
         f"{d.recording}_{d.layout}": dict(
@@ -174,7 +178,10 @@ def train(out: Path, *, vision: bool) -> None:
     head.fit("head", out)
     del head
     fit_base(parts, data, dest=out)
-    store_json(out / "fit.json", dict(training=parts, vision=vision, counts=counts))
+    store_json(
+        out / "fit.json",
+        dict(training=parts, vision=vision, counts=counts, detector=detectors.pop()),
+    )
     print("Completed", out, "in", round(monotonic() - start, 1), "seconds", flush=True)
 
 

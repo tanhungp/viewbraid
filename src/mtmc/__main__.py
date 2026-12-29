@@ -24,14 +24,18 @@ def main():
     )
     bench.add_argument("--out", type=Path, default=WORK / "results")
     one = p.add_parser("search", help="Search a private recording from one frame and xyxy box")
-    one.add_argument("--recording", choices=("024", "025", "026"), required=True)
+    one.add_argument(
+        "--recording",
+        choices=tuple("000 001 002 004 006 007 020 024 025 026".split()),
+        required=True,
+    )
     one.add_argument("--camera", type=int, required=True)
     one.add_argument("--layout", choices=["four", "seven"], default="four")
     one.add_argument("--frame", type=int, required=True, help="1-based source frame at 30 FPS")
     one.add_argument(
         "--box", type=int, nargs=4, required=True, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM")
     )
-    one.add_argument("--method", choices=(*METHODS, "all"), default="all")
+    one.add_argument("--method", choices=(*METHODS, "all", "association"), default="all")
     one.add_argument("--policy", choices=["balanced", "strict"], default="balanced")
     one.add_argument("--models", type=Path, default=MODELS)
     one.add_argument(
@@ -54,8 +58,6 @@ def main():
         from .runtime import LAYOUT
         from .search import private_write, query
 
-        if a.recording == "024" and a.layout != "four":
-            parser.error("Recording 024 is indexed in the four-camera layout only")
         if a.camera not in LAYOUT[a.layout]:
             parser.error("Choose a camera from the selected layout")
         if (a.paths or a.confirm) and (a.policy != "balanced" or a.method not in ("all", FINAL)):

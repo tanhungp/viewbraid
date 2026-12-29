@@ -24,6 +24,7 @@ from mtmc.links import Links
 from mtmc.model_io import MODELS
 from mtmc.runtime import LAYOUT, WORK, store_json
 from mtmc.scene import SEVEN, Scene
+from mtmc.search import detector_kind
 from mtmc.topology import Topology
 
 from . import forward, policy
@@ -84,7 +85,10 @@ class Index:
         motion = self.reference.motion
         attachment = Attachment.read(s, cameras)
         x = Features(self.obs, motion, attachment)
-        if json.loads((models / "fit.json").read_text())["vision"]:
+        fit_config = json.loads((models / "fit.json").read_text())
+        if fit_config.get("detector", "intel") != detector_kind(s, cameras):
+            raise ValueError("Training and evaluation detectors differ")
+        if fit_config["vision"]:
             raise ValueError("The default branch must be trained on the original observation set")
         self.main = Association.read(x, models, ablations=ablations)
         if ablations:

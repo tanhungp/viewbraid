@@ -1,5 +1,6 @@
 """Unlabelled retrospective search from one rectangle, with frozen scoring models."""
 
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,6 +9,10 @@ from typing import Any
 import numpy as np
 
 from . import dense
+from .appearance import Attachment, Features, Probe
+from .association import Association
+from .confidence import STATES, Confidence
+from .confidence import evidence as confidence_evidence
 from .download import R
 from .fusion import Motion
 from .graph import Graph
@@ -17,6 +22,16 @@ from .runtime import LAYOUT
 from .scene import Obs, Seed
 from .scoring import FINAL, METHODS, Search, propose_review, rescore_confirmed, top
 from .vision import crop, verify
+
+
+def detector_kind(recording: str, cameras: tuple[int, ...], root: Path = R) -> str:
+    versions = set()
+    for c in cameras:
+        with np.load(root / f"{recording}_{c}.obs.npz", allow_pickle=False) as f:
+            versions.add(str(f["version"]) if "version" in f else "intel")
+    if len(versions) != 1:
+        raise ValueError("Camera streams use different report detectors")
+    return versions.pop()
 
 
 def read_obs(recording, cameras, root=R):
@@ -81,13 +96,17 @@ def frozen_index(recording, layout, models=MODELS, rate=None):
 
 
 def select(recording, camera, frame, box, index):
-    if camera not in index.graph.cams or frame < 1:
+    return select_seed(recording, camera, frame, box, index.graph.cams, index.o.shape[0])
+
+
+def select_seed(recording, camera, frame, box, cameras, length):
+    if camera not in cameras or frame < 1:
         raise ValueError("Camera or frame outside index")
     x, y, r, b = box
     if not (0 <= x < r <= 1080 and 0 <= y < b <= 720):
         raise ValueError("Expected in-frame xyxy rectangle")
     t = (frame - 1 + 15) // 30
-    if t >= index.o.shape[0]:
+    if t >= length:
         raise ValueError("Time outside shared range")
     verify(f"{recording}_{camera}.avi")
     for k in ("pd.bin", "pd.xml", "pr.bin", "pr.xml"):
@@ -115,25 +134,55 @@ def query(
         policy != "balanced" or method not in ("all", FINAL)
     ):
         raise ValueError("Paths and review require the balanced R2 model")
-    rate = {"gallery5": 5, "gallery10": 10}.get(method)
-    index, reranker, cutoffs = frozen_index(recording, layout, models, rate)
-    seed = select(recording, cam, frame, box, index)
-    o = index.o
     review = None
-    if rate is None:
-        evidence = index.evidence(seed, frame)
-        scores = evidence.rank(reranker)
-        active = evidence.active
-        if method in ("all", FINAL) and policy == "balanced":
-            review = propose_review(scores, active, seed.t)
-    else:
-        selected = attach(seed, frame, recording, index.motion) if (frame - 1) % 30 else seed
-        score = index.motion.run(index.graph, index.appearance, selected, "multi")[1]
+    probabilities = None
+    if method == "association":
+        cameras = LAYOUT[layout]
+        detector = detector_kind(recording, cameras)
+        directory = Path(models)
+        if directory.resolve() == MODELS.resolve():
+            directory = MODELS / ("association" if detector == "intel" else "association-rtdetr")
+        params = json.loads((directory / "policy.json").read_text())
+        if detector != params["detector"]:
+            raise ValueError("Detector and model inputs do not agree")
+        config = params["layouts"][layout]
+        for key in ("direct.npz", "edge.npz", "head.npz", "topology.npz"):
+            with (directory / key).open("rb") as f:
+                if hashlib.file_digest(f, "sha256").hexdigest() != params["files"][key]:
+                    raise ValueError(f"Model has changed since calibration: {key}")
+        o = read_obs(recording, cameras)
+        seed = select_seed(recording, cam, frame, box, cameras, o.shape[0])
+        motion = Motion(recording, cameras, o, 10)
+        x = Features(o, motion, Attachment.read(recording, cameras))
+        association = Association.read(x, directory)
+        scores = association.score(Probe(seed, frame))
         active = o.good.copy()
         active[seed.t] = False
-        scores = {method: score}
+        probabilities = Confidence.load(config["confidence"]).predict(
+            confidence_evidence(scores[method], active)
+        )
+        cutoffs = {method: config["cutoffs"]}
+    else:
+        rate = {"gallery5": 5, "gallery10": 10}.get(method)
+        index, reranker, cutoffs = frozen_index(recording, layout, models, rate)
+        seed = select(recording, cam, frame, box, index)
+        o = index.o
+        if rate is None:
+            evidence = index.evidence(seed, frame)
+            scores = evidence.rank(reranker)
+            active = evidence.active
+            if method in ("all", FINAL) and policy == "balanced":
+                review = propose_review(scores, active, seed.t)
+        else:
+            selected = attach(seed, frame, recording, index.motion) if (frame - 1) % 30 else seed
+            score = index.motion.run(index.graph, index.appearance, selected, "multi")[1]
+            active = o.good.copy()
+            active[seed.t] = False
+            scores = {method: score}
     methods = METHODS if method == "all" else (method,)
     order = {m: top(scores[m], active) for m in methods}
+    if probabilities is not None:
+        order[method] = (order[method][0], probabilities[:, 0])
     thresholds = {m: cutoffs[m][policy] for m in methods}
     if confirm is not None:
         t, c, *bb = confirm
@@ -180,6 +229,8 @@ def query(
                     if j >= 0
                 ]
                 row[m] = dict(state="returned" if accepted else "unknown", suggestions=suggestions)
+                if probabilities is not None:
+                    row[m]["decision"] = dict(zip(STATES, probabilities[t].tolist(), strict=True))
         res["ticks"].append(row)
     if review is not None:
         items = res["ticks"][review][FINAL]["suggestions"]
