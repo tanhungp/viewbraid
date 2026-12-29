@@ -1,13 +1,35 @@
 """Frozen rankings and single-variable interventions on the same detections."""
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
+from mtmc.appearance import Attachment, Features
+from mtmc.association import Estimator
+from mtmc.diffusion import Diffusion, Gallery
+from mtmc.fusion import Motion
 from mtmc.graph import Graph
+from mtmc.links import Links
 from mtmc.manual import attach
+from mtmc.runtime import LAYOUT
 from mtmc.scene import Obs, Seed, norm
-from mtmc.search import frozen_index
+from mtmc.search import detector_kind, frozen_index, read_obs
+from mtmc.topology import Topology
+from mtmc.trajectory import Models
+
+
+def graph_index(
+    s: str, layout: str, models: Path, diffusion: Path
+) -> tuple[Models, Diffusion, Topology]:
+    cams = LAYOUT[layout]
+    detector = detector_kind(s, cams)
+    model = Models.read(diffusion, detector)
+    obs = read_obs(s, cams)
+    x = Features(obs, Motion(s, cams, obs, 10), Attachment.read(s, cams))
+    topology = Topology.load(models / "topology.npz")
+    links = Links.build(x, Estimator.load(models / "edge.npz"), topology)
+    return model, Diffusion.build(Gallery.build(x, model.settings), links.walk), topology
 
 
 @dataclass

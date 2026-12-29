@@ -1,0 +1,654 @@
+{
+  "four": {
+    "final_16_0.25": {
+      "intact10_pct": 38.31,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8167,
+      "top1_pct": 64.005,
+      "top5_pct": 72.375,
+      "visible": 12760
+    },
+    "final_16_0.5": {
+      "intact10_pct": 37.892,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8158,
+      "top1_pct": 63.934,
+      "top5_pct": 72.147,
+      "visible": 12760
+    },
+    "final_16_1.0": {
+      "intact10_pct": 38.14,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8118,
+      "top1_pct": 63.621,
+      "top5_pct": 72.147,
+      "visible": 12760
+    },
+    "final_24_0.25": {
+      "intact10_pct": 38.219,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8166,
+      "top1_pct": 63.997,
+      "top5_pct": 72.304,
+      "visible": 12760
+    },
+    "final_24_0.5": {
+      "intact10_pct": 37.881,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8159,
+      "top1_pct": 63.942,
+      "top5_pct": 71.983,
+      "visible": 12760
+    },
+    "final_24_1.0": {
+      "intact10_pct": 38.186,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8132,
+      "top1_pct": 63.73,
+      "top5_pct": 71.998,
+      "visible": 12760
+    },
+    "final_8_0.25": {
+      "intact10_pct": 38.287,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8135,
+      "top1_pct": 63.754,
+      "top5_pct": 72.155,
+      "visible": 12760
+    },
+    "final_8_0.5": {
+      "intact10_pct": 37.937,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8125,
+      "top1_pct": 63.676,
+      "top5_pct": 71.881,
+      "visible": 12760
+    },
+    "final_8_1.0": {
+      "intact10_pct": 38.084,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8065,
+      "top1_pct": 63.205,
+      "top5_pct": 71.685,
+      "visible": 12760
+    },
+    "listwise": {
+      "intact10_pct": 38.14,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8137,
+      "top1_pct": 63.77,
+      "top5_pct": 72.876,
+      "visible": 12760
+    },
+    "mixed_16_0.25": {
+      "intact10_pct": 37.903,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8137,
+      "top1_pct": 63.77,
+      "top5_pct": 72.194,
+      "visible": 12760
+    },
+    "mixed_16_0.5": {
+      "intact10_pct": 38.061,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8165,
+      "top1_pct": 63.989,
+      "top5_pct": 72.108,
+      "visible": 12760
+    },
+    "mixed_16_1.0": {
+      "intact10_pct": 38.016,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8186,
+      "top1_pct": 64.154,
+      "top5_pct": 72.092,
+      "visible": 12760
+    },
+    "mixed_24_0.25": {
+      "intact10_pct": 37.734,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8122,
+      "top1_pct": 63.652,
+      "top5_pct": 72.194,
+      "visible": 12760
+    },
+    "mixed_24_0.5": {
+      "intact10_pct": 37.847,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8149,
+      "top1_pct": 63.864,
+      "top5_pct": 72.194,
+      "visible": 12760
+    },
+    "mixed_24_1.0": {
+      "intact10_pct": 37.949,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8180,
+      "top1_pct": 64.107,
+      "top5_pct": 72.194,
+      "visible": 12760
+    },
+    "mixed_8_0.25": {
+      "intact10_pct": 37.621,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8128,
+      "top1_pct": 63.699,
+      "top5_pct": 72.108,
+      "visible": 12760
+    },
+    "mixed_8_0.5": {
+      "intact10_pct": 37.666,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8113,
+      "top1_pct": 63.582,
+      "top5_pct": 71.889,
+      "visible": 12760
+    },
+    "mixed_8_1.0": {
+      "intact10_pct": 37.576,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8086,
+      "top1_pct": 63.37,
+      "top5_pct": 71.552,
+      "visible": 12760
+    },
+    "near_reference": {
+      "intact10_pct": 31.866,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7315,
+      "top1_pct": 57.328,
+      "top5_pct": 71.928,
+      "visible": 12760
+    },
+    "near_reference_contrast": {
+      "intact10_pct": 37.599,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7977,
+      "top1_pct": 62.516,
+      "top5_pct": 71.708,
+      "visible": 12760
+    },
+    "near_reference_heavy": {
+      "intact10_pct": 35.917,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7665,
+      "top1_pct": 60.071,
+      "top5_pct": 72.531,
+      "visible": 12760
+    },
+    "near_reference_mix": {
+      "intact10_pct": 36.346,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7802,
+      "top1_pct": 61.144,
+      "top5_pct": 72.476,
+      "visible": 12760
+    },
+    "near_sum": {
+      "intact10_pct": 36.752,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7702,
+      "top1_pct": 60.361,
+      "top5_pct": 72.484,
+      "visible": 12760
+    },
+    "near_updated": {
+      "intact10_pct": 33.683,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7623,
+      "top1_pct": 59.741,
+      "top5_pct": 72.116,
+      "visible": 12760
+    },
+    "near_updated_contrast": {
+      "intact10_pct": 37.441,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8014,
+      "top1_pct": 62.806,
+      "top5_pct": 71.842,
+      "visible": 12760
+    },
+    "near_updated_heavy": {
+      "intact10_pct": 36.606,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7906,
+      "top1_pct": 61.959,
+      "top5_pct": 72.226,
+      "visible": 12760
+    },
+    "near_updated_mix": {
+      "intact10_pct": 37.486,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8041,
+      "top1_pct": 63.017,
+      "top5_pct": 72.375,
+      "visible": 12760
+    },
+    "near_walk": {
+      "intact10_pct": 32.566,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7079,
+      "top1_pct": 55.478,
+      "top5_pct": 71.426,
+      "visible": 12760
+    },
+    "near_walk_contrast": {
+      "intact10_pct": 37.396,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7898,
+      "top1_pct": 61.897,
+      "top5_pct": 71.755,
+      "visible": 12760
+    },
+    "near_walk_heavy": {
+      "intact10_pct": 36.03,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7654,
+      "top1_pct": 59.984,
+      "top5_pct": 72.516,
+      "visible": 12760
+    },
+    "near_walk_mix": {
+      "intact10_pct": 36.154,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7787,
+      "top1_pct": 61.027,
+      "top5_pct": 72.571,
+      "visible": 12760
+    },
+    "neighborhood": {
+      "intact10_pct": 34.845,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 7773,
+      "top1_pct": 60.917,
+      "top5_pct": 72.555,
+      "visible": 12760
+    },
+    "neighborhood_contrast": {
+      "intact10_pct": 38.197,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8087,
+      "top1_pct": 63.378,
+      "top5_pct": 72.187,
+      "visible": 12760
+    },
+    "neighborhood_heavy": {
+      "intact10_pct": 37.283,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8033,
+      "top1_pct": 62.955,
+      "top5_pct": 72.712,
+      "visible": 12760
+    },
+    "neighborhood_mix": {
+      "intact10_pct": 37.768,
+      "possible": 9824,
+      "queries": 39,
+      "top1": 8084,
+      "top1_pct": 63.354,
+      "top5_pct": 73.088,
+      "visible": 12760
+    }
+  },
+  "seven": {
+    "final_16_0.25": {
+      "intact10_pct": 37.663,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10068,
+      "top1_pct": 64.275,
+      "top5_pct": 71.751,
+      "visible": 15664
+    },
+    "final_16_0.5": {
+      "intact10_pct": 37.926,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10097,
+      "top1_pct": 64.46,
+      "top5_pct": 71.725,
+      "visible": 15664
+    },
+    "final_16_1.0": {
+      "intact10_pct": 37.847,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10078,
+      "top1_pct": 64.339,
+      "top5_pct": 71.712,
+      "visible": 15664
+    },
+    "final_24_0.25": {
+      "intact10_pct": 37.497,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10055,
+      "top1_pct": 64.192,
+      "top5_pct": 71.853,
+      "visible": 15664
+    },
+    "final_24_0.5": {
+      "intact10_pct": 37.593,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10083,
+      "top1_pct": 64.371,
+      "top5_pct": 71.763,
+      "visible": 15664
+    },
+    "final_24_1.0": {
+      "intact10_pct": 37.689,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10071,
+      "top1_pct": 64.294,
+      "top5_pct": 71.655,
+      "visible": 15664
+    },
+    "final_8_0.25": {
+      "intact10_pct": 37.654,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10075,
+      "top1_pct": 64.319,
+      "top5_pct": 71.233,
+      "visible": 15664
+    },
+    "final_8_0.5": {
+      "intact10_pct": 37.943,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10087,
+      "top1_pct": 64.396,
+      "top5_pct": 71.118,
+      "visible": 15664
+    },
+    "final_8_1.0": {
+      "intact10_pct": 38.057,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10060,
+      "top1_pct": 64.224,
+      "top5_pct": 70.876,
+      "visible": 15664
+    },
+    "listwise": {
+      "intact10_pct": 38.197,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10036,
+      "top1_pct": 64.07,
+      "top5_pct": 72.466,
+      "visible": 15664
+    },
+    "mixed_16_0.25": {
+      "intact10_pct": 37.155,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10061,
+      "top1_pct": 64.23,
+      "top5_pct": 71.897,
+      "visible": 15664
+    },
+    "mixed_16_0.5": {
+      "intact10_pct": 37.733,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10107,
+      "top1_pct": 64.524,
+      "top5_pct": 71.891,
+      "visible": 15664
+    },
+    "mixed_16_1.0": {
+      "intact10_pct": 38.46,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10162,
+      "top1_pct": 64.875,
+      "top5_pct": 71.929,
+      "visible": 15664
+    },
+    "mixed_24_0.25": {
+      "intact10_pct": 37.243,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10051,
+      "top1_pct": 64.166,
+      "top5_pct": 71.98,
+      "visible": 15664
+    },
+    "mixed_24_0.5": {
+      "intact10_pct": 37.654,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10087,
+      "top1_pct": 64.396,
+      "top5_pct": 72.095,
+      "visible": 15664
+    },
+    "mixed_24_1.0": {
+      "intact10_pct": 38.066,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10139,
+      "top1_pct": 64.728,
+      "top5_pct": 72.025,
+      "visible": 15664
+    },
+    "mixed_8_0.25": {
+      "intact10_pct": 37.514,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10108,
+      "top1_pct": 64.53,
+      "top5_pct": 71.553,
+      "visible": 15664
+    },
+    "mixed_8_0.5": {
+      "intact10_pct": 37.987,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10121,
+      "top1_pct": 64.613,
+      "top5_pct": 71.527,
+      "visible": 15664
+    },
+    "mixed_8_1.0": {
+      "intact10_pct": 38.433,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 10072,
+      "top1_pct": 64.3,
+      "top5_pct": 71.457,
+      "visible": 15664
+    },
+    "near_reference": {
+      "intact10_pct": 30.845,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9000,
+      "top1_pct": 57.457,
+      "top5_pct": 70.704,
+      "visible": 15664
+    },
+    "near_reference_contrast": {
+      "intact10_pct": 36.919,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9795,
+      "top1_pct": 62.532,
+      "top5_pct": 71.987,
+      "visible": 15664
+    },
+    "near_reference_heavy": {
+      "intact10_pct": 34.451,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9433,
+      "top1_pct": 60.221,
+      "top5_pct": 71.719,
+      "visible": 15664
+    },
+    "near_reference_mix": {
+      "intact10_pct": 35.825,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9670,
+      "top1_pct": 61.734,
+      "top5_pct": 71.84,
+      "visible": 15664
+    },
+    "near_sum": {
+      "intact10_pct": 35.825,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9481,
+      "top1_pct": 60.527,
+      "top5_pct": 71.623,
+      "visible": 15664
+    },
+    "near_updated": {
+      "intact10_pct": 32.578,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9387,
+      "top1_pct": 59.927,
+      "top5_pct": 71.387,
+      "visible": 15664
+    },
+    "near_updated_contrast": {
+      "intact10_pct": 37.444,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9950,
+      "top1_pct": 63.521,
+      "top5_pct": 72.383,
+      "visible": 15664
+    },
+    "near_updated_heavy": {
+      "intact10_pct": 35.422,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9738,
+      "top1_pct": 62.168,
+      "top5_pct": 71.955,
+      "visible": 15664
+    },
+    "near_updated_mix": {
+      "intact10_pct": 36.543,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9885,
+      "top1_pct": 63.106,
+      "top5_pct": 71.936,
+      "visible": 15664
+    },
+    "near_walk": {
+      "intact10_pct": 32.446,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 8668,
+      "top1_pct": 55.337,
+      "top5_pct": 70.55,
+      "visible": 15664
+    },
+    "near_walk_contrast": {
+      "intact10_pct": 37.208,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9726,
+      "top1_pct": 62.091,
+      "top5_pct": 71.891,
+      "visible": 15664
+    },
+    "near_walk_heavy": {
+      "intact10_pct": 35.58,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9384,
+      "top1_pct": 59.908,
+      "top5_pct": 71.399,
+      "visible": 15664
+    },
+    "near_walk_mix": {
+      "intact10_pct": 36.446,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9678,
+      "top1_pct": 61.785,
+      "top5_pct": 71.674,
+      "visible": 15664
+    },
+    "neighborhood": {
+      "intact10_pct": 32.683,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9498,
+      "top1_pct": 60.636,
+      "top5_pct": 71.482,
+      "visible": 15664
+    },
+    "neighborhood_contrast": {
+      "intact10_pct": 37.628,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9934,
+      "top1_pct": 63.419,
+      "top5_pct": 71.342,
+      "visible": 15664
+    },
+    "neighborhood_heavy": {
+      "intact10_pct": 36.236,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9793,
+      "top1_pct": 62.519,
+      "top5_pct": 71.284,
+      "visible": 15664
+    },
+    "neighborhood_mix": {
+      "intact10_pct": 37.225,
+      "possible": 12431,
+      "queries": 39,
+      "top1": 9888,
+      "top1_pct": 63.126,
+      "top5_pct": 71.412,
+      "visible": 15664
+    }
+  }
+}
