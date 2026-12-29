@@ -85,3 +85,25 @@ learned local continuation variant followed that same rival. The original
 gallery followed other rivals for 191 of those seconds. This is evidence
 of a persistent selection error shared across many related hypotheses.
 No new rule was fitted to that case.
+
+## Follow-up on the alternate detector
+
+The original comparison is complete. The alternate detector and the
+already fitted stacked `association` model performed well on the original
+27 starts. That is a secondary observation. It would be misleading to
+recommend that combination without checking how it behaves on starts
+outside camera 3 and on the longer recording. This follow-up is **post
+hoc**, decided after seeing the 201-second failure above. It will not
+change the primary test, any fitted model, threshold, query or time.
+
+Run the frozen `direct`, `association`, `association_generic` and
+`permuted` scores on all 651 existing seven-camera starts for each detector.
+Use the main study's exact edge models and seed-77 camera lookup shuffle.
+Compare with the unchanged gallery and listwise scores on the same boxes.
+Check pairings by query and by recording. Report complete ten-second
+windows, top-1 when the starting camera has no target label, balanced
+and matched claim counts and uninterrupted rival time. Include outcomes
+on the longest listwise rival period and on the association model's own
+worst period, even if it performs worse. Keep the follow-up in the
+separate `source_robustness` group. These results cannot provide an
+independent re-test of the better-looking variant.
