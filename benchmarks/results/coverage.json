@@ -1,0 +1,1518 @@
+{
+  "000": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 1131,
+          "2": 59
+        },
+        "labelled_cameras": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "3": 693,
+          "4": 97,
+          "6": 252,
+          "7": 207
+        },
+        "participant_seconds": 1190,
+        "participants": 8,
+        "seconds": 296,
+        "simultaneous_pairs": {
+          "3-4": 1,
+          "6-7": 58
+        },
+        "ticks_with_label": 296
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 1360,
+          "2": 483,
+          "3": 88
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "1": 170,
+          "2": 467,
+          "3": 693,
+          "4": 97,
+          "5": 704,
+          "6": 252,
+          "7": 207
+        },
+        "participant_seconds": 1931,
+        "participants": 8,
+        "seconds": 296,
+        "simultaneous_pairs": {
+          "1-2": 113,
+          "1-3": 97,
+          "1-5": 8,
+          "2-3": 305,
+          "2-5": 114,
+          "3-4": 1,
+          "4-5": 51,
+          "6-7": 58
+        },
+        "ticks_with_label": 296
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 4997,
+        "decode": {
+          "decoded": 8918,
+          "errors": [],
+          "header": 8918,
+          "sha256": "e660b95640b15e65d0e658b2c49b22e20a0e16b8723304a3a2db62a837498658",
+          "version": "7.1.6"
+        },
+        "frames": 8918,
+        "labelled_frames": 4239
+      },
+      "2": {
+        "boxes": 13989,
+        "decode": {
+          "decoded": 8918,
+          "errors": [],
+          "header": 8918,
+          "sha256": "108fa579f796693a001dd8a6b27818c7aae286dbb6498eeaacedc3b00affa7ed",
+          "version": "7.1.6"
+        },
+        "frames": 8918,
+        "labelled_frames": 7479
+      },
+      "3": {
+        "boxes": 20981,
+        "decode": {
+          "decoded": 8918,
+          "errors": [],
+          "header": 8918,
+          "sha256": "4cc85bfe3538982c142b718d849180f00848c63f791b3664e53d4e8a70c6ad47",
+          "version": "7.1.6"
+        },
+        "frames": 8918,
+        "labelled_frames": 8918
+      },
+      "4": {
+        "boxes": 2887,
+        "decode": {
+          "decoded": 8918,
+          "errors": [],
+          "header": 8918,
+          "sha256": "da2b0b090a34a521e5c06a92eefe470f3a057ab6e3ba420f444c5798906404a7",
+          "version": "7.1.6"
+        },
+        "frames": 8918,
+        "labelled_frames": 2707
+      },
+      "5": {
+        "boxes": 20948,
+        "decode": {
+          "decoded": 8920,
+          "errors": [],
+          "header": 8920,
+          "sha256": "d3411cd009ae3ede178301c45ae5b85ce5c4711098f25516f019118f9bf31e52",
+          "version": "7.1.6"
+        },
+        "frames": 8920,
+        "labelled_frames": 8280
+      },
+      "6": {
+        "boxes": 7515,
+        "decode": {
+          "decoded": 8874,
+          "errors": [],
+          "header": 8874,
+          "sha256": "ccdab028e1c408a3ef255f9bf427f060a5f49698c492563777759c26fb8cd71f",
+          "version": "7.1.6"
+        },
+        "frames": 8874,
+        "labelled_frames": 5744
+      },
+      "7": {
+        "boxes": 6193,
+        "decode": {
+          "decoded": 8931,
+          "errors": [],
+          "header": 8931,
+          "sha256": "1ac466f38f86a440b8caf0623c9e8a1e775a340e8d03e1b44b3ad594d516fad4",
+          "version": "7.1.6"
+        },
+        "frames": 8931,
+        "labelled_frames": 4647
+      }
+    }
+  },
+  "001": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 1154
+        },
+        "labelled_cameras": [
+          3,
+          4
+        ],
+        "labels_by_camera": {
+          "3": 902,
+          "4": 252,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 1154,
+        "participants": 9,
+        "seconds": 130,
+        "simultaneous_pairs": {},
+        "ticks_with_label": 130
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 645,
+          "2": 515,
+          "3": 1
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "labels_by_camera": {
+          "1": 131,
+          "2": 391,
+          "3": 902,
+          "4": 252,
+          "5": 2,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 1161,
+        "participants": 9,
+        "seconds": 130,
+        "simultaneous_pairs": {
+          "1-2": 1,
+          "1-3": 130,
+          "1-4": 1,
+          "2-3": 383,
+          "2-4": 1,
+          "3-5": 2
+        },
+        "ticks_with_label": 130
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 3919,
+        "decode": {
+          "decoded": 3901,
+          "errors": [],
+          "header": 3901,
+          "sha256": "7c982e29d2e22c0048985802a32fc1e8360c35f22a8af573f1836bd9335553fa",
+          "version": "7.1.6"
+        },
+        "frames": 3901,
+        "labelled_frames": 3901
+      },
+      "2": {
+        "boxes": 11747,
+        "decode": {
+          "decoded": 3901,
+          "errors": [],
+          "header": 3901,
+          "sha256": "fa807754a94e717137ce043cb161f192b96f07b7d4390b71422615a8fb599c6a",
+          "version": "7.1.6"
+        },
+        "frames": 3901,
+        "labelled_frames": 3901
+      },
+      "3": {
+        "boxes": 27100,
+        "decode": {
+          "decoded": 3903,
+          "errors": [],
+          "header": 3903,
+          "sha256": "ea18706d90500127b7b6cddbe117dedabb33314690aae7abfb4f34a4f613d197",
+          "version": "7.1.6"
+        },
+        "frames": 3903,
+        "labelled_frames": 3903
+      },
+      "4": {
+        "boxes": 7545,
+        "decode": {
+          "decoded": 3901,
+          "errors": [],
+          "header": 3901,
+          "sha256": "93bc5a4cdbef33f11871d0b547ebd130718b968d18516115e2a4dbdc178cfaf0",
+          "version": "7.1.6"
+        },
+        "frames": 3901,
+        "labelled_frames": 3901
+      },
+      "5": {
+        "boxes": 63,
+        "decode": {
+          "decoded": 3901,
+          "errors": [],
+          "header": 3901,
+          "sha256": "9d5e24dfe00fc0ec01e2738d6881699272ebe0fe5a7fcdbfaafc19ce28bf066d",
+          "version": "7.1.6"
+        },
+        "frames": 3901,
+        "labelled_frames": 63
+      },
+      "6": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 3877,
+          "errors": [],
+          "header": 3877,
+          "sha256": "baf000b300a3acb49715d7459b62d9dab679b9bd5f635b1460ef239dc9e31830",
+          "version": "7.1.6"
+        },
+        "frames": 3877,
+        "labelled_frames": 0
+      },
+      "7": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 3877,
+          "errors": [],
+          "header": 3877,
+          "sha256": "5da01f5a510ad9d1649582e1f5d8793075eb1acb5323af1562b64a7b72c365f2",
+          "version": "7.1.6"
+        },
+        "frames": 3877,
+        "labelled_frames": 0
+      }
+    }
+  },
+  "002": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 911,
+          "2": 27
+        },
+        "labelled_cameras": [
+          3,
+          4
+        ],
+        "labels_by_camera": {
+          "3": 761,
+          "4": 204,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 938,
+        "participants": 9,
+        "seconds": 112,
+        "simultaneous_pairs": {
+          "3-4": 27
+        },
+        "ticks_with_label": 112
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 536,
+          "2": 442,
+          "3": 4
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "labels_by_camera": {
+          "1": 118,
+          "2": 349,
+          "3": 761,
+          "4": 204,
+          "5": 0,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 982,
+        "participants": 9,
+        "seconds": 112,
+        "simultaneous_pairs": {
+          "1-2": 4,
+          "1-3": 118,
+          "2-3": 305,
+          "3-4": 27
+        },
+        "ticks_with_label": 112
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 3572,
+        "decode": {
+          "decoded": 3355,
+          "errors": [],
+          "header": 3355,
+          "sha256": "4f5d9df7e5368353915f6ce8c75f3066ba6c36e12e201fe58590cc92c4b44ac9",
+          "version": "7.1.6"
+        },
+        "frames": 3355,
+        "labelled_frames": 3355
+      },
+      "2": {
+        "boxes": 10498,
+        "decode": {
+          "decoded": 3361,
+          "errors": [],
+          "header": 3361,
+          "sha256": "593d9270ae7361443c73612fb76658c70bee0dbf0a0bb22179589a941844acf9",
+          "version": "7.1.6"
+        },
+        "frames": 3361,
+        "labelled_frames": 3361
+      },
+      "3": {
+        "boxes": 22775,
+        "decode": {
+          "decoded": 3361,
+          "errors": [],
+          "header": 3361,
+          "sha256": "2b9a341a19b0737a06e7a1b79f35a2ae1088f57c68f08421ec134b0141f466a7",
+          "version": "7.1.6"
+        },
+        "frames": 3361,
+        "labelled_frames": 3361
+      },
+      "4": {
+        "boxes": 6213,
+        "decode": {
+          "decoded": 3361,
+          "errors": [],
+          "header": 3361,
+          "sha256": "2d0bf18ac1b28a90bdb69ea057262f6923fe8406c82335a16740886d66996d6b",
+          "version": "7.1.6"
+        },
+        "frames": 3361,
+        "labelled_frames": 3361
+      },
+      "5": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 3346,
+          "errors": [],
+          "header": 3346,
+          "sha256": "37114064d897a017a6d4ea5ace31600f1d59e13e9cda85dc626bc9db7f999bfa",
+          "version": "7.1.6"
+        },
+        "frames": 3346,
+        "labelled_frames": 0
+      },
+      "6": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 3337,
+          "errors": [],
+          "header": 3337,
+          "sha256": "65cd0c64650271e32c341e656c75a96e7ec11c6374846c98aa1344e323e5220a",
+          "version": "7.1.6"
+        },
+        "frames": 3337,
+        "labelled_frames": 0
+      },
+      "7": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 3337,
+          "errors": [],
+          "header": 3337,
+          "sha256": "3d7f2183e81fa1bfa37995c656f9206ed18b7c41a9e968df76fb5e23d574882e",
+          "version": "7.1.6"
+        },
+        "frames": 3337,
+        "labelled_frames": 0
+      }
+    }
+  },
+  "004": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 1062,
+          "2": 89
+        },
+        "labelled_cameras": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "3": 566,
+          "4": 359,
+          "6": 143,
+          "7": 172
+        },
+        "participant_seconds": 1151,
+        "participants": 8,
+        "seconds": 285,
+        "simultaneous_pairs": {
+          "3-4": 41,
+          "4-6": 1,
+          "6-7": 47
+        },
+        "ticks_with_label": 285
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 1104,
+          "2": 524,
+          "3": 126,
+          "4": 52,
+          "5": 1
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "1": 285,
+          "2": 525,
+          "3": 566,
+          "4": 359,
+          "5": 693,
+          "6": 143,
+          "7": 172
+        },
+        "participant_seconds": 1807,
+        "participants": 8,
+        "seconds": 285,
+        "simultaneous_pairs": {
+          "1-2": 136,
+          "1-3": 175,
+          "1-4": 15,
+          "1-5": 61,
+          "2-3": 375,
+          "2-4": 21,
+          "2-5": 116,
+          "3-4": 41,
+          "3-5": 104,
+          "4-5": 92,
+          "4-6": 1,
+          "5-6": 25,
+          "5-7": 15,
+          "6-7": 47
+        },
+        "ticks_with_label": 285
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 8707,
+        "decode": {
+          "decoded": 8581,
+          "errors": [],
+          "header": 8581,
+          "sha256": "b2ef58a9e4e417e641f7069597e852f2312c7932066ba62d0425ec55ae1150cd",
+          "version": "7.1.6"
+        },
+        "frames": 8581,
+        "labelled_frames": 5480
+      },
+      "2": {
+        "boxes": 15643,
+        "decode": {
+          "decoded": 8581,
+          "errors": [],
+          "header": 8581,
+          "sha256": "aabda57b20b8fc192f492bd40bc6f59174a70ad60220a93a3c397b34b9124f3e",
+          "version": "7.1.6"
+        },
+        "frames": 8581,
+        "labelled_frames": 8144
+      },
+      "3": {
+        "boxes": 17059,
+        "decode": {
+          "decoded": 8581,
+          "errors": [],
+          "header": 8581,
+          "sha256": "121c41960d6a399145f48b9b56e7139196bbc5e946bf39534166cfbe3ecc88a7",
+          "version": "7.1.6"
+        },
+        "frames": 8581,
+        "labelled_frames": 8068
+      },
+      "4": {
+        "boxes": 10738,
+        "decode": {
+          "decoded": 8569,
+          "errors": [],
+          "header": 8569,
+          "sha256": "a877e9a3088bd767eda8684ab778833a57c3fcf27b836f0e2d26946f57eadb8f",
+          "version": "7.1.6"
+        },
+        "frames": 8569,
+        "labelled_frames": 6138
+      },
+      "5": {
+        "boxes": 20723,
+        "decode": {
+          "decoded": 8533,
+          "errors": [],
+          "header": 8533,
+          "sha256": "2496016f6f546a6e3149260235c8fa9d431230ab807283090b2ffb3310eec5aa",
+          "version": "7.1.6"
+        },
+        "frames": 8533,
+        "labelled_frames": 7504
+      },
+      "6": {
+        "boxes": 4266,
+        "decode": {
+          "decoded": 8545,
+          "errors": [],
+          "header": 8545,
+          "sha256": "c5d97031caa2c4c351a85d1265401f27492702f6018b2489cac547ba443a7d0a",
+          "version": "7.1.6"
+        },
+        "frames": 8545,
+        "labelled_frames": 2983
+      },
+      "7": {
+        "boxes": 5294,
+        "decode": {
+          "decoded": 8569,
+          "errors": [],
+          "header": 8569,
+          "sha256": "27583184ab253f795d6c94bfeeb9264d481e683852b6599972ab263aefe52eec",
+          "version": "7.1.6"
+        },
+        "frames": 8569,
+        "labelled_frames": 3570
+      }
+    }
+  },
+  "006": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 618
+        },
+        "labelled_cameras": [
+          3
+        ],
+        "labels_by_camera": {
+          "3": 618,
+          "4": 0,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 618,
+        "participants": 5,
+        "seconds": 208,
+        "simultaneous_pairs": {},
+        "ticks_with_label": 208
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 786,
+          "2": 519,
+          "3": 4
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "labels_by_camera": {
+          "1": 1037,
+          "2": 146,
+          "3": 618,
+          "4": 0,
+          "5": 35,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 1309,
+        "participants": 7,
+        "seconds": 208,
+        "simultaneous_pairs": {
+          "1-2": 4,
+          "1-3": 465,
+          "2-3": 57,
+          "2-5": 5
+        },
+        "ticks_with_label": 208
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 31024,
+        "decode": {
+          "decoded": 6225,
+          "errors": [],
+          "header": 6225,
+          "sha256": "7d6d4ee819cdc8d0e871f868a8f39cfe2140e41e3d26afe1b868dfdee281d09d",
+          "version": "7.1.6"
+        },
+        "frames": 6225,
+        "labelled_frames": 6225
+      },
+      "2": {
+        "boxes": 4394,
+        "decode": {
+          "decoded": 6225,
+          "errors": [],
+          "header": 6225,
+          "sha256": "983d2cae186831bfefbdea208bc7af11c69d2bcc51636d5b6bb383515986bdf8",
+          "version": "7.1.6"
+        },
+        "frames": 6225,
+        "labelled_frames": 2539
+      },
+      "3": {
+        "boxes": 18641,
+        "decode": {
+          "decoded": 6243,
+          "errors": [],
+          "header": 6243,
+          "sha256": "3499d4b1857f081fd95b3e6475f986d0569d343fb0f7c20f0c131a40ebe7f2c0",
+          "version": "7.1.6"
+        },
+        "frames": 6243,
+        "labelled_frames": 6243
+      },
+      "4": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 6301,
+          "errors": [
+            "Error at MB: 1047",
+            "I cbpc damaged at 12 15",
+            "marker does not match f_code"
+          ],
+          "header": 6301,
+          "sha256": "0dc8666e11478e43ccb675ad5396d0c211a5dc355d2a8b0910f3bd2bff85fb14",
+          "version": "7.1.6"
+        },
+        "frames": 6301,
+        "labelled_frames": 0
+      },
+      "5": {
+        "boxes": 1016,
+        "decode": {
+          "decoded": 6225,
+          "errors": [],
+          "header": 6225,
+          "sha256": "5233b837a3d67f4b99b165cb4acefde0c900e070fae8b79be99ea8724c0792ae",
+          "version": "7.1.6"
+        },
+        "frames": 6225,
+        "labelled_frames": 582
+      },
+      "6": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 6225,
+          "errors": [],
+          "header": 6225,
+          "sha256": "81e7bd3d3f3b843de1efb677712dbc9637d9920031b360abaa0f0ff45832051c",
+          "version": "7.1.6"
+        },
+        "frames": 6225,
+        "labelled_frames": 0
+      },
+      "7": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 6217,
+          "errors": [],
+          "header": 6217,
+          "sha256": "e3805cfa8caaddeeacc8d4f0588ce9f1ace473b73715c1be1a3d89e1b69cb02e",
+          "version": "7.1.6"
+        },
+        "frames": 6217,
+        "labelled_frames": 0
+      }
+    }
+  },
+  "007": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 806
+        },
+        "labelled_cameras": [
+          3
+        ],
+        "labels_by_camera": {
+          "3": 806,
+          "4": 0,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 806,
+        "participants": 4,
+        "seconds": 250,
+        "simultaneous_pairs": {},
+        "ticks_with_label": 250
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 716,
+          "2": 751
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3
+        ],
+        "labels_by_camera": {
+          "1": 1162,
+          "2": 250,
+          "3": 806,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0
+        },
+        "participant_seconds": 1467,
+        "participants": 6,
+        "seconds": 250,
+        "simultaneous_pairs": {
+          "1-3": 501,
+          "2-3": 250
+        },
+        "ticks_with_label": 250
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 34818,
+        "decode": {
+          "decoded": 7501,
+          "errors": [],
+          "header": 7501,
+          "sha256": "2e440d2c25d4fb0ee940ff0f6760e891560811aa0c026504e6d8a985d73b297e",
+          "version": "7.1.6"
+        },
+        "frames": 7501,
+        "labelled_frames": 7501
+      },
+      "2": {
+        "boxes": 7491,
+        "decode": {
+          "decoded": 7491,
+          "errors": [],
+          "header": 7491,
+          "sha256": "381b64f14d4f3609f8730f315634b44eea2709ede45ec995fdc417dbc42e7907",
+          "version": "7.1.6"
+        },
+        "frames": 7491,
+        "labelled_frames": 7491
+      },
+      "3": {
+        "boxes": 24142,
+        "decode": {
+          "decoded": 7498,
+          "errors": [],
+          "header": 7498,
+          "sha256": "22b52519a7ab6e8fbdd9dfd21524d9b7ee4e5eb48c554694c1921130bffa6707",
+          "version": "7.1.6"
+        },
+        "frames": 7498,
+        "labelled_frames": 7498
+      },
+      "4": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 7566,
+          "errors": [
+            "1. marker bit missing in 3. esc",
+            "Error at MB: 416",
+            "marker does not match f_code"
+          ],
+          "header": 7566,
+          "sha256": "3210fd8990caafe5be70901ddf2ff14cb6fc6c08a4b8e17ebf630fcf0913e779",
+          "version": "7.1.6"
+        },
+        "frames": 7566,
+        "labelled_frames": 0
+      },
+      "5": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 7491,
+          "errors": [],
+          "header": 7491,
+          "sha256": "5ff293d573d3d436420b8f464177c180320b40373324ce261303644fa8d450c5",
+          "version": "7.1.6"
+        },
+        "frames": 7491,
+        "labelled_frames": 0
+      },
+      "6": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 7491,
+          "errors": [],
+          "header": 7491,
+          "sha256": "e7e9738501554b57644b5683c84a7703bd84e6bba8cc52222fe9e36fb699efdf",
+          "version": "7.1.6"
+        },
+        "frames": 7491,
+        "labelled_frames": 0
+      },
+      "7": {
+        "boxes": 0,
+        "decode": {
+          "decoded": 7491,
+          "errors": [],
+          "header": 7491,
+          "sha256": "51eaf91978643eae085251ca1dae281eeba07eb039d8d34b4b6035fd017075ff",
+          "version": "7.1.6"
+        },
+        "frames": 7491,
+        "labelled_frames": 0
+      }
+    }
+  },
+  "020": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 4094,
+          "2": 172
+        },
+        "labelled_cameras": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "3": 1785,
+          "4": 918,
+          "6": 465,
+          "7": 1270
+        },
+        "participant_seconds": 4266,
+        "participants": 13,
+        "seconds": 464,
+        "simultaneous_pairs": {
+          "3-4": 100,
+          "6-7": 72
+        },
+        "ticks_with_label": 464
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 3928,
+          "2": 1077,
+          "3": 229
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "1": 587,
+          "2": 883,
+          "3": 1785,
+          "4": 918,
+          "5": 861,
+          "6": 465,
+          "7": 1270
+        },
+        "participant_seconds": 5234,
+        "participants": 13,
+        "seconds": 464,
+        "simultaneous_pairs": {
+          "1-2": 244,
+          "1-3": 482,
+          "2-3": 676,
+          "2-5": 107,
+          "3-4": 100,
+          "4-5": 83,
+          "6-7": 72
+        },
+        "ticks_with_label": 464
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 17691,
+        "decode": {
+          "decoded": 13896,
+          "errors": [],
+          "header": 13896,
+          "sha256": "19c306fe22bf0a755a5cfcc18d42e0e9efe44dd2c8423d19e16f4104f14f2ee3",
+          "version": "7.1.6"
+        },
+        "frames": 13896,
+        "labelled_frames": 9057
+      },
+      "2": {
+        "boxes": 26316,
+        "decode": {
+          "decoded": 13904,
+          "errors": [],
+          "header": 13904,
+          "sha256": "171e088ed643df15a25dbc7a18ddc86835e27d97de1db6e5320031f518029f99",
+          "version": "7.1.6"
+        },
+        "frames": 13904,
+        "labelled_frames": 9878
+      },
+      "3": {
+        "boxes": 53576,
+        "decode": {
+          "decoded": 13906,
+          "errors": [],
+          "header": 13906,
+          "sha256": "773a7f97c8b6c79d486bf860ceb35de4b81309ae8b33e23dc37e7aa5afba1f0f",
+          "version": "7.1.6"
+        },
+        "frames": 13906,
+        "labelled_frames": 13077
+      },
+      "4": {
+        "boxes": 27522,
+        "decode": {
+          "decoded": 13905,
+          "errors": [],
+          "header": 13905,
+          "sha256": "ba02d2dc3835f4ade750577a9c2735381249400ff151e0af9b07017e51ecb368",
+          "version": "7.1.6"
+        },
+        "frames": 13905,
+        "labelled_frames": 12719
+      },
+      "5": {
+        "boxes": 25999,
+        "decode": {
+          "decoded": 13906,
+          "errors": [],
+          "header": 13906,
+          "sha256": "47983d9fb0ca165ea9be28a2800525cfa9187b6aad4b12a1bdddf508341724ad",
+          "version": "7.1.6"
+        },
+        "frames": 13906,
+        "labelled_frames": 8402
+      },
+      "6": {
+        "boxes": 13939,
+        "decode": {
+          "decoded": 13906,
+          "errors": [],
+          "header": 13906,
+          "sha256": "381450df255f5d6c63c5c07a74d970f797289b162f7b61a0a493f0302f5bcc9b",
+          "version": "7.1.6"
+        },
+        "frames": 13906,
+        "labelled_frames": 6109
+      },
+      "7": {
+        "boxes": 38100,
+        "decode": {
+          "decoded": 13904,
+          "errors": [],
+          "header": 13904,
+          "sha256": "1f28fe30a79f45845ddc79374a0d8ba56c97d8048e61b63c1def3ecbb9746af6",
+          "version": "7.1.6"
+        },
+        "frames": 13904,
+        "labelled_frames": 13009
+      }
+    }
+  },
+  "024": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 3194,
+          "2": 30
+        },
+        "labelled_cameras": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "3": 2790,
+          "4": 115,
+          "6": 107,
+          "7": 242
+        },
+        "participant_seconds": 3224,
+        "participants": 8,
+        "seconds": 566,
+        "simultaneous_pairs": {
+          "3-4": 13,
+          "6-7": 17
+        },
+        "ticks_with_label": 549
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 1373,
+          "2": 1484,
+          "3": 938
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "1": 1611,
+          "2": 2027,
+          "3": 2790,
+          "4": 115,
+          "5": 263,
+          "6": 107,
+          "7": 242
+        },
+        "participant_seconds": 3795,
+        "participants": 9,
+        "seconds": 566,
+        "simultaneous_pairs": {
+          "1-2": 967,
+          "1-3": 1504,
+          "1-5": 31,
+          "2-3": 1705,
+          "2-5": 33,
+          "3-4": 13,
+          "4-5": 28,
+          "6-7": 17
+        },
+        "ticks_with_label": 566
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 48372,
+        "decode": {
+          "decoded": 16998,
+          "errors": [],
+          "header": 16998,
+          "sha256": "9771e935d673a951f7851ccaa484882fffd9ec59e4a494bc7fde1f2521a1ce16",
+          "version": "7.1.6"
+        },
+        "frames": 16998,
+        "labelled_frames": 13855
+      },
+      "2": {
+        "boxes": 61085,
+        "decode": {
+          "decoded": 16997,
+          "errors": [],
+          "header": 16997,
+          "sha256": "756f6a1bad6593ca1e30b9b5330980efa9ddc06bb674b0177bb4ddb6bad246eb",
+          "version": "7.1.6"
+        },
+        "frames": 16997,
+        "labelled_frames": 16997
+      },
+      "3": {
+        "boxes": 83616,
+        "decode": {
+          "decoded": 16992,
+          "errors": [],
+          "header": 16992,
+          "sha256": "ad68bd570df2ae1e8206ecf75b79903a73dab33d8d5ef3e00b34fa604a6b5f05",
+          "version": "7.1.6"
+        },
+        "frames": 16992,
+        "labelled_frames": 14432
+      },
+      "4": {
+        "boxes": 3468,
+        "decode": {
+          "decoded": 16981,
+          "errors": [],
+          "header": 16981,
+          "sha256": "9c97b43b6f4b14996142f636742cb961c4211b02745903d0cffd90d83edf6d33",
+          "version": "7.1.6"
+        },
+        "frames": 16981,
+        "labelled_frames": 2490
+      },
+      "5": {
+        "boxes": 7924,
+        "decode": {
+          "decoded": 16981,
+          "errors": [],
+          "header": 16981,
+          "sha256": "58b31ca8ae924bec790308c4f392edd9851d06e81b617bbc672dc6ddcb95bcb9",
+          "version": "7.1.6"
+        },
+        "frames": 16981,
+        "labelled_frames": 4998
+      },
+      "6": {
+        "boxes": 3124,
+        "decode": {
+          "decoded": 16998,
+          "errors": [],
+          "header": 16998,
+          "sha256": "24092278a9de66afdeb97e2334664761b921b733c388978bf55dad2f5949b4b3",
+          "version": "7.1.6"
+        },
+        "frames": 16998,
+        "labelled_frames": 2507
+      },
+      "7": {
+        "boxes": 7203,
+        "decode": {
+          "decoded": 16969,
+          "errors": [],
+          "header": 16969,
+          "sha256": "07069a985c373d6ac1ab9b98e7bdd335d7d9cc610e66d9361c92e5511c11f085",
+          "version": "7.1.6"
+        },
+        "frames": 16969,
+        "labelled_frames": 4026
+      }
+    }
+  },
+  "025": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 963,
+          "2": 38
+        },
+        "labelled_cameras": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "3": 415,
+          "4": 143,
+          "6": 150,
+          "7": 331
+        },
+        "participant_seconds": 1001,
+        "participants": 7,
+        "seconds": 269,
+        "simultaneous_pairs": {
+          "3-4": 18,
+          "6-7": 20
+        },
+        "ticks_with_label": 266
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 1099,
+          "2": 320,
+          "3": 191
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "1": 355,
+          "2": 372,
+          "3": 415,
+          "4": 143,
+          "5": 546,
+          "6": 150,
+          "7": 331
+        },
+        "participant_seconds": 1610,
+        "participants": 7,
+        "seconds": 269,
+        "simultaneous_pairs": {
+          "1-2": 241,
+          "1-3": 220,
+          "1-5": 37,
+          "2-3": 246,
+          "2-4": 1,
+          "2-5": 66,
+          "3-4": 18,
+          "4-5": 44,
+          "6-7": 20
+        },
+        "ticks_with_label": 269
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 10669,
+        "decode": {
+          "decoded": 8093,
+          "errors": [],
+          "header": 8093,
+          "sha256": "03a2ddd699e90784464884636bf4c09e6101ba4d745421e06b87542f6da19aa5",
+          "version": "7.1.6"
+        },
+        "frames": 8093,
+        "labelled_frames": 6218
+      },
+      "2": {
+        "boxes": 11169,
+        "decode": {
+          "decoded": 8089,
+          "errors": [],
+          "header": 8089,
+          "sha256": "053a38548843b14d6a5022ef786664f97fd03de0009f3231eca52cac025e7802",
+          "version": "7.1.6"
+        },
+        "frames": 8089,
+        "labelled_frames": 6030
+      },
+      "3": {
+        "boxes": 12381,
+        "decode": {
+          "decoded": 8087,
+          "errors": [],
+          "header": 8087,
+          "sha256": "c8735119998c716c061564f2f6db0ff4a14a7210c2bf127b2a7fb4d05892ff1f",
+          "version": "7.1.6"
+        },
+        "frames": 8087,
+        "labelled_frames": 6157
+      },
+      "4": {
+        "boxes": 4343,
+        "decode": {
+          "decoded": 8084,
+          "errors": [],
+          "header": 8084,
+          "sha256": "788c088267e8a1df543174592b98e4ec0b8dcf2768f88fc4ffce0b1ccc2895a8",
+          "version": "7.1.6"
+        },
+        "frames": 8084,
+        "labelled_frames": 3629
+      },
+      "5": {
+        "boxes": 16430,
+        "decode": {
+          "decoded": 8077,
+          "errors": [],
+          "header": 8077,
+          "sha256": "7d41b76ff80e1fb7cfbe4f58f31b71f0ae7675550af5f29b0ccedec956cdc6bf",
+          "version": "7.1.6"
+        },
+        "frames": 8077,
+        "labelled_frames": 7095
+      },
+      "6": {
+        "boxes": 4586,
+        "decode": {
+          "decoded": 8094,
+          "errors": [],
+          "header": 8094,
+          "sha256": "a2df5d92fbc05ce0cc983931d6e39a9d553111d39fad95d2518550f684862ade",
+          "version": "7.1.6"
+        },
+        "frames": 8094,
+        "labelled_frames": 3598
+      },
+      "7": {
+        "boxes": 9854,
+        "decode": {
+          "decoded": 8069,
+          "errors": [],
+          "header": 8069,
+          "sha256": "7d089c91ccae5f3d3a23622e3408fc3115d43091816383c4f3758cef83c2874c",
+          "version": "7.1.6"
+        },
+        "frames": 8069,
+        "labelled_frames": 5185
+      }
+    }
+  },
+  "026": {
+    "reports": {
+      "four": {
+        "camera_count_per_sighting": {
+          "1": 1264,
+          "2": 29
+        },
+        "labelled_cameras": [
+          3,
+          4,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "3": 758,
+          "4": 191,
+          "6": 133,
+          "7": 240
+        },
+        "participant_seconds": 1293,
+        "participants": 9,
+        "seconds": 258,
+        "simultaneous_pairs": {
+          "3-4": 16,
+          "6-7": 13
+        },
+        "ticks_with_label": 258
+      },
+      "seven": {
+        "camera_count_per_sighting": {
+          "1": 1428,
+          "2": 703,
+          "3": 177
+        },
+        "labelled_cameras": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "labels_by_camera": {
+          "1": 721,
+          "2": 883,
+          "3": 758,
+          "4": 191,
+          "5": 439,
+          "6": 133,
+          "7": 240
+        },
+        "participant_seconds": 2308,
+        "participants": 10,
+        "seconds": 258,
+        "simultaneous_pairs": {
+          "1-2": 226,
+          "1-3": 182,
+          "1-5": 34,
+          "2-3": 633,
+          "2-4": 17,
+          "2-5": 62,
+          "3-4": 16,
+          "4-5": 51,
+          "6-7": 13
+        },
+        "ticks_with_label": 258
+      }
+    },
+    "streams": {
+      "1": {
+        "boxes": 21740,
+        "decode": {
+          "decoded": 7755,
+          "errors": [],
+          "header": 7755,
+          "sha256": "834b43c986cbd7ef75ef8596e6fa84d34fbd8c483d19251bbd989a1bb0ca138b",
+          "version": "7.1.6"
+        },
+        "frames": 7755,
+        "labelled_frames": 7755
+      },
+      "2": {
+        "boxes": 26657,
+        "decode": {
+          "decoded": 7755,
+          "errors": [],
+          "header": 7755,
+          "sha256": "13246ffa0daa785ecf4fa1682ceb947178cd27bd33b66752bc34c4d17a8eaf81",
+          "version": "7.1.6"
+        },
+        "frames": 7755,
+        "labelled_frames": 7755
+      },
+      "3": {
+        "boxes": 22679,
+        "decode": {
+          "decoded": 7754,
+          "errors": [],
+          "header": 7754,
+          "sha256": "da7f8fec1074c728a0cfc8eff32e98f8e3882b30d8842a896d1dfe36d293f888",
+          "version": "7.1.6"
+        },
+        "frames": 7754,
+        "labelled_frames": 7754
+      },
+      "4": {
+        "boxes": 5804,
+        "decode": {
+          "decoded": 7752,
+          "errors": [],
+          "header": 7752,
+          "sha256": "f26a51160cd78c743b791e9786c611370456c8f58793b558b006eff6dd58b6c2",
+          "version": "7.1.6"
+        },
+        "frames": 7752,
+        "labelled_frames": 3740
+      },
+      "5": {
+        "boxes": 13164,
+        "decode": {
+          "decoded": 7753,
+          "errors": [],
+          "header": 7753,
+          "sha256": "50ca81e29cbba9af8138aaeedd03c001549630f6326dc7728b50fbb26c890908",
+          "version": "7.1.6"
+        },
+        "frames": 7753,
+        "labelled_frames": 6235
+      },
+      "6": {
+        "boxes": 3946,
+        "decode": {
+          "decoded": 7734,
+          "errors": [],
+          "header": 7734,
+          "sha256": "55cea161fa4e0a5a1626eff12007fe5409e9c327ca806d843acabf202b696d97",
+          "version": "7.1.6"
+        },
+        "frames": 7734,
+        "labelled_frames": 3148
+      },
+      "7": {
+        "boxes": 7299,
+        "decode": {
+          "decoded": 7741,
+          "errors": [],
+          "header": 7741,
+          "sha256": "e5daba58cb5e98493c32e8eb70df0668599e024d3ef33d3622261dcfbfcf7f61",
+          "version": "7.1.6"
+        },
+        "frames": 7741,
+        "labelled_frames": 3499
+      }
+    }
+  }
+}

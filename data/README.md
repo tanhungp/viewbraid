@@ -84,3 +84,35 @@ consecutive CSV rows would be unsafe. During 663 brief events an additional
 camera has at least one target label. During 609 a different view is
 available on every missing frame. The available view can change. This
 check uses the same nominal frame clock as the primary study.
+
+## Decoded streams and usable views
+
+Rebuild [the coverage table](../benchmarks/results/coverage.json) with
+`python -m benchmarks.coverage --decode --out benchmarks/results/coverage.json`.
+For each input FFprobe 7.1.6 counted the same number of decoded frames as
+the AVI header and one-based label table. The total was 596,345. The
+decoder reported bitstream errors in 006 camera 4 and 007 camera 4, with
+6,301 and 7,566 frames respectively. Both files matched the pinned
+checksums. Both have empty label tables at every frame. Error concealment
+can still change detections or create distracting proposals. All views
+remain present in the evaluation.
+
+| Recording | Common seconds | Cameras with labels at 1 Hz | Unique participant-seconds | Seen in multiple views |
+| --- | ---: | --- | ---: | ---: |
+| 000 | 296 | 1–7 | 1,931 | 571 |
+| 004 | 285 | 1–7 | 1,807 | 703 |
+| 020 | 464 | 1–7 | 5,234 | 1,306 |
+| 024 | 566 | 1–7 | 3,795 | 2,422 |
+| 025 | 269 | 1–7 | 1,610 | 511 |
+| 026 | 258 | 1–7 | 2,308 | 880 |
+| 001 | 130 | 1–5 | 1,161 | 516 |
+| 002 | 112 | 1–4 | 982 | 446 |
+| 006 | 208 | 1, 2, 3, 5 | 1,309 | 523 |
+| 007 | 250 | 1, 2, 3 | 1,467 | 751 |
+
+Columns count all participants once at each nominal report, before any
+query or seed selection. An empty label set cannot establish that nobody
+was present. Of the four restricted cameras (3, 4, 6, 7), only camera 3
+contains labels in 006 and 007. This makes these restricted results
+informative about lost coverage and single-view retrieval. They provide
+no direct evidence about routing between the four cameras.
