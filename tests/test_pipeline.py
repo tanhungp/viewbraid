@@ -84,3 +84,17 @@ def test_first_returns_use_only_the_earlier_exploratory_sessions():
         collect("arrival", panels=["primary"])
     with pytest.raises(ValueError, match="Fitting"):
         collect("arrival_fit", panels=["stress"])
+
+
+def test_competition_scores_original_and_expanded_seen_recordings_only():
+    fit, calibration = collect("competition_fit")
+    assert fit[:2] == ["competition", "fit"]
+    assert calibration[:2] == ["competition", "calibrate"]
+    (report,) = collect("competition", "rtdetr", ["historical", "stress"])
+    assert report[:2] == ["competition", "report"]
+    assert report[-2:] == ["historical", "stress"]
+    assert "runs/reports/rtdetr" in report
+    with pytest.raises(ValueError, match="previously seen"):
+        collect("competition", panels=["same_day"])
+    with pytest.raises(ValueError, match="Fitting"):
+        collect("competition_fit", panels=["historical"])

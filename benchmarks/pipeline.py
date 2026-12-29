@@ -25,6 +25,8 @@ STAGES = (
     "feedback",
     "arrival_fit",
     "arrival",
+    "competition_fit",
+    "competition",
     "paired",
 )
 EXTRAS = ("quality", "prefix", "transport")
@@ -47,7 +49,7 @@ def execute(
     suffix = "-rt" if rt else ""
     out = out or root / "reports"
     alternate = alternate or root / "rtdetr"
-    if stage in ("fit", "arrival_fit"):
+    if stage in ("fit", "arrival_fit", "competition_fit"):
         if panels:
             raise ValueError("Fitting stages do not accept evaluation panels")
     elif stage == "calibrate":
@@ -172,6 +174,21 @@ def execute(
                 *selected,
                 "--out",
                 out / "handoff",
+            )
+    if stage in ("competition_fit", "competition"):
+        if "seven" not in layouts or not set(panels) <= {"historical", "stress"}:
+            raise ValueError("Use the previously seen recordings with seven views for competition")
+        for action in ("fit", "calibrate") if stage == "competition_fit" else ("report",):
+            run(
+                "competition",
+                action,
+                "--root",
+                root,
+                "--detector",
+                detector,
+                "--out",
+                where,
+                *(selected if panels else []),
             )
     if stage in ("arrival_fit", "arrival"):
         if "seven" not in layouts or not set(panels) <= {"historical", "stress"}:
