@@ -35,12 +35,24 @@ def similarity(x: np.ndarray, i: np.ndarray, j: np.ndarray, *, batch: int = 4096
     return out
 
 
-def edge_features(x: Features, i: np.ndarray, j: np.ndarray) -> Columns:
+@dataclass
+class History:
+    """Per-node appearance statistics including only data available at that report."""
+
+    centered: Columns
+    pooled: Columns
+    coherence: np.ndarray
+
+
+def edge_features(
+    x: Features, i: np.ndarray, j: np.ndarray, *, history: History | None = None
+) -> Columns:
     lag = x.time[j] - x.time[i]
     same = x.cam[i] == x.cam[j]
     height = np.sqrt(x.height[i] * x.height[j])
     displacement = np.linalg.norm(x.center[i] - x.center[j], axis=1) / height
     ratio = np.abs(np.log(x.height[i] / x.height[j]))
+    consistency = x.static["coherence"] if history is None else history.coherence
     fields = {
         "lag": lag,
         "same_camera": same,
@@ -50,12 +62,16 @@ def edge_features(x: Features, i: np.ndarray, j: np.ndarray) -> Columns:
         "min_conf": np.minimum(x.conf[i], x.conf[j]),
         "min_height": np.minimum(x.height[i], x.height[j]),
         "overlap": np.maximum(x.static["overlap"][i], x.static["overlap"][j]),
-        "coherence": np.minimum(x.static["coherence"][i], x.static["coherence"][j]),
+        "coherence": np.minimum(consistency[i], consistency[j]),
     }
     for key in ("intel", "colour"):
         fields[key] = similarity(x.emb[key], i, j)
-        fields[key + "_centered"] = similarity(x.centered[key], i, j)
-        fields[key + "_track"] = similarity(x.pooled[key], x.group[i], x.group[j])
+        if history is None:
+            fields[key + "_centered"] = similarity(x.centered[key], i, j)
+            fields[key + "_track"] = similarity(x.pooled[key], x.group[i], x.group[j])
+        else:
+            fields[key + "_centered"] = similarity(history.centered[key], i, j)
+            fields[key + "_track"] = similarity(history.pooled[key], i, j)
     return fields
 
 

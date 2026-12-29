@@ -2,11 +2,11 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 
 from .download import R
-from .fusion import Motion
 from .scene import Obs, Seed, iou, norm
 from .tracks import cache
 
@@ -91,11 +91,20 @@ class Probe:
             raise ValueError("Probe frame and report time disagree")
 
 
+class MotionIndex(Protocol):
+    token: np.ndarray
+    confidence: np.ndarray
+
+
 class Features:
     """Compact node arrays in stable time/camera/slot order, independent of labels."""
 
     def __init__(
-        self, obs: Obs, motion: Motion, attachment: Attachment, vision: np.ndarray | None = None
+        self,
+        obs: Obs,
+        motion: MotionIndex,
+        attachment: Attachment,
+        vision: np.ndarray | None = None,
     ):
         self.obs = obs
         self.attachment = attachment
@@ -129,7 +138,7 @@ class Features:
         }
         self.static = self._static(motion)
 
-    def _static(self, motion: Motion) -> Columns:
+    def _static(self, motion: MotionIndex) -> Columns:
         obs = self.obs
         a = obs.box
         wh = (
