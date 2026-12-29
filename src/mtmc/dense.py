@@ -167,6 +167,7 @@ def main():
         "--example", action="store_true", help="Index recording 025, cameras 3, 4, 6 and 7 only"
     )
     ap.add_argument("--watch", action="store_true")
+    ap.add_argument("--recordings", nargs="+", help="Index only these recording IDs")
     ap.add_argument(
         "--study", action="store_true", help="Index every V2 camera at 10 Hz, including 004"
     )
@@ -175,8 +176,12 @@ def main():
         verify(k)
     if a.workers < 1:
         ap.error("workers must be positive")
+    from .download import selected_videos
+
+    if a.example and a.recordings:
+        ap.error("Choose either the example or a list of recordings")
     pending = []
-    for k in manifest(study=a.study):
+    for k in selected_videos(manifest(study=a.study), a.recordings):
         if not k.endswith(".avi"):
             continue
         path = R / (k[:-4] + ".obs.npz")

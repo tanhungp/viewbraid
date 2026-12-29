@@ -107,9 +107,21 @@ def manifest(study: bool = False) -> dict[str, dict]:
     return items
 
 
-def fetch(which, online=False, workers=2):
+def selected_videos(m: dict, videos: list[str] | None) -> dict:
+    """Restrict large video downloads while keeping every label and model file."""
+    if videos is None:
+        return m
+    available = {k[:3] for k in m if k.endswith(".avi")}
+    if not videos or not set(videos) <= available:
+        raise ValueError(f"Choose video recordings from {sorted(available)}")
+    return {k: v for k, v in m.items() if not k.endswith(".avi") or k[:3] in videos}
+
+
+def fetch(which, online=False, workers=2, *, videos=None):
     R.mkdir(parents=True, mode=0o700, exist_ok=True)
-    m = manifest(study=which == "study")
+    if videos is not None and which != "study":
+        raise ValueError("A video subset requires --which study")
+    m = selected_videos(manifest(study=which == "study"), videos)
     download("CHIRLA_urls.txt", SOURCE, m, online)
     urls = {}
     for u in (R / "CHIRLA_urls.txt").read_text().splitlines():

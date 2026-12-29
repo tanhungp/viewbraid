@@ -19,6 +19,11 @@ def main():
     data.add_argument(
         "--which", choices=["small", "video", "example", "all", "study"], default="all"
     )
+    data.add_argument(
+        "--videos",
+        nargs="+",
+        help="With --which study, fetch all labels and only these video recording IDs",
+    )
     bench = p.add_parser("benchmark", help="Run all five test layouts and aggregate")
     bench.add_argument(
         "--refit", action="store_true", help="Fit using the earlier recordings in your cache"
@@ -67,7 +72,7 @@ def main():
     one.add_argument("--out", type=Path, required=True)
     a = parser.parse_args()
     if a.task == "inputs":
-        fetch(a.which, a.download, a.workers)
+        fetch(a.which, a.download, a.workers, videos=a.videos)
     elif a.task == "handoff":
         import json
 
