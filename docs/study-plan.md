@@ -148,3 +148,34 @@ unknown. Choose F1 and precision operating points on 020, preserving original
 cutoffs for all inherited methods. A matched ablation uses the same policy as
 its reference, including the fitted confidence coefficients. Precision on
 020 is a calibration-set measurement, not a guarantee on another recording.
+
+## Time-direction control
+
+Separately score only report times strictly after the selection. Compare the
+same non-refreshed, single-crop unary and graph under a forward filter and
+the full backward smoothing pass. Use the original 004 appearance model and
+000/004 geometry. The filter gets the selected frame, current measurements and
+earlier reports only. Check prefix invariance by rebuilding a shorter graph
+and its candidate width. Freeze both thresholds on 020 after-seed samples.
+In this panel alone, compare those results to the regular retrospective
+rankings on exactly the same later ticks. Measuring a causal replay does
+not establish latency, sensor synchronization or a live deployment.
+
+## Changed detector, reported separately
+
+A development check on 020 camera 3 found 1,705 eligible assignments
+out of 1,785 labels with RT-DETRv2, versus 1,374 with the original model.
+There were 2,736 and 2,208 reports above the same confidence cutoff.
+These are per-camera assignments before identity retrieval. The extra
+candidates can hurt ranking.
+
+Freeze a second, separately labelled comparison. Substitute the standard
+COCO person class of RT-DETRv2 R18 at report instants, preserve the nine
+intermediate motion frames, exact selections and embedding method. Keep
+the released score floors, time sampling, slot ordering within the new
+network, one-to-one IoU matching and shared clocks. Refit the learned
+models on 000/004 and calibrate them on 020 with the changed detections.
+Show the unmodified gallery on those same measurements. Give the original
+panel priority for the main hypothesis, even if the secondary system wins.
+Use 006/007 and 001/002 without test-day selection. Measure detector
+availability, raw ranking, operating volume, continuity and recovery.

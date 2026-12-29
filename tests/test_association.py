@@ -132,3 +132,29 @@ def test_fit_stops_before_opening_non_training_recordings():
             Dataset.read(s, "seven", vision=False)
         with pytest.raises(ValueError):
             fit_base(("004", s), [])
+
+
+def test_filtering_uses_no_future_measurements_even_if_slot_count_changes():
+    from mtmc.filtering import forward_scores
+    from mtmc.graph import Graph, L
+    from mtmc.model_io import MODELS, FrozenTrees
+
+    rng = np.random.default_rng(307)
+    table = np.zeros((8, 8, L, 36, 36), "f")
+    model = FrozenTrees(MODELS / "appearance.npz")
+    cams = np.array([[1, 0], [1, 0], [0, 0], [2, 0], [1, 0], [2, 1], [1, 2], [0, 0]])
+    box = np.broadcast_to(np.array([25, 35, 180, 440], "f"), (*cams.shape, 4)).copy()
+    feat = norm(rng.normal(size=(*cams.shape, 256)).astype("f"))
+    obs = Obs(cams, box, np.where(cams > 0, 0.9, 0.0), feat, feat.copy())
+    seed = Seed(0, 1, box[0, 0], feat[0, 0], feat[0, 0])
+    full = forward_scores(Graph(obs, (1, 2), table=table), seed, model, smooth=True)
+    for end in range(1, len(cams) + 1):
+        width = max(1, int(obs.good[:end].sum(axis=1).max()))
+        prefix = obs.slice((slice(None, end), slice(None, width)))
+        part = forward_scores(Graph(prefix, (1, 2), table=table), seed, model)
+        np.testing.assert_allclose(
+            part["filter"], full["filter"][:end, :width], rtol=1e-6, atol=1e-7
+        )
+        assert "smoother" not in part
+    assert (full["filter"][0] < 0).all()
+    assert (full["filter"][2] == 0).all()

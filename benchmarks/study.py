@@ -26,7 +26,7 @@ from mtmc.runtime import LAYOUT, WORK, store_json
 from mtmc.scene import SEVEN, Scene
 from mtmc.topology import Topology
 
-from . import policy
+from . import forward, policy
 from .controls import Controls, VisualControls
 from .corpus import RECORDINGS, SPLITS
 from .draw_features import draws
@@ -198,6 +198,9 @@ def score(
         rankings = idx.scores(Probe(seed, frame, vec))
         trial = Trial("draw", pid, seed, frame)
         q = score_case(sc, trial, rankings, full=full.truth(pid), exposed_ids=seen)
+        forward.attach_forward(
+            sc, trial, idx.reference.index.graph, idx.reference.index.appearance, q, check=True
+        )
         if pid not in crowded:
             crowded[pid] = overlaps(sc, pid)
         q["overlap"] = crowded[pid]
@@ -247,7 +250,9 @@ def fit_policy(run: Path, layout: str, out: Path) -> None:
     meta, rows = load_cases(run, "020", layout)
     frozen = json.loads((MODELS / "cutoffs.json").read_text())
     params = policy.fit(rows, meta["methods"], frozen)
-    params.update(layout=layout, settings=meta["settings"], methods=meta["methods"])
+    params.update(
+        layout=layout, settings=meta["settings"], methods=meta["methods"], forward=forward.fit(rows)
+    )
     store_json(out / f"{layout}.json", params)
 
 
@@ -282,7 +287,12 @@ def report_panel(run: Path, layout: str, params: dict, recordings: tuple[str, ..
     ):
         if a in outcome and b in outcome:
             pairs[f"{b}_minus_{a}"] = compare(rows, a, b)
-    return dict(sessions=panels, methods=outcome, comparisons=pairs)
+    return dict(
+        sessions=panels,
+        methods=outcome,
+        comparisons=pairs,
+        later=forward.report(rows, {**cuts, **params["forward"]}),
+    )
 
 
 def summary_csv(path: Path, report: dict) -> None:
