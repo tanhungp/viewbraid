@@ -1,0 +1,90 @@
+import { type Report, type Suggestion, hiddenCounts } from "./search.js";
+import { one, on, option, icon, toast } from "./ui.js";
+import { type Workspace, groupControls, references, wireReferences, displayFloor } from "./workspace.js";
+
+export const statuses: Record<Report["state"], string> = {
+  seed: "Reference · excluded",
+  unknown: "Unknown",
+  returned: "Top result returned",
+  reviewed: "Review · excluded",
+  before_selection: "Before selection",
+};
+export function reason(report: Report, visible: number) {
+  if (report.state === "seed") return "The report nearest the reference is never scored.";
+  if (report.state === "before_selection") return "This prefix replay begins after the reference.";
+  if (report.state === "reviewed") return "The extra selection was withheld from assisted scoring.";
+  if (!report.suggestions.length) return "No measured proposals at this second. Presence is unknown.";
+  if (!visible) return "The current filters hide every candidate. Lower Min score or show more cameras.";
+  return "";
+}
+
+export function reportStatus(r: Report, items: Suggestion[]) {
+  return r.state === "returned" && !items.some((i) => i.rank === 1)
+    ? "Returned · rank 1 hidden"
+    : statuses[r.state];
+}
+export function filters(ws: Workspace) {
+  return `${references(ws)}${groupControls(ws)}
+    <label class="constraint">Max branches<select id="limit" aria-label="Maximum branches">${[1, 2, 3, 4, 5].map((i) => option(String(i), String(i), ws.k === i)).join("")}</select></label>
+    <label class="constraint">Min score<input id="floor" type="number" step="any" aria-label="Minimum rank score" aria-describedby="rank-explainer" placeholder="Any" value="${ws.floor ?? ""}"></label>`;
+}
+export function filterSummary(ws: Workspace, r: Report) {
+  const h = hiddenCounts(r, ws.visible, ws.k, ws.floor);
+  const reasons = [
+    h.score ? `${h.score} below min` : "",
+    h.camera ? `${h.camera} by camera` : "",
+    h.limit ? `${h.limit} over limit` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return `<span class="filter-count" role="status"><b>${h.total} hidden</b>${reasons ? " · " + reasons : ""}</span>`;
+}
+export function displayControls(ws: Workspace, r?: Report, nav = ws.reportNavigation) {
+  return `<div class="panel filter-bar row wrap between">
+ <div class="row wrap"><span id="rank-explainer">${icon("sliders", 15)} Display only · Rank scores are uncalibrated.</span>${r ? filterSummary(ws, r) : ""}</div>
+ <div class="row wrap">
+ ${ws.data?.full025 && ws.current?.method === "association" ? `<button class="text" data-do="preset">${displayFloor.toFixed(2)} preset</button>` : ""}
+ <label class="inline" title="Skip reports without visible branches when navigating. Every second remains available below."><input type="checkbox" id="hide-empty" ${ws.hideEmpty ? "checked" : ""}>Hide empty reports</label>
+ ${ws.hideEmpty ? `<span class="small">${nav.empty.size} skipped by arrows</span>` : ""}
+ <button class="text" data-do="show-every">Show all branches</button></div></div>`;
+}
+
+export function wireFilters(ws: Workspace, root: HTMLElement) {
+  const focusRefresh = (sel: string) => {
+    ws.refresh();
+    root.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
+  };
+  wireReferences(ws, root);
+  one<HTMLSelectElement>("#limit").onchange = (ev) => {
+    ws.k = Number((ev.target as HTMLSelectElement).value);
+    focusRefresh("#limit");
+  };
+  one<HTMLInputElement>("#floor").onchange = (ev) => {
+    const input = ev.target as HTMLInputElement;
+    if (!input.validity.valid || (input.value && !Number.isFinite(input.valueAsNumber))) {
+      input.value = String(ws.floor ?? "");
+      toast("Enter a finite rank score or clear the field. Filter unchanged.");
+      return;
+    }
+    ws.floor = input.value === "" ? null : input.valueAsNumber;
+    focusRefresh("#floor");
+  };
+  const hide = root.querySelector<HTMLInputElement>("#hide-empty");
+  if (hide)
+    hide.onchange = () => {
+      ws.hideEmpty = hide.checked;
+      focusRefresh("#hide-empty");
+    };
+  on("show-every", () => {
+    ws.showEveryBranch();
+    focusRefresh("[data-do=show-every]");
+  });
+  on("preset", () => {
+    ws.floor = displayFloor;
+    focusRefresh("[data-do=preset]");
+  });
+  on("unfilter", () => {
+    ws.showEveryBranch();
+    focusRefresh("[data-do=show-every]");
+  });
+}

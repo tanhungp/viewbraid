@@ -1,0 +1,23 @@
+{
+  "name": "viewbraid-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "portable": "npm run build && node portable.mjs",
+    "check": "tsc --noEmit && tsc -p tsconfig.spec.json && prettier --check web spec \"*.mjs\" \"*.ts\"",
+    "format": "prettier --write web spec \"*.mjs\" \"*.ts\"",
+    "test": "npm run build && node --test spec/*.test.js",
+    "e2e": "npm run build && playwright test",
+    "viewer": "npm run build && node viewer.mjs",
+    "example": "npm run build && node example.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0",
+    "@types/node": "22.15.30",
+    "axe-core": "4.10.3",
+    "esbuild": "0.25.12",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
+}

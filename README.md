@@ -19,6 +19,28 @@ report measurements with the association model (84.909% versus 77.778%
 for the gallery on the same boxes). A broader start distribution exposed
 multi-minute wrong-person runs. This remains a research comparison.
 
+## Try the local review studio
+
+[Studio](studio/README.md) includes a generated parcel depot, camera graph,
+synchronized video and manual evidence review. The [archive example](studio/FORMAT.md)
+shows how to supply your own generated or consented recordings. Imported
+results remain subject to the research limits above.
+
+For the full [research workspace](docs/studio.md), run from this checkout
+with Node 22, Python 3.12 and uv.
+
+```sh
+uv sync --frozen
+npm --prefix studio ci --ignore-scripts
+npm --prefix studio run build
+uv run --frozen --with imageio-ffmpeg==0.8.2 python -m studio
+```
+
+Open [127.0.0.1:8765](http://127.0.0.1:8765/). For a single offline
+HTML file, use `npm --prefix studio run portable`. See the [design
+review](docs/studio-design.md) for product references and trade-offs.
+The generated demo runs without a dataset.
+
 ## Quick start without video
 
 Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Clone this repository
@@ -69,6 +91,7 @@ with a new output path.
 
 | Directory | Contents |
 | --- | --- |
+| `studio/` | Local browser, archive adapters, generated demo and browser tests |
 | `src/mtmc/` | CLI, query API, scoring, motion and data adapters |
 | `src/mtmc/manifests/` | Source filenames, byte counts and checksums |
 | `src/mtmc/models/`, `benchmarks/frozen/` | Small association parameters and calibration models |

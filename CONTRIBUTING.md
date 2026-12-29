@@ -1,6 +1,6 @@
 # Contributing locally
 
-This is a private research checkout. It has no redistribution licence. Use
+The public repository has no redistribution licence. Use
 only the consented or synthetic benchmark data described in [data/README.md](data/README.md).
 Do not attach images, embeddings, participant keys, individual trajectories,
 private activities or model downloads to a change.
@@ -12,9 +12,9 @@ formatting and hook tools.
 
 ```sh
 uv sync --frozen
-uv run --frozen ruff format src tests benchmarks scripts
-uv run --frozen ruff check src tests benchmarks scripts
-uv run --frozen mypy src/mtmc benchmarks
+uv run --frozen ruff format src tests benchmarks scripts studio
+uv run --frozen ruff check src tests benchmarks scripts studio
+uv run --frozen mypy src/mtmc benchmarks studio
 uv run --frozen pytest -q
 uv run --frozen pre-commit run --all-files
 ```
@@ -27,6 +27,26 @@ and checks the Python source tree. The original tests also run through
 Use Conventional Commits such as `fix(metrics): split episodes at the seed`
 or `test: verify prefix invariance`. Make source imports, measurement
 changes, scoring changes and results separately reviewable.
+
+## Studio contributions
+
+Start with the [development and release guide](studio/DEVELOPMENT.md).
+The [archive contract](studio/FORMAT.md) has executable JSON examples.
+Keep the browser adapter independent of benchmark-specific data. Use
+generated media for tests and screenshots. Add a regression covering the
+failing interaction and check both Chromium and WebKit.
+
+```sh
+npm --prefix studio ci --ignore-scripts
+npm --prefix studio run check
+npm --prefix studio test
+(cd studio && npx --no-install playwright install chromium webkit)
+npm --prefix studio run e2e
+```
+
+Build the private kit with `uv run --frozen python -m studio.kit`. It
+creates a new ZIP under `.local/`. Never package the working directory or
+a historical replay. Verify an extracted copy before handing it over.
 
 ## Experimental changes
 
