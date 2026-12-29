@@ -72,3 +72,15 @@ def test_post_hoc_followup_reuses_source_draws_and_has_a_separate_destination():
     assert cmd[-1] == "runs/reports/intel/source_robustness"
     with pytest.raises(ValueError, match="Source views"):
         collect("source_robustness", panels=["development"])
+
+
+def test_first_returns_use_only_the_earlier_exploratory_sessions():
+    (fit,) = collect("arrival_fit")
+    (report,) = collect("arrival", "rtdetr", ["historical", "stress"])
+    assert fit[:2] == ["arrival", "fit"]
+    assert report[:2] == ["arrival", "report"]
+    assert "runs/reports/rtdetr/arrival" in report
+    with pytest.raises(ValueError, match="historical"):
+        collect("arrival", panels=["primary"])
+    with pytest.raises(ValueError, match="Fitting"):
+        collect("arrival_fit", panels=["stress"])

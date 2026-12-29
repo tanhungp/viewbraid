@@ -23,6 +23,8 @@ STAGES = (
     "events",
     "outages",
     "feedback",
+    "arrival_fit",
+    "arrival",
     "paired",
 )
 EXTRAS = ("quality", "prefix", "transport")
@@ -45,9 +47,9 @@ def execute(
     suffix = "-rt" if rt else ""
     out = out or root / "reports"
     alternate = alternate or root / "rtdetr"
-    if stage == "fit":
+    if stage in ("fit", "arrival_fit"):
         if panels:
-            raise ValueError("Fitting is confined to 000 and 004")
+            raise ValueError("Fitting stages do not accept evaluation panels")
     elif stage == "calibrate":
         if panels:
             raise ValueError("Calibration is confined to 020")
@@ -171,6 +173,21 @@ def execute(
                 "--out",
                 out / "handoff",
             )
+    if stage in ("arrival_fit", "arrival"):
+        if "seven" not in layouts or not set(panels) <= {"historical", "stress"}:
+            raise ValueError("Use earlier historical recordings for first-return analysis")
+        operation = "fit" if stage == "arrival_fit" else "report"
+        run(
+            "arrival",
+            operation,
+            "--root",
+            root,
+            "--detector",
+            detector,
+            "--out",
+            where / "arrival",
+            *(selected if panels else []),
+        )
     if stage == "feedback":
         if "seven" not in layouts or not set(panels) <= {"historical", "stress"}:
             raise ValueError("The review study uses seven cameras on previously seen recordings")

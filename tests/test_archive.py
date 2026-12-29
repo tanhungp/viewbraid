@@ -94,3 +94,20 @@ def test_gap_windows_check_label_and_candidate_exposure():
     report["methods"]["association"]["crossing"]["removed"]["visible"] = 0
     with pytest.raises(ValueError, match="follow-up"):
         check_outages(report, exact=False)
+
+
+def test_endpoint_link_coverage_is_compared_on_all_later_matches():
+    from benchmarks.archive import check_arrivals
+    from mtmc.arrival import VARIANTS
+
+    row = dict(ends=1, top1=0, top5=0, claims=0, correct=0)
+    groups = dict(all=dict(row, ends=2), fresh=row.copy(), ongoing_only=row.copy())
+    sample = dict(
+        tracks=4, observed=3, terminal=1, ungraded_links=0, terminal_links=0, groups=groups
+    )
+    panel = {"025": {k: deepcopy(sample) for k in VARIANTS}}
+    fragments = {"025": {"bridge": dict(tracks=4, observed=3, later_match=2, eligible=1)}}
+    check_arrivals(panel, fragments)
+    panel["025"]["starts_only"]["groups"]["ongoing_only"]["top5"] = 1
+    with pytest.raises(ValueError, match="eligibility"):
+        check_arrivals(panel, fragments)

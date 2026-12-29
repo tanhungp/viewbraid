@@ -181,6 +181,8 @@ do
   python -m benchmarks.pipeline source_robustness --detector "$sensor" \
     --panels primary same_day historical stress
   python -m benchmarks.pipeline feedback --detector "$sensor" --panels historical stress
+  python -m benchmarks.pipeline arrival_fit --detector "$sensor"
+  python -m benchmarks.pipeline arrival --detector "$sensor" --panels historical stress
   python -m benchmarks.pipeline events --detector "$sensor" --panels primary same_day
   python -m benchmarks.pipeline outages --detector "$sensor" --panels historical primary same_day
 done
@@ -216,6 +218,7 @@ python -m benchmarks.projection report --panels historical stress \
 | `{sensor}/quality` | Measurement validity versus identity accuracy |
 | `{sensor}/transport` | Link representation, assignment and effect on retrieval |
 | `{sensor}/continuity` | Seven-camera pooling weighted by possible within-track switches |
+| `{sensor}/arrival` | Exploratory first-return distribution over all future measured boxes and controls |
 | `{sensor}/feedback` | One optional confirmation on seen recordings and automatic or adverse controls |
 | `{sensor}/drift` | Same-rival and any-error intervals, participant influence |
 | `{sensor}/selectivity` | Precision and wrong-person exposure over retrospective coverage budgets |
@@ -237,7 +240,7 @@ python -m benchmarks.archive verify
 python -m benchmarks.archive extract --reports .local/reference
 ```
 
-The [result directory](../benchmarks/results/study/) contains six CSV
+The [result directory](../benchmarks/results/study/) contains seven CSV
 tables and a compressed JSON archive. Verification checks hashes, expected
 panel names, counts against component recordings, shared error windows,
 claim accounting, common candidate availability and the ordering of top-k
@@ -265,6 +268,12 @@ fixed operating points. `matched` and `matched_per_query` select a number
 of returns retrospectively over the panel or per seed. Selectivity curves
 also use retrospective counts, so they cannot define a deployable cutoff.
 The extra association and route ablations on the outage windows are post hoc.
+The [next-observation study](next-observation.md) has its own explicit
+`arrival_fit` stage. It leaves the frozen parameters untouched. Its development
+report stores all fitted coefficients, operating points and digests. The
+`arrivals.csv` file groups endpoints by recording. Sum the numerator and
+denominator across recordings first. The terminal counts apply to the entire
+recording and repeat on each subset row.
 The recovery table distinguishes `gap`, `mistake` on common gallery errors
 and `own_mistake` from each method's own returned boxes. The separate
 [feedback](review-study.md) table uses the unassisted listwise search as

@@ -10,7 +10,16 @@ from pathlib import Path
 
 DEFAULT = Path("benchmarks/results/study")
 SOURCE_GROUPS = ("source_views", "source_robustness")
-GROUPS = ("main", "quality", "transport", "projection", "prefix", "continuity", *SOURCE_GROUPS)
+GROUPS = (
+    "main",
+    "quality",
+    "transport",
+    "projection",
+    "prefix",
+    "continuity",
+    "arrival",
+    *SOURCE_GROUPS,
+)
 PANELS = ("primary", "same_day", "development", "historical", "stress")
 SINGLES = ("006", "007", "001", "002", "025", "026")
 DETECTORS = ("intel", "rtdetr")
@@ -41,6 +50,10 @@ def expected() -> list[str]:
             for layout in LAYOUTS:
                 for kind in (*GROUPS, "drift", "selectivity"):
                     if kind in SOURCE_GROUPS and (layout != "seven" or label == "development"):
+                        continue
+                    if kind == "arrival" and (
+                        layout != "seven" or label in ("primary", "same_day")
+                    ):
                         continue
                     if kind == "continuity" and layout != "seven":
                         continue
@@ -210,11 +223,52 @@ def check_outages(report: dict, *, exact: bool) -> None:
                 raise ValueError(f"Unpaired outage follow-up for {name}")
 
 
+def check_arrivals(panel: dict, fragments: dict) -> None:
+    """Do not let the number of representable fragment links change the denominator."""
+    if set(panel) != set(fragments):
+        raise ValueError("Missing arrival recording")
+    for s, variants in panel.items():
+        first = fragments[s]["bridge"]
+        if set(variants) != {"arrival", "arrival_generic", "arrival_permuted", "starts_only"}:
+            raise ValueError("Missing arrival control")
+        for k, row in variants.items():
+            groups = row["groups"]
+            if (
+                row["observed"] != first["observed"]
+                or row["tracks"] != first["tracks"]
+                or groups["all"]["ends"] != first["later_match"]
+                or groups["fresh"]["ends"] != first["eligible"]
+                or row["observed"] != groups["all"]["ends"] + row["terminal"]
+                or row["terminal_links"] > row["terminal"]
+                or row["ungraded_links"] > row["tracks"] - row["observed"]
+                or (k == "starts_only" and groups["ongoing_only"]["top5"])
+            ):
+                raise ValueError("Inconsistent arrival population or eligibility")
+            for field, total in groups["all"].items():
+                if total != groups["fresh"][field] + groups["ongoing_only"][field]:
+                    raise ValueError("Inconsistent arrival groups")
+            for name, item in groups.items():
+                if item["ends"] != variants["arrival"]["groups"][name]["ends"] or not (
+                    item["correct"] <= item["top1"] <= item["top5"] <= item["ends"]
+                    and item["correct"] <= item["claims"] <= item["ends"]
+                ):
+                    raise ValueError("Inconsistent arrival outcomes")
+
+
 def validate(data: dict) -> None:
     if sorted(data) != expected():
         raise ValueError("Expected the full set of aggregate reports")
     for path, panel in data.items():
         parts = path.split("/")
+        if len(parts) == 3 and parts[1] == "arrival":
+            prior = data[f"{parts[0]}/transport/{parts[2]}"]
+            check_arrivals(panel["endpoints"], prior["fragments"])
+            for method in ("gallery10", "listwise", "bridge"):
+                if any(
+                    panel["methods"][method][key] != prior["methods"][method][key]
+                    for key in ("all", "matched", "policy")
+                ):
+                    raise ValueError("Changed reference in the first-return study")
         if len(parts) == 3 and parts[1] == "outages":
             check_outages(panel, exact=parts[2].endswith("_exact"))
         if len(parts) == 3 and parts[1] == "feedback":
@@ -383,6 +437,31 @@ def tables(data: dict) -> dict[str, list[dict]]:
                                 },
                             )
                         )
+        if len(parts) == 3 and parts[1] == "arrival":
+            for recording, variants in sorted(panel["endpoints"].items()):
+                for method, item in sorted(variants.items()):
+                    for subset, values in sorted(item["groups"].items()):
+                        out["arrivals"].append(
+                            dict(
+                                detector=parts[0],
+                                panel=parts[2].rsplit("_", 1)[0],
+                                recording=recording,
+                                method=method,
+                                subset=subset,
+                                **values,
+                                **{
+                                    k: item[k]
+                                    for k in (
+                                        "tracks",
+                                        "observed",
+                                        "terminal",
+                                        "terminal_links",
+                                        "ungraded_links",
+                                        "brier",
+                                    )
+                                },
+                            )
+                        )
         if len(parts) == 3 and parts[1] == "selectivity":
             label, layout = parts[2].rsplit("_", 1)
             for method, row in sorted(panel.items()):
@@ -418,6 +497,8 @@ def tables(data: dict) -> dict[str, list[dict]]:
         sensor, kind, stem = parts
         label, layout = stem.rsplit("_", 1)
         for name, item in sorted(panel["methods"].items()):
+            if kind == "arrival" and name in ("gallery10", "listwise", "bridge"):
+                continue
             if kind == "source_robustness" and name in ("gallery10", "listwise"):
                 continue
             if kind in ("quality", "projection", "transport", "continuity") and name in (
@@ -534,6 +615,7 @@ def read(folder: Path = DEFAULT) -> dict:
         "handoffs.csv",
         "selectivity.csv",
         "feedback.csv",
+        "arrivals.csv",
     }:
         raise ValueError("Unexpected aggregate files")
     for name, sha in checks.items():
