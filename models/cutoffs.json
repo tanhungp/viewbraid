@@ -1,0 +1,38 @@
+{
+  "consensus": {
+    "balanced": 0.5965460625418492,
+    "dev_f1": 0.6447825292397661,
+    "dev_queries_visible": 24528,
+    "strict": 0.9554746330192134
+  },
+  "cosine": {
+    "balanced": 0.350852370262146,
+    "dev_f1": 0.5947043042108947,
+    "dev_queries_visible": 24528,
+    "strict": 0.4996662437915802
+  },
+  "gallery10": {
+    "balanced": 0.5954462295910696,
+    "dev_f1": 0.6437719852079011,
+    "dev_queries_visible": 24528,
+    "strict": 2.0
+  },
+  "gallery5": {
+    "balanced": 0.6424883600221843,
+    "dev_f1": 0.6345646437994723,
+    "dev_queries_visible": 24528,
+    "strict": 0.999664645210872
+  },
+  "prior": {
+    "balanced": 0.7871887685635105,
+    "dev_f1": 0.6312296983758701,
+    "dev_queries_visible": 24528,
+    "strict": 0.9995298528133241
+  },
+  "reranked": {
+    "balanced": 0.27161781235860827,
+    "dev_f1": 0.6468246948522908,
+    "dev_queries_visible": 24528,
+    "strict": 0.8205917337271305
+  }
+}

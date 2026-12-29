@@ -1,0 +1,306 @@
+{
+  "000_1.json": {
+    "sha256": "6e1fc678255c340b4d02ec6aa1ea3a53ef2668782bcb9b834cb8fc83fabb86f9",
+    "bytes": 958140
+  },
+  "000_2.json": {
+    "sha256": "b5c07fd59c554e9f966443b099f356d07545140e8759c35f19dc36571050c586",
+    "bytes": 2435625
+  },
+  "000_3.json": {
+    "sha256": "676242234afceefccc1819dbc6a982a184b59daa18d08a7375dda6c208f5006c",
+    "bytes": 3589543
+  },
+  "000_4.json": {
+    "sha256": "51b805d6e3e8701f2c4935b5bc89ed26f9026ca9f2b246d159ebe9123e75d085",
+    "bytes": 620636
+  },
+  "000_5.json": {
+    "sha256": "fd14cb167db4b181d87a74e4255ef80162f585d9583ac7507d761fb0f44242eb",
+    "bytes": 2314984
+  },
+  "000_6.json": {
+    "sha256": "4d85ec6841c003f6383c1ba5809225111022169bf4f5515c22457ef80366c0d9",
+    "bytes": 1382489
+  },
+  "000_7.json": {
+    "sha256": "3b44bc1f9cb56cfac4ce5e9fb10af50371ea4355ba2dc91843bea52c64648aa1",
+    "bytes": 775848
+  },
+  "004_1.avi": {
+    "sha256": "b2ef58a9e4e417e641f7069597e852f2312c7932066ba62d0425ec55ae1150cd",
+    "bytes": 152878456
+  },
+  "004_1.json": {
+    "sha256": "79e309ade6b3ebca44faa3fede6ccba2e9bceb885bd8ece5cb15c26df2caed4b",
+    "bytes": 1552045
+  },
+  "004_2.avi": {
+    "sha256": "aabda57b20b8fc192f492bd40bc6f59174a70ad60220a93a3c397b34b9124f3e",
+    "bytes": 153895802
+  },
+  "004_2.json": {
+    "sha256": "aff241e17cc3d983d007239f9ea0d05cdc625ed482b1646f031f7d484466dfd2",
+    "bytes": 1755356
+  },
+  "004_3.avi": {
+    "sha256": "121c41960d6a399145f48b9b56e7139196bbc5e946bf39534166cfbe3ecc88a7",
+    "bytes": 197474230
+  },
+  "004_3.json": {
+    "sha256": "606da3f58c94f67c456e294126672795351777f8be0994affabee57761ddb2f4",
+    "bytes": 1913883
+  },
+  "004_4.avi": {
+    "sha256": "a877e9a3088bd767eda8684ab778833a57c3fcf27b836f0e2d26946f57eadb8f",
+    "bytes": 112423554
+  },
+  "004_4.json": {
+    "sha256": "e2849e144af4e33e9dbe5726f9174aeca6c3cdef61eb943196eaed494693d591",
+    "bytes": 1247570
+  },
+  "004_5.avi": {
+    "sha256": "2496016f6f546a6e3149260235c8fa9d431230ab807283090b2ffb3310eec5aa",
+    "bytes": 113157900
+  },
+  "004_5.json": {
+    "sha256": "5198a9a331da041138b0d9d59ef6cca33e38438cbd2aff0f8e9d78487915b7f2",
+    "bytes": 3511060
+  },
+  "004_6.avi": {
+    "sha256": "c5d97031caa2c4c351a85d1265401f27492702f6018b2489cac547ba443a7d0a",
+    "bytes": 112904522
+  },
+  "004_6.json": {
+    "sha256": "1a97e3c4a4ad3047f02c46caa06d248790279d8b3274b13c020374c2e15cd11c",
+    "bytes": 568051
+  },
+  "004_7.avi": {
+    "sha256": "27583184ab253f795d6c94bfeeb9264d481e683852b6599972ab263aefe52eec",
+    "bytes": 103143296
+  },
+  "004_7.json": {
+    "sha256": "7593407b4b73c7fe12c067dc8b588de91aec824b0018c06e794510db720d4333",
+    "bytes": 675761
+  },
+  "020_1.json": {
+    "sha256": "e09c1dc597d03f287ee888e1740a0319e421bc514ef1a14fcf673332e67217a1",
+    "bytes": 2022308
+  },
+  "020_2.json": {
+    "sha256": "8e52e695cbc2edf5782aea7588172b55ce8b6e6779bc51d132c231cdb01d7ae9",
+    "bytes": 4512358
+  },
+  "020_3.avi": {
+    "sha256": "773a7f97c8b6c79d486bf860ceb35de4b81309ae8b33e23dc37e7aa5afba1f0f",
+    "bytes": 352685454
+  },
+  "020_3.json": {
+    "sha256": "1d361f84faa31e27438400edb7020ebc7dd943e2a5ee013a9f2bf005d4fc7665",
+    "bytes": 9002685
+  },
+  "020_4.avi": {
+    "sha256": "ba02d2dc3835f4ade750577a9c2735381249400ff151e0af9b07017e51ecb368",
+    "bytes": 195630200
+  },
+  "020_4.json": {
+    "sha256": "a74323fac73dbe4068a073bcf83b53e0b17f4561ba12c46b6c5870609e8ffb91",
+    "bytes": 4751126
+  },
+  "020_5.json": {
+    "sha256": "7c4a5bc4be32bf4bf03886b5a7196b900be9cfec8fce71d530e8c70afe1d5e0d",
+    "bytes": 4470669
+  },
+  "020_6.avi": {
+    "sha256": "381450df255f5d6c63c5c07a74d970f797289b162f7b61a0a493f0302f5bcc9b",
+    "bytes": 271127700
+  },
+  "020_6.json": {
+    "sha256": "8fc8f56b4e3d43180c2ff4f468d06a81a8f5220fba6f6b252821e050f5ebe918",
+    "bytes": 2511842
+  },
+  "020_7.avi": {
+    "sha256": "1f28fe30a79f45845ddc79374a0d8ba56c97d8048e61b63c1def3ecbb9746af6",
+    "bytes": 236537380
+  },
+  "020_7.json": {
+    "sha256": "8db48c5cdf0e0cf1ace068228f0cf6c67998c38b1d5a7d4e95bdcd1155a05909",
+    "bytes": 4194318
+  },
+  "024_1.json": {
+    "sha256": "b367a3b6ba5c009a9c268224e66256dfda97df1ab2a97fd86c688de6d1c331aa",
+    "bytes": 5298962
+  },
+  "024_2.json": {
+    "sha256": "d85167bf208f8b4bcbc73868860c2583caee8525716983edb7f0e8e2cdbffee2",
+    "bytes": 6623376
+  },
+  "024_3.avi": {
+    "bytes": 344705808,
+    "sha256": "ad68bd570df2ae1e8206ecf75b79903a73dab33d8d5ef3e00b34fa604a6b5f05"
+  },
+  "024_3.json": {
+    "sha256": "970e9dc898345af1910bdc8dc45a7c1293dacfb28ce122b7924b29aaa232c080",
+    "bytes": 9010654
+  },
+  "024_4.avi": {
+    "bytes": 180068766,
+    "sha256": "9c97b43b6f4b14996142f636742cb961c4211b02745903d0cffd90d83edf6d33"
+  },
+  "024_4.json": {
+    "sha256": "97019d7ad64e18858c938d948b5462ae54b86008fc98bdc14d1ec3d409e1fa3c",
+    "bytes": 849714
+  },
+  "024_5.json": {
+    "sha256": "54c7955b79ca11f87230e2671efdcf0101c8eee88eec5f221cadb4ef0e7a77ca",
+    "bytes": 1581179
+  },
+  "024_6.avi": {
+    "bytes": 195873804,
+    "sha256": "24092278a9de66afdeb97e2334664761b921b733c388978bf55dad2f5949b4b3"
+  },
+  "024_6.json": {
+    "sha256": "b8355595ee8f3074f1aee20ec3ab3a0248cd07f7ee37f80446fcf7727f685083",
+    "bytes": 575226
+  },
+  "024_7.avi": {
+    "bytes": 189952120,
+    "sha256": "07069a985c373d6ac1ab9b98e7bdd335d7d9cc610e66d9361c92e5511c11f085"
+  },
+  "024_7.json": {
+    "sha256": "18530122b852d980fe702f3df65cb45ef93f68aaca16f2aa567052e8f443a304",
+    "bytes": 1003960
+  },
+  "025_1.avi": {
+    "sha256": "03a2ddd699e90784464884636bf4c09e6101ba4d745421e06b87542f6da19aa5",
+    "bytes": 115781986
+  },
+  "025_1.json": {
+    "sha256": "69a3f5488f687e95069b7234434c5610c337ca308dc898ad0fc37f5506fbab97",
+    "bytes": 1228586
+  },
+  "025_2.avi": {
+    "sha256": "053a38548843b14d6a5022ef786664f97fd03de0009f3231eca52cac025e7802",
+    "bytes": 152609784
+  },
+  "025_2.json": {
+    "sha256": "ea1ae0e73862c681299c06049c2a794052f9f9d9a0c076f63aeed87e9305fef3",
+    "bytes": 1283795
+  },
+  "025_3.avi": {
+    "sha256": "c8735119998c716c061564f2f6db0ff4a14a7210c2bf127b2a7fb4d05892ff1f",
+    "bytes": 169747690
+  },
+  "025_3.json": {
+    "sha256": "d5ed7c5ac6ac7910395ebccc0fdd2035cb2691c5ae4f46e63fd72d171132f89f",
+    "bytes": 1419239
+  },
+  "025_4.avi": {
+    "sha256": "788c088267e8a1df543174592b98e4ec0b8dcf2768f88fc4ffce0b1ccc2895a8",
+    "bytes": 105824826
+  },
+  "025_4.json": {
+    "sha256": "1a1c5f7e9781e20b9f1e6caa684e14cbfe1248db387cb15a7e44bba2d75d949a",
+    "bytes": 572586
+  },
+  "025_5.avi": {
+    "sha256": "7d41b76ff80e1fb7cfbe4f58f31b71f0ae7675550af5f29b0ccedec956cdc6bf",
+    "bytes": 114226792
+  },
+  "025_5.json": {
+    "sha256": "81c29ab2b62edecb5e860712cd363b93709ff5d998167789fa8da52bde6ee5af",
+    "bytes": 1834109
+  },
+  "025_6.avi": {
+    "sha256": "a2df5d92fbc05ce0cc983931d6e39a9d553111d39fad95d2518550f684862ade",
+    "bytes": 94815848
+  },
+  "025_6.json": {
+    "sha256": "0e0a16d7e6b36f314281804b653a6a68c48dd8856e92e769a52e5cf2c5622053",
+    "bytes": 598716
+  },
+  "025_7.avi": {
+    "sha256": "7d089c91ccae5f3d3a23622e3408fc3115d43091816383c4f3758cef83c2874c",
+    "bytes": 122784082
+  },
+  "025_7.json": {
+    "sha256": "0c85a4080559d22a455b518d8b25e029f6008b2bac2c85c5ebafda47b43cc325",
+    "bytes": 1150844
+  },
+  "026_1.avi": {
+    "sha256": "834b43c986cbd7ef75ef8596e6fa84d34fbd8c483d19251bbd989a1bb0ca138b",
+    "bytes": 109090174
+  },
+  "026_1.json": {
+    "sha256": "c4598425179974df8b5e6df7fc5b0052791ea001ce3a7c8e5a447dc6caae2258",
+    "bytes": 2362454
+  },
+  "026_2.avi": {
+    "sha256": "13246ffa0daa785ecf4fa1682ceb947178cd27bd33b66752bc34c4d17a8eaf81",
+    "bytes": 167719588
+  },
+  "026_2.json": {
+    "sha256": "2062a9b466550f5fa3eef043b7250d444aba89a46c34189a97fb698b86296a14",
+    "bytes": 2885621
+  },
+  "026_3.avi": {
+    "sha256": "da7f8fec1074c728a0cfc8eff32e98f8e3882b30d8842a896d1dfe36d293f888",
+    "bytes": 182487904
+  },
+  "026_3.json": {
+    "sha256": "a87f808a4e9e3a9fbdbe277cb19ccab65b3de255b987b9c497f8d80e5caaf942",
+    "bytes": 3832471
+  },
+  "026_4.avi": {
+    "sha256": "f26a51160cd78c743b791e9786c611370456c8f58793b558b006eff6dd58b6c2",
+    "bytes": 96655556
+  },
+  "026_4.json": {
+    "sha256": "e0bd752a061d02fbd074e269e419f1611deffdd223e3a3c7c506ffbc950375ad",
+    "bytes": 1080862
+  },
+  "026_5.avi": {
+    "sha256": "50ca81e29cbba9af8138aaeedd03c001549630f6326dc7728b50fbb26c890908",
+    "bytes": 117904934
+  },
+  "026_5.json": {
+    "sha256": "1e0d0adfdb143c008ea44d216d334515f9b68b1228dac796f5d59943075ea93d",
+    "bytes": 2281087
+  },
+  "026_6.avi": {
+    "sha256": "55cea161fa4e0a5a1626eff12007fe5409e9c327ca806d843acabf202b696d97",
+    "bytes": 102405024
+  },
+  "026_6.json": {
+    "sha256": "4bce1dce2e04e5d1d28185b57f2f29c07eba8bc2503aaa1d63a1b8eb8ea8f4cc",
+    "bytes": 776179
+  },
+  "026_7.avi": {
+    "sha256": "e5daba58cb5e98493c32e8eb70df0668599e024d3ef33d3622261dcfbfcf7f61",
+    "bytes": 115745818
+  },
+  "026_7.json": {
+    "sha256": "515733fbcaf3bba9758d7cf55c031e274e96fd34a5ca6f6180f901ab35f45c6c",
+    "bytes": 876204
+  },
+  "CHIRLA_urls.txt": {
+    "sha256": "04d5dad7370c47882d0fad7946ffc180652acd6e0b982da91e79a418859527e2",
+    "bytes": 5514367
+  },
+  "pd.bin": {
+    "sha256": "f3731a76de6a26ef7f380a08831bc13d74fc1e6ae774fd9ea30267a487084f2c",
+    "bytes": 2891364
+  },
+  "pd.xml": {
+    "sha256": "33acc96a73898256a127a53af71b6bfb169df83bd514984b01beacbcf7b2cc04",
+    "bytes": 383492
+  },
+  "pr.bin": {
+    "sha256": "70c3a02efef82911fad69997894e978eea1a842792f9e2182ad36cb0cb1f01e6",
+    "bytes": 4904984
+  },
+  "pr.xml": {
+    "sha256": "d9669dabfa73717a78da9e3b78374571e346cf1c9edf6cb5ff01ed296c878c30",
+    "bytes": 451256
+  }
+}

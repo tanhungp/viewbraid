@@ -1,0 +1,7 @@
+{
+  "decision": "Keep the 10 Hz gallery for ranking on seven views. Test R2 when extra returns matter. One simulated confirmation gave a larger gain than either automatic change. The risk of long wrong runs still requires review.",
+  "policy": "The 10 Hz gallery reduced total errors versus Re-ID, yet returned another labelled person on 436 seconds versus 280. Penalize these mistakes separately. No automatic policy here supports an uninterrupted identity claim.",
+  "start": "Do not promise the successful-click score to every user. Offer a manual start if the detector misses, and ask for a clearer reference when the crop includes other people.",
+  "paths": "Show competing transitions at the points of disagreement. The top five exact histories differ on only 1.5% of the timeline. Even selecting the best diverse path with labels raises average F1 by only 2.6 points.",
+  "case": "All three policies withheld the location for five unlabelled seconds and returned the correct box on the first labelled second in camera 6. Pure Re-ID withheld two other correct first choices. The excerpt illustrates a successful handoff and was selected for visibility."
+}
