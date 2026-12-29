@@ -1,16 +1,16 @@
 """Shared crop, detector and model helpers. See dense.py for extraction."""
 
-import json
-
 import numpy as np
 from PIL import Image
 
-from .download import ROOT, R, check
+from .download import R, check, manifest
 
-M = json.loads((ROOT / "manifests" / "baseline.json").read_text())
+M = manifest()
 
 
 def verify(k):
+    if k not in M:
+        M.update(manifest(study=True))
     if not check(R / k, M[k]):
         raise ValueError("Unverified input " + k)
 

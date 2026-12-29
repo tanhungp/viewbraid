@@ -95,9 +95,21 @@ def download(k, u, m, online):
     raise RuntimeError(k)
 
 
+def manifest(study: bool = False) -> dict[str, dict]:
+    """The baseline remains independently reproducible without the new sessions."""
+    folder = ROOT / "manifests"
+    items = json.loads((folder / "baseline.json").read_text())
+    if study:
+        extra = json.loads((folder / "study.json").read_text())
+        if items.keys() & extra.keys():
+            raise ValueError("A study entry would replace a frozen input")
+        items.update(extra)
+    return items
+
+
 def fetch(which, online=False, workers=2):
     R.mkdir(parents=True, mode=0o700, exist_ok=True)
-    m = json.loads((ROOT / "manifests" / "baseline.json").read_text())
+    m = manifest(study=which == "study")
     download("CHIRLA_urls.txt", SOURCE, m, online)
     urls = {}
     for u in (R / "CHIRLA_urls.txt").read_text().splitlines():
@@ -112,7 +124,7 @@ def fetch(which, online=False, workers=2):
         for k in m
         if k != "CHIRLA_urls.txt"
         and (
-            which == "all"
+            which in ("all", "study")
             or (
                 which == "example"
                 and (k.startswith(("pd.", "pr.")) or k[:5] in {"025_3", "025_4", "025_6", "025_7"})
@@ -127,6 +139,8 @@ def fetch(which, online=False, workers=2):
             return (-2, k)
         if k.endswith("json"):
             return (-1, k)
+        if which == "study":
+            return (0, k)
         return (
             ["020", "025", "026", "004", "024"].index(k[:3]) + (4 if k[4] in "125" else 0),
             "3467125".index(k[4]),
@@ -139,7 +153,7 @@ def fetch(which, online=False, workers=2):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--download", action="store_true")
-    ap.add_argument("--which", choices=["all", "small", "video"], default="all")
+    ap.add_argument("--which", choices=["all", "small", "video", "study"], default="all")
     ap.add_argument("--workers", default=2, type=int)
     a = ap.parse_args()
     fetch(a.which, a.download, a.workers)

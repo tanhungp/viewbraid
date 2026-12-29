@@ -15,7 +15,9 @@ def main():
     data = p.add_parser("inputs", help="Verify pinned inputs or retrieve missing ones")
     data.add_argument("--download", action="store_true", help="Opt in to external retrieval")
     data.add_argument("--workers", type=int, default=2)
-    data.add_argument("--which", choices=["small", "video", "example", "all"], default="all")
+    data.add_argument(
+        "--which", choices=["small", "video", "example", "all", "study"], default="all"
+    )
     bench = p.add_parser("benchmark", help="Run all five test layouts and aggregate")
     bench.add_argument(
         "--refit", action="store_true", help="Fit using the earlier recordings in your cache"

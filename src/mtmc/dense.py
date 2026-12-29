@@ -11,8 +11,8 @@ import numpy as np
 from PIL import Image
 
 from .ann import annotations
-from .download import R
-from .vision import M, crop, predict, verify
+from .download import R, manifest
+from .vision import crop, predict, verify
 
 if TYPE_CHECKING:
     from openvino import CompiledModel
@@ -95,14 +95,14 @@ def frames(video, hz, decode_threads=1):
         assert not p.stdout.read() and p.wait() == 0
 
 
-def extract(name, outdir=R, decode_threads=1):
+def extract(name, outdir=R, decode_threads=1, *, full_rate=False):
     video = R / name
     stem = video.stem
     s, c = stem.split("_")
     verify(name)
     verify(stem + ".json")
     gt = annotations(s, int(c))
-    hz = 1 if s == "004" else 10
+    hz = 1 if s == "004" and not full_rate else 10
     start = time.monotonic()
     boxes: list[list[float]] = []
     labels = []
@@ -167,10 +167,24 @@ def main():
         "--example", action="store_true", help="Index recording 025, cameras 3, 4, 6 and 7 only"
     )
     ap.add_argument("--watch", action="store_true")
+    ap.add_argument(
+        "--study", action="store_true", help="Index every V2 camera at 10 Hz, including 004"
+    )
     a = ap.parse_args()
     for k in ["pd.xml", "pd.bin", "pr.bin", "pr.xml"]:
         verify(k)
-    pending = [k for k in M if k.endswith(".avi") and not (R / (k[:-4] + ".obs.npz")).exists()]
+    if a.workers < 1:
+        ap.error("workers must be positive")
+    pending = []
+    for k in manifest(study=a.study):
+        if not k.endswith(".avi"):
+            continue
+        path = R / (k[:-4] + ".obs.npz")
+        if path.exists():
+            with np.load(path, allow_pickle=False) as source:
+                if not a.study or int(source["hz"]) == 10:
+                    continue
+        pending.append(k)
     if a.example:
         pending = [k for k in pending if k[:5] in {"025_3", "025_4", "025_6", "025_7"}]
     tasks: list[Future[None]] = []
@@ -186,7 +200,7 @@ def main():
                 if a.watch and (not (R / k).exists() or not (R / (k[:-4] + ".json")).exists()):
                     continue
                 pending.remove(k)
-                tasks.append(pool.submit(extract, k))
+                tasks.append(pool.submit(extract, k, full_rate=a.study))
             if pending or tasks:
                 time.sleep(2)
 
