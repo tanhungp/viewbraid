@@ -154,11 +154,69 @@ def check_feedback(groups: dict, original: dict) -> None:
                     check_cost(row[mode], a, n=ref["accepted"])
 
 
+def check_outages(report: dict, *, exact: bool) -> None:
+    """Every method receives identical starts and windows on both sides of each gap."""
+    if set(report["methods"]) != {
+        "gallery10",
+        "diffusion",
+        "listwise",
+        "listwise_generic",
+        "association",
+        "association_generic",
+    }:
+        raise ValueError("Incomplete outage methods")
+    starts = sum(c["starts"] for c in report["sessions"].values())
+    events = sum(c["events"] for c in report["sessions"].values())
+    control = report["methods"]["gallery10"]
+    for name, item in report["methods"].items():
+        for k in ("complete", "modified"):
+            row = item[k]
+            if (
+                row["queries"] != starts
+                or row["correct"] + row["wrong"] != row["accepted"]
+                or any(
+                    row[j] != control[k][j] for j in ("visible", "possible", "elapsed", "windows")
+                )
+            ):
+                raise ValueError(f"Changed outage population for {name}")
+        if exact != ("crossing" not in item) or (exact and events):
+            raise ValueError("Unexpected outage windows")
+        if exact:
+            continue
+        for key in ("continuous", "removed"):
+            c = item["crossing"][key]
+            reference = control["crossing"]["continuous"]
+            if any(
+                c[j] != reference[j]
+                for j in ("visible", "possible", "visible_seconds", "possible_seconds")
+            ) or not (
+                c["episodes"] == events
+                and c["elapsed"] == 5 * events
+                and c["stable_2"]
+                <= c["accepted_5"]
+                <= c["top1_5"]
+                <= c["top5_5"]
+                <= c["possible"]
+                <= c["visible"]
+                <= events
+                and c["claims"] == c["correct"] + c["wrong"]
+                and c["rival"] <= c["wrong"] <= c["claims"] <= c["elapsed"]
+                and c["correct"]
+                <= c["hits"]
+                <= c["possible_seconds"]
+                <= c["visible_seconds"]
+                <= c["elapsed"]
+            ):
+                raise ValueError(f"Unpaired outage follow-up for {name}")
+
+
 def validate(data: dict) -> None:
     if sorted(data) != expected():
         raise ValueError("Expected the full set of aggregate reports")
     for path, panel in data.items():
         parts = path.split("/")
+        if len(parts) == 3 and parts[1] == "outages":
+            check_outages(panel, exact=parts[2].endswith("_exact"))
         if len(parts) == 3 and parts[1] == "feedback":
             original = data[f"{parts[0]}/main/{parts[2]}_seven"]["methods"]["listwise"]["all"]
             check_feedback(panel, original)

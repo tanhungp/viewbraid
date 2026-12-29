@@ -13,7 +13,7 @@ import numpy as np
 from threadpoolctl import threadpool_limits
 
 from mtmc.appearance import Attachment, Features, Probe
-from mtmc.association import Estimator
+from mtmc.association import Association, Estimator
 from mtmc.benchmark import Trial, trial_output
 from mtmc.confidence import evidence
 from mtmc.diffusion import Diffusion, Gallery
@@ -32,7 +32,14 @@ from . import policy
 from .metrics import Case, decisions
 from .study import PANELS, bundle_digest, load_cases
 
-METHODS = ("gallery10", "diffusion", "listwise")
+METHODS = (
+    "gallery10",
+    "diffusion",
+    "listwise",
+    "listwise_generic",
+    "association",
+    "association_generic",
+)
 WIDTHS = (0, 5, 20)
 
 
@@ -100,7 +107,16 @@ def run_private(s: str, models: Path, diffusion: Path) -> None:
     x = Features(obs, control.motion, Attachment.read(s, cams))
     topology = Topology.load(models / "topology.npz")
     links = Links.build(x, Estimator.load(models / "edge.npz"), topology)
-    net = Diffusion.build(Gallery.build(x, model.settings), links.walk)
+    generic = Links.build(x, Estimator.load(models / "generic.npz"), None, known_distance=False)
+    bank = Gallery.build(x, model.settings)
+    net = Diffusion.build(bank, links.walk)
+    neutral = Diffusion.build(bank, generic.walk)
+    stack = Association(
+        x,
+        Estimator.load(models / "direct.npz"),
+        Estimator.load(models / "head.npz"),
+        {"association": links, "association_generic": generic},
+    )
     with np.load(R / "seeds.npz", allow_pickle=False) as data:
         rows, boxes, vectors = data["clock"], data["boxes"], data["vectors"]
     np.savez(R / "alignment.npz", cam=obs.cam, box=obs.box, allow_pickle=False)
@@ -108,11 +124,14 @@ def run_private(s: str, models: Path, diffusion: Path) -> None:
         seed = Seed(int(t), int(c), box, v[:256], v[256:])
         timed = attach(seed, int(frame), s, control.motion)
         gallery = control.motion.run(control.graph, control.appearance, timed, "multi")[1]
-        fields = net.fields(Probe(seed, int(frame)))
+        probe = Probe(seed, int(frame))
+        fields = net.fields(probe)
         result = dict(
             gallery10=gallery,
             diffusion=x.expand(net.fixed(fields)),
             listwise=x.expand(model.ranker.score(fields)),
+            listwise_generic=x.expand(model.ranker.score(neutral.fields(probe))),
+            **stack.score(probe),
         )
         np.savez(R / f"output_{k}.npz", allow_pickle=False, **result)
 

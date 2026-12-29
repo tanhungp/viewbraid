@@ -220,7 +220,7 @@ python -m benchmarks.projection report --panels historical stress \
 | `{sensor}/drift` | Same-rival and any-error intervals, participant influence |
 | `{sensor}/selectivity` | Precision and wrong-person exposure over retrospective coverage budgets |
 | `{sensor}/diagnostics` | Common-clock camera restriction and IoU sensitivity |
-| `{sensor}/outages` | Exact versus rough initial selections and removed observations |
+| `{sensor}/outages` | Exact versus rough initial selections and removal of measurements for 5 or 20 seconds |
 | `{sensor}/events` | Author-defined interruption endpoints |
 | `handoff` | Conditional next-view diagnostic from true departures |
 | `failures` | Same physical intervals across detectors and methods, with box alignment diagnostics |
@@ -264,6 +264,7 @@ receives four rows in the claims table. `policy` and `strict_policy` are
 fixed operating points. `matched` and `matched_per_query` select a number
 of returns retrospectively over the panel or per seed. Selectivity curves
 also use retrospective counts, so they cannot define a deployable cutoff.
+The extra association and route ablations on the outage windows are post hoc.
 The recovery table distinguishes `gap`, `mistake` on common gallery errors
 and `own_mistake` from each method's own returned boxes. The separate
 [feedback](review-study.md) table uses the unassisted listwise search as

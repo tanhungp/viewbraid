@@ -76,3 +76,21 @@ def test_review_budget_same_population_and_tidy_table():
     data["random"]["reviews"]["declines"] = 0
     with pytest.raises(ValueError, match="review counts"):
         check_feedback(data, full)
+
+
+def test_gap_windows_check_label_and_candidate_exposure():
+    from benchmarks.archive import check_outages
+    from benchmarks.gaps import METHODS, summarize_crossings
+
+    a = fixture()
+    a["box"] = [1, 2, 4, 6]
+    result = sample()["methods"]["gallery10"]["all"]
+    interval = summarize_crossings([(a, a, [list(range(5))])], "gallery10", 0.5)
+    method = dict(complete=result, modified=result, crossing=interval)
+    report = dict(
+        sessions={"001": dict(starts=2, events=1)}, methods={k: deepcopy(method) for k in METHODS}
+    )
+    check_outages(report, exact=False)
+    report["methods"]["association"]["crossing"]["removed"]["visible"] = 0
+    with pytest.raises(ValueError, match="follow-up"):
+        check_outages(report, exact=False)
