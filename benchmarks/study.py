@@ -6,11 +6,13 @@ import hashlib
 import json
 import os
 from copy import copy
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from time import monotonic
 
 import numpy as np
+from scipy.sparse import csr_matrix
 from threadpoolctl import threadpool_limits
 
 from mtmc.ann import annotations
@@ -18,6 +20,7 @@ from mtmc.appearance import Attachment, Features, Probe
 from mtmc.association import Association, Estimator
 from mtmc.benchmark import Trial
 from mtmc.confidence import evidence
+from mtmc.diffusion import Diffusion, Gallery
 from mtmc.dino import aligned
 from mtmc.evaluate import compare
 from mtmc.links import Links
@@ -27,6 +30,8 @@ from mtmc.scene import SEVEN, Scene
 from mtmc.search import detector_kind
 from mtmc.sequence import Parameters
 from mtmc.topology import Topology
+from mtmc.trajectory import METHODS as DIFFUSION_METHODS
+from mtmc.trajectory import Models
 
 from . import forward, policy
 from .controls import Controls, VisualControls
@@ -77,6 +82,7 @@ class Index:
         *,
         vision: Path | None = None,
         sequence: Path | None = None,
+        diffusion: Path | None = None,
         ablations: bool = True,
         full_baseline: bool = False,
     ):
@@ -120,6 +126,27 @@ class Index:
                 for variant in variants:
                     key = name if variant == "real" else f"{name}_{variant}"
                     self.sequences[key] = parameters, parameters.moves(x, topo, variant)
+        self.diffusion: Models | None = None
+        self.networks: dict[str, tuple[Diffusion, np.ndarray]] = {}
+        if diffusion is not None:
+            model = Models.read(diffusion, detector_kind(s, cameras))
+            self.diffusion = model
+            gallery = Gallery.build(x, model.settings)
+            topology = Topology.load(models / "topology.npz")
+            changes = {"": "association"}
+            if ablations:
+                changes.update(
+                    _generic="association_generic", _permuted="permuted", _no_remote="association"
+                )
+            for suffix, graph in changes.items():
+                variant = suffix[1:] if suffix in ("_generic", "_permuted") else "real"
+                branch = (
+                    gallery
+                    if suffix != "_no_remote"
+                    else replace(gallery, remote=csr_matrix(gallery.remote.shape, dtype="f"))
+                )
+                net = Diffusion.build(branch, self.main.graphs[graph].walk)
+                self.networks[suffix] = net, model.sequence.moves(x, topology, variant)
         self.extra: Association | None = None
         self.visual: VisualControls | None = None
         if vision is not None:
@@ -149,6 +176,10 @@ class Index:
             fields = x.query(probe)
             for name, (model, moves) in self.sequences.items():
                 ranking[name] = model.scores(x, fields, moves, probe)
+        if self.diffusion is not None:
+            for suffix, (net, moves) in self.networks.items():
+                results = self.diffusion.scores(net, moves, probe)
+                ranking.update({k + suffix: v for k, v in results.items()})
         if self.extra is not None and self.visual is not None:
             if probe.dino is None:
                 raise ValueError("Second-descriptor comparison requires off-grid features")
@@ -173,7 +204,7 @@ def score_case(
     active = sc.obs.good.copy()
     active[trial.seed.t] = False
     for key, value in rankings.items():
-        if key.startswith(("association", "sequence")) or key in (
+        if key.startswith(("association", "sequence", *DIFFUSION_METHODS)) or key in (
             "single",
             "distance_only",
             "shifted",
@@ -202,6 +233,7 @@ def score(
     *,
     vision: Path | None = None,
     sequence: Path | None = None,
+    diffusion: Path | None = None,
     full_baseline: bool = False,
 ) -> None:
     folder = run / f"{s}_{layout}"
@@ -209,13 +241,22 @@ def score(
     settings = dict(
         models=bundle_digest(models),
         vision=bundle_digest(vision) if vision else None,
+        diffusion=bundle_digest(diffusion) if diffusion else None,
         sequence={part: bundle_digest(sequence / part) for part in ("camera", "single")}
         if sequence
         else None,
         full_baseline=full_baseline,
     )
     print("Index", s, layout, flush=True)
-    idx = Index(s, layout, models, vision=vision, sequence=sequence, full_baseline=full_baseline)
+    idx = Index(
+        s,
+        layout,
+        models,
+        vision=vision,
+        sequence=sequence,
+        diffusion=diffusion,
+        full_baseline=full_baseline,
+    )
     sc = Scene(s, LAYOUT[layout])
     for name in ("box", "cam", "conf", "feat", "col"):
         np.testing.assert_array_equal(getattr(idx.obs, name), getattr(sc.obs, name))
@@ -320,6 +361,14 @@ def report_panel(run: Path, layout: str, params: dict, recordings: tuple[str, ..
         ("single", "sequence"),
         ("sequence_generic", "sequence"),
         ("sequence_permuted", "sequence"),
+        ("diffusion", "listwise"),
+        ("listwise", "trajectory"),
+        ("sequence", "trajectory"),
+        *(
+            (method + suffix, method)
+            for method in DIFFUSION_METHODS
+            for suffix in ("_generic", "_permuted", "_no_remote")
+        ),
         ("direct", "direct_dino"),
         ("association", "association_dino"),
     ):
@@ -392,7 +441,7 @@ def publish(run: Path, layout: str, policy_dir: Path, section: str, out: Path) -
         name = f"{label}_{layout}"
         store_json(out / f"{name}.json", report)
         summary_csv(out / f"{name}.csv", report)
-        for key in ("gallery10", "association", "association_dino"):
+        for key in ("gallery10", "association", "association_dino", *DIFFUSION_METHODS):
             if key in report["methods"]:
                 row = report["methods"][key]
                 print(
@@ -417,6 +466,7 @@ def main() -> None:
     calc.add_argument("--models", type=Path, default=WORK / "association")
     calc.add_argument("--vision", type=Path)
     calc.add_argument("--sequence", type=Path)
+    calc.add_argument("--diffusion", type=Path)
     calc.add_argument("--full-baseline", action="store_true")
     cmd.add_parser("calibrate")
     export = cmd.add_parser("report")
@@ -434,6 +484,7 @@ def main() -> None:
                         args.run,
                         vision=args.vision,
                         sequence=args.sequence,
+                        diffusion=args.diffusion,
                         full_baseline=args.full_baseline,
                     )
             elif args.action == "calibrate":

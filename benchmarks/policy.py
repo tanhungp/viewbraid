@@ -6,6 +6,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 from mtmc.confidence import Confidence
+from mtmc.trajectory import METHODS as DIFFUSION_METHODS
 
 from .metrics import Case, Cutoffs, calibrate
 
@@ -20,6 +21,11 @@ MATCHED = {
     "permuted": "association",
     "sequence_generic": "sequence",
     "sequence_permuted": "sequence",
+    **{
+        k + suffix: k
+        for k in DIFFUSION_METHODS
+        for suffix in ("_generic", "_permuted", "_no_remote")
+    },
 }
 
 

@@ -108,6 +108,22 @@ class Base:
     topology: Topology
 
 
+def add_edges(d: Dataset, edges: Rows, generic: Rows | None = None) -> None:
+    if d.recording not in SPLITS["fit"] or d.layout != "seven":
+        raise ValueError("Edge fitting requires a complete training recording")
+    x = d.x
+    # Each labelled pair once. Missing annotations are unknown for the identity-link task.
+    i, j = nearby(x.time)
+    ok = (d.ids[i] >= 0) & (d.ids[j] >= 0)
+    i, j = i[ok], j[ok]
+    fields = edge_features(x, i, j)
+    labels = d.ids[i] == d.ids[j]
+    if generic is not None:
+        generic.add(fields, labels)
+    fields["distance"] = DIST[x.cam[i], x.cam[j]]
+    edges.add(fields, labels)
+
+
 def fit_base(sessions: tuple[str, ...], data: list[Dataset], *, dest: Path | None = None) -> Base:
     if not sessions or not set(sessions) <= set(SPLITS["fit"]):
         raise ValueError("Unregistered training recording")
@@ -119,17 +135,7 @@ def fit_base(sessions: tuple[str, ...], data: list[Dataset], *, dest: Path | Non
         for pid, probe in d.probes():
             direct.add(x.query(probe), d.ids == pid, x.time != probe.seed.t)
         if d.layout == "seven":
-            # Each labelled pair once, not once per draw. Missing annotations are
-            # unknown for this identity-link task. The ranking task grades them as misses.
-            i, j = nearby(x.time)
-            ok = (d.ids[i] >= 0) & (d.ids[j] >= 0)
-            i, j = i[ok], j[ok]
-            fields = edge_features(x, i, j)
-            labels = d.ids[i] == d.ids[j]
-            if dest is not None:
-                generic.add(fields, labels)
-            fields["distance"] = DIST[x.cam[i], x.cam[j]]
-            edges.add(fields, labels)
+            add_edges(d, edges, generic if dest is not None else None)
     topology = fit_topology(sessions)
     if dest is not None:
         generic.fit("generic", dest)

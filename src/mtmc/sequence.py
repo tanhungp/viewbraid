@@ -170,7 +170,9 @@ class Parameters:
         return dict(node=self.node, edge=self.edge, memory=self.memory)
 
     def scores(self, x: Features, fields: Columns, moves: np.ndarray, probe: Probe) -> np.ndarray:
-        data = observations(fields)
+        return self.infer(x, observations(fields), moves, probe)
+
+    def infer(self, x: Features, data: Columns, moves: np.ndarray, probe: Probe) -> np.ndarray:
         if data.keys() != self.node.keys():
             raise ValueError("Wrong state feature set")
         h = 8 if self.memory else 1

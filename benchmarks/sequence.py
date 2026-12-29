@@ -10,6 +10,7 @@ from scipy.optimize import minimize
 from threadpoolctl import threadpool_limits
 
 from mtmc.appearance import matrix
+from mtmc.diffusion import Diffusion, sequence_fields
 from mtmc.runtime import LAYOUT, WORK, store_json
 from mtmc.search import detector_kind
 from mtmc.sequence import Parameters, allowed, marginalize, observations, transitions
@@ -31,7 +32,7 @@ class TrainingGraph:
     targets: np.ndarray
 
     @classmethod
-    def build(cls, d: Dataset, *, memory: bool) -> "TrainingGraph":
+    def build(cls, d: Dataset, *, memory: bool, net: Diffusion | None = None) -> "TrainingGraph":
         if d.recording not in SPLITS["fit"]:
             raise ValueError("Unexpected recording for conditional likelihood")
         other = tuple(s for s in SPLITS["fit"] if s != d.recording)
@@ -49,7 +50,9 @@ class TrainingGraph:
         names, edges = transitions(x, topo, memory=memory)
         arrays = []
         for probe in probes:
-            features = observations(x.query(probe))
+            features = (
+                observations(x.query(probe)) if net is None else sequence_fields(net.fields(probe))
+            )
             arrays.append(matrix(features))
         rows = np.stack(arrays, axis=1).astype(float)
         return cls(tuple(features), names, rows, edges, x.time, x.slot + h, valid, truth)

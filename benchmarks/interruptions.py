@@ -20,7 +20,7 @@ from mtmc.vision import crop, verify
 from . import policy
 from .metrics import Case, decisions
 from .occlusions import Interruption, episodes
-from .study import PANELS, Index, score_case, store_private
+from .study import PANELS, Index, bundle_digest, score_case, store_private
 
 
 def event_features(s: str, events: list[Interruption]) -> tuple[np.ndarray, np.ndarray]:
@@ -98,7 +98,13 @@ def outcomes(
     }
 
 
-def evaluate(parts: tuple[str, ...], models: Path, params: dict) -> dict:
+def evaluate(
+    parts: tuple[str, ...], models: Path, params: dict, *, diffusion: Path | None = None
+) -> dict:
+    if params["settings"]["models"] != bundle_digest(models):
+        raise ValueError("Interruption analysis must use the calibrated measurement models")
+    if diffusion and params["settings"]["diffusion"] != bundle_digest(diffusion):
+        raise ValueError("Interruption model does not match calibration")
     if params["layout"] != "seven":
         raise ValueError("Use the frozen seven-camera policy")
     counts: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
@@ -107,7 +113,7 @@ def evaluate(parts: tuple[str, ...], models: Path, params: dict) -> dict:
     for s in parts:
         events = episodes(s)
         rows, v = event_features(s, events)
-        system = Index(s, "seven", models, ablations=False)
+        system = Index(s, "seven", models, diffusion=diffusion, ablations=False)
         sc = Scene(s, SEVEN)
         np.testing.assert_array_equal(sc.obs.box, system.obs.box)
         for e, row, vector in zip(events, rows, v, strict=True):
@@ -136,6 +142,7 @@ def main() -> None:
     parser.add_argument("--panels", nargs="+", choices=tuple(PANELS), required=True)
     parser.add_argument("--features-only", action="store_true")
     parser.add_argument("--models", type=Path, default=WORK / "association")
+    parser.add_argument("--diffusion", type=Path)
     parser.add_argument("--policy", type=Path, default=WORK / "policy")
     parser.add_argument("--out", type=Path, default=WORK / "reports")
     args = parser.parse_args()
@@ -148,7 +155,7 @@ def main() -> None:
                     print("Indexed", s, len(rows), flush=True)
                 continue
             params = json.loads((args.policy / "seven.json").read_text())
-            result = evaluate(parts, args.models, params)
+            result = evaluate(parts, args.models, params, diffusion=args.diffusion)
             store_json(args.out / f"events_{panel}.json", result)
             print(panel, result["groups"].get("all"), flush=True)
 
