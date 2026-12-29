@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="ViewBraid mark"><title>ViewBraid mark</title><g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="8">
+  <path d="M35 60H23Q13 60 13 50V23Q13 13 23 13H50Q60 13 60 23V35" stroke="#172A32"/>
+  <path d="M61 36H73Q83 36 83 46V73Q83 83 73 83H46Q36 83 36 73V61" stroke="#087D79"/>
+  <path d="M35 60L61 36" stroke="#087D79"/>
+  </g><circle cx="35" cy="60" r="4" fill="#172A32"/></svg>

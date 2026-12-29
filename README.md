@@ -1,4 +1,10 @@
-# Multi-camera tracking
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo-light.svg">
+  <img alt="ViewBraid" src="assets/brand/logo-light.svg" width="300">
+</picture>
+
+# Multi-camera tracking under incomplete coverage
 
 Given one rectangle in a video frame, find measured observations of that
 person earlier and later across synchronized cameras. The search can return a
@@ -19,8 +25,8 @@ Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Clone this repository
 and change into that directory (skip the clone if already checked out).
 
 ```sh
-git clone https://github.com/tanhungp/multi-camera-tracking.git
-cd multi-camera-tracking
+git clone https://github.com/tanhungp/viewbraid.git
+cd viewbraid
 ```
 
 ```sh

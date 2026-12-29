@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="365" height="96" viewBox="0 0 365 96" role="img" aria-label="ViewBraid wordmark"><title>ViewBraid wordmark</title><g transform="scale(.92)"><g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="8">
+  <path d="M35 60H23Q13 60 13 50V23Q13 13 23 13H50Q60 13 60 23V35" stroke="#172A32"/>
+  <path d="M61 36H73Q83 36 83 46V73Q83 83 73 83H46Q36 83 36 73V61" stroke="#087D79"/>
+  <path d="M35 60L61 36" stroke="#087D79"/>
+  </g><circle cx="35" cy="60" r="4" fill="#172A32"/></g><text x="104" y="63" fill="#172A32" font-family="system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif" font-weight="740" font-size="46" letter-spacing="-2">ViewBraid</text></svg>
