@@ -1,0 +1,30 @@
+{
+  "methods": {
+    "cosine": {
+      "at_least_90_iou": 10,
+      "checks": 11,
+      "median_max_pixel_delta": 1.0,
+      "minimum_iou_returned": 0.984375,
+      "same_rectangle": 2,
+      "same_return_state": 10
+    },
+    "gallery10": {
+      "at_least_90_iou": 10,
+      "checks": 11,
+      "median_max_pixel_delta": 1.0,
+      "minimum_iou_returned": 0.984375,
+      "same_rectangle": 2,
+      "same_return_state": 11
+    },
+    "reranked": {
+      "at_least_90_iou": 11,
+      "checks": 11,
+      "median_max_pixel_delta": 1.0,
+      "minimum_iou_returned": 0.984375,
+      "same_rectangle": 2,
+      "same_return_state": 11
+    }
+  },
+  "seconds": 269,
+  "seed_equal": true
+}
