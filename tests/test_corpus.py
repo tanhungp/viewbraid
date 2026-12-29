@@ -50,3 +50,33 @@ def test_published_volume_does_not_count_selectable_clicks_twice() -> None:
         8013,
         8449,
     )
+
+
+def test_interruption_windows_exclude_seed_and_incomplete_followup():
+    from benchmarks.occlusions import Interruption
+
+    # A six-frame interruption can begin and end within one report second.
+    event = Interruption(1, 17, 26, 33, (), (), False, 0)
+    assert event.seed_second == 1
+    assert event.missing == 6
+    np.testing.assert_array_equal(event.window(7), [2, 3, 4, 5, 6])
+    assert event.window(6) is None
+    event = Interruption(2, 12, 1, 61, (), (), True, 5)
+    np.testing.assert_array_equal(event.window(7), [2, 3, 4, 5, 6])
+
+
+def test_all_seventy_streams_and_author_event_files_are_pinned():
+    study = manifest(study=True)
+    assert len(study) == 145
+    assert sum(v["bytes"] for v in study.values()) == 9_088_450_315
+    for s in RECORDINGS:
+        for c in CAMERAS:
+            assert {f"{s}_{c}.avi", f"{s}_{c}.json"} <= study.keys()
+    files = json.loads((ROOT / "manifests/occlusions.json").read_text())
+    assert len(files) == 87
+    assert sum(v["bytes"] for v in files.values()) == 355726
+    audit = Path(__file__).resolve().parents[1] / "benchmarks/results/occlusions.json"
+    counts = json.loads(audit.read_text())["totals"]
+    assert counts["brief"]["events"] == 941
+    assert counts["brief"]["other_camera_entire"] == 609
+    assert counts["multiple_people"]["events"] == 116

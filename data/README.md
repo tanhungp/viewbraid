@@ -59,3 +59,28 @@ the inspected V2 files. It differs from the paper's 22 participants.
 Only one of seven labelled participants on the primary test date was absent
 from both model fitting and calibration. An unseen participant may have no
 eligible query, so the score tables independently count evaluated participants.
+
+## Author interruption metadata
+
+Run the following after the full-cache verification. The download flag fetches
+87 small JSON files from the same pinned inventory (355,726 bytes combined)
+and the CSVs if missing. Omit it for offline validation.
+
+```sh
+uv run --frozen python -m benchmarks.occlusions --download
+```
+
+The [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12852133/) describes a
+one-to-five-second brief category. The [audited V2 files](../benchmarks/results/occlusions.json)
+have 941 events with **5 to 148 missing frames** at 30 Hz. Of those, 483
+last under one second. The multiple-person category is a nested subset of
+116 events, including 86 shorter than a second. Use the actual endpoints.
+All supplied endpoint boxes, IDs, frames and camera names agree with the
+source files. No target labels occur inside those gaps on the named camera.
+
+The 1,128 brief CSV rows identify only 1,128 of 1,881 distinct JSON endpoints.
+The corresponding counts for multiple people are 168 of 232. Pairing
+consecutive CSV rows would be unsafe. During 663 brief events an additional
+camera has at least one target label. During 609 a different view is
+available on every missing frame. The available view can change. This
+check uses the same nominal frame clock as the primary study.

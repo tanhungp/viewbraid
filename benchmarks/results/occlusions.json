@@ -1,0 +1,248 @@
+{
+  "bytes": 355726,
+  "files": 87,
+  "recordings": {
+    "000": {
+      "brief": {
+        "events": 64,
+        "longer": 0,
+        "max_frames": 148,
+        "min_frames": 5,
+        "one_to_five_seconds": 27,
+        "other_camera_any": 38,
+        "other_camera_entire": 32,
+        "subsecond": 37
+      },
+      "multiple_people": {
+        "events": 6,
+        "longer": 0,
+        "max_frames": 23,
+        "min_frames": 5,
+        "one_to_five_seconds": 0,
+        "other_camera_any": 5,
+        "other_camera_entire": 4,
+        "subsecond": 6
+      }
+    },
+    "001": {
+      "brief": {
+        "events": 3,
+        "longer": 0,
+        "max_frames": 112,
+        "min_frames": 52,
+        "one_to_five_seconds": 3,
+        "other_camera_any": 0,
+        "other_camera_entire": 0,
+        "subsecond": 0
+      },
+      "multiple_people": {
+        "events": 0,
+        "longer": 0,
+        "max_frames": null,
+        "min_frames": null,
+        "one_to_five_seconds": 0,
+        "other_camera_any": 0,
+        "other_camera_entire": 0,
+        "subsecond": 0
+      }
+    },
+    "002": {
+      "brief": {
+        "events": 25,
+        "longer": 0,
+        "max_frames": 104,
+        "min_frames": 5,
+        "one_to_five_seconds": 11,
+        "other_camera_any": 12,
+        "other_camera_entire": 9,
+        "subsecond": 14
+      },
+      "multiple_people": {
+        "events": 4,
+        "longer": 0,
+        "max_frames": 96,
+        "min_frames": 5,
+        "one_to_five_seconds": 1,
+        "other_camera_any": 2,
+        "other_camera_entire": 2,
+        "subsecond": 3
+      }
+    },
+    "004": {
+      "brief": {
+        "events": 89,
+        "longer": 0,
+        "max_frames": 144,
+        "min_frames": 5,
+        "one_to_five_seconds": 49,
+        "other_camera_any": 57,
+        "other_camera_entire": 48,
+        "subsecond": 40
+      },
+      "multiple_people": {
+        "events": 13,
+        "longer": 0,
+        "max_frames": 108,
+        "min_frames": 5,
+        "one_to_five_seconds": 4,
+        "other_camera_any": 7,
+        "other_camera_entire": 4,
+        "subsecond": 9
+      }
+    },
+    "006": {
+      "brief": {
+        "events": 26,
+        "longer": 0,
+        "max_frames": 144,
+        "min_frames": 6,
+        "one_to_five_seconds": 13,
+        "other_camera_any": 20,
+        "other_camera_entire": 17,
+        "subsecond": 13
+      },
+      "multiple_people": {
+        "events": 2,
+        "longer": 0,
+        "max_frames": 32,
+        "min_frames": 15,
+        "one_to_five_seconds": 1,
+        "other_camera_any": 2,
+        "other_camera_entire": 1,
+        "subsecond": 1
+      }
+    },
+    "007": {
+      "brief": {
+        "events": 25,
+        "longer": 0,
+        "max_frames": 147,
+        "min_frames": 5,
+        "one_to_five_seconds": 14,
+        "other_camera_any": 25,
+        "other_camera_entire": 25,
+        "subsecond": 11
+      },
+      "multiple_people": {
+        "events": 3,
+        "longer": 0,
+        "max_frames": 84,
+        "min_frames": 6,
+        "one_to_five_seconds": 1,
+        "other_camera_any": 3,
+        "other_camera_entire": 3,
+        "subsecond": 2
+      }
+    },
+    "020": {
+      "brief": {
+        "events": 294,
+        "longer": 0,
+        "max_frames": 148,
+        "min_frames": 5,
+        "one_to_five_seconds": 123,
+        "other_camera_any": 191,
+        "other_camera_entire": 177,
+        "subsecond": 171
+      },
+      "multiple_people": {
+        "events": 44,
+        "longer": 0,
+        "max_frames": 91,
+        "min_frames": 5,
+        "one_to_five_seconds": 8,
+        "other_camera_any": 25,
+        "other_camera_entire": 23,
+        "subsecond": 36
+      }
+    },
+    "024": {
+      "brief": {
+        "events": 145,
+        "longer": 0,
+        "max_frames": 148,
+        "min_frames": 5,
+        "one_to_five_seconds": 73,
+        "other_camera_any": 118,
+        "other_camera_entire": 111,
+        "subsecond": 72
+      },
+      "multiple_people": {
+        "events": 19,
+        "longer": 0,
+        "max_frames": 135,
+        "min_frames": 5,
+        "one_to_five_seconds": 5,
+        "other_camera_any": 14,
+        "other_camera_entire": 13,
+        "subsecond": 14
+      }
+    },
+    "025": {
+      "brief": {
+        "events": 123,
+        "longer": 0,
+        "max_frames": 148,
+        "min_frames": 5,
+        "one_to_five_seconds": 64,
+        "other_camera_any": 91,
+        "other_camera_entire": 81,
+        "subsecond": 59
+      },
+      "multiple_people": {
+        "events": 13,
+        "longer": 0,
+        "max_frames": 81,
+        "min_frames": 7,
+        "one_to_five_seconds": 6,
+        "other_camera_any": 9,
+        "other_camera_entire": 8,
+        "subsecond": 7
+      }
+    },
+    "026": {
+      "brief": {
+        "events": 147,
+        "longer": 0,
+        "max_frames": 148,
+        "min_frames": 5,
+        "one_to_five_seconds": 81,
+        "other_camera_any": 111,
+        "other_camera_entire": 109,
+        "subsecond": 66
+      },
+      "multiple_people": {
+        "events": 12,
+        "longer": 0,
+        "max_frames": 91,
+        "min_frames": 5,
+        "one_to_five_seconds": 4,
+        "other_camera_any": 9,
+        "other_camera_entire": 9,
+        "subsecond": 8
+      }
+    }
+  },
+  "totals": {
+    "brief": {
+      "csv_endpoints": 1128,
+      "events": 941,
+      "longer": 0,
+      "one_to_five_seconds": 458,
+      "other_camera_any": 663,
+      "other_camera_entire": 609,
+      "subsecond": 483,
+      "unique_endpoints": 1881
+    },
+    "multiple_people": {
+      "csv_endpoints": 168,
+      "events": 116,
+      "longer": 0,
+      "one_to_five_seconds": 30,
+      "other_camera_any": 76,
+      "other_camera_entire": 67,
+      "subsecond": 86,
+      "unique_endpoints": 232
+    }
+  }
+}

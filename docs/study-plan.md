@@ -107,3 +107,23 @@ runs and rank one in one. The later rough-box comparison uses a different
 population and error eligibility rule. In the published gallery10 row, 171
 of 213 natural returns and 17 of 65 visible-again mistake windows had a top-1
 hit. Keep these protocols separate.
+
+## Additional test using the authors' interruption endpoints
+
+Before scoring held-out tracking, the source-file audit revealed that the
+tracking CSVs list only a subset of the endpoints in the authors' V2 JSON.
+The JSON also contains subsecond events. Preserve this distinction and
+report actual durations, with a separate one-second-or-longer subset.
+
+Freeze a supplementary seven-camera challenge on all 006/007 and 001/002
+brief interruptions. Select the exact pre-gap box from the author file,
+including cameras outside the four-camera seed protocol. Use the first
+report at or after the labelled return, strictly after the excluded seed
+second. Keep five consecutive reports on the shared clock. Account for
+every exclusion. Count raw, selective and rival outcomes, including whether
+the target has any labelled box or eligible measurement in the window.
+Distinguish other-view visibility during the interruption and the authors'
+multiple-person subset. Reuse the regular seven-camera decision thresholds
+without recalibration. This is a different task from the rough-box panel.
+It measures retrospective retrieval with a possibly very partial seed,
+not official tracking accuracy or a live claim of five-second latency.
