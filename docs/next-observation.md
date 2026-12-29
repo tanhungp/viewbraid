@@ -81,3 +81,33 @@ study cross-camera trajectories for retrieval. This experiment ranks
 actual later measurements across overlapping cameras, with competing
 measurements and the end of observation explicit. The implementation uses
 the existing verified inputs and independent numerical code.
+
+## Diagnosing the cost of passing evidence down a chain
+
+The first fit exposed two problems. In the historical Intel data the
+new model ranked 481 of 601 true next observations first, versus 265
+with the same scores limited to starts. For gaps with two or more missing
+reports the direction reversed, 59 versus 68 of 102. Overall listwise
+retrieval fell from 72.265% to 71.487%. Also, the algorithm preferred a
+link to waiting through the end for 358 of 377 source endpoints that
+could not be matched to any label. Those links lack a verified source.
+The analogous development count with RT was 1,185 out of 1,195. The
+initial hazard model describes **labelled** sources.
+
+This motivates a separate two-by-two diagnostic. Keep all of the above
+parameters fixed. Compare the existing sum over all paths with adding only
+direct incoming and outgoing evidence to each track. In each case try
+multiplying the outgoing probabilities by the existing measurement model's
+estimate that the source endpoint can be matched to a label. Preserve the
+lost mass as uncertainty. No candidate is deleted and no target label enters
+inference. These changes affect the representation used by retrieval,
+not the reported first-return ranks. Estimate output operating points on
+020 for each new score. Run on the same previously seen sessions. Keep
+the original comparisons in full. A shorter propagation horizon or source
+weighting would be useful only if the retrieval tradeoff improves.
+
+The additional rows are named `arrival_local` (direct edges),
+`arrival_weighted` (all paths with source weighting) and
+`arrival_local_weighted` (both). Report probability assigned to
+source validity separately for matched and unmatched endpoints.
+A box that cannot be labelled can still be a real person.
