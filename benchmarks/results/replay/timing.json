@@ -1,0 +1,45 @@
+{
+  "input": "Previously indexed recordings",
+  "platform": "Apple M2 with concurrent work",
+  "runs": [
+    {
+      "detector": "5650961749fa93567c0d46fc7f43ea4f9e914107-bilinear-rgb-640-v1",
+      "equal_documents": 3,
+      "fresh_total_seconds": 26.5937,
+      "layout": "seven",
+      "method": "association",
+      "prepare_seconds": 5.7435,
+      "queries": 3,
+      "recording": "025",
+      "repeat_unchanged": true,
+      "reuse_query_mean_seconds": 0.778,
+      "reuse_total_seconds": 8.0775
+    },
+    {
+      "detector": "intel",
+      "equal_documents": 3,
+      "fresh_total_seconds": 4.2019,
+      "layout": "seven",
+      "method": "gallery10",
+      "prepare_seconds": 0.4191,
+      "queries": 3,
+      "recording": "025",
+      "repeat_unchanged": true,
+      "reuse_query_mean_seconds": 0.6147,
+      "reuse_total_seconds": 2.2631
+    },
+    {
+      "detector": "intel",
+      "equal_documents": 3,
+      "fresh_total_seconds": 26.5333,
+      "layout": "seven",
+      "method": "listwise",
+      "prepare_seconds": 8.0689,
+      "queries": 3,
+      "recording": "025",
+      "repeat_unchanged": true,
+      "reuse_query_mean_seconds": 0.3944,
+      "reuse_total_seconds": 9.2521
+    }
+  ]
+}
