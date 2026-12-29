@@ -22,6 +22,7 @@ MATCHED = {
     "projection_same": "projection",
     "projection_permuted": "projection",
     "arrival_generic": "arrival",
+    "competition_generic": "competition",
     "arrival_permuted": "arrival",
     "starts_only": "arrival",
     "bridge_generic": "bridge",
