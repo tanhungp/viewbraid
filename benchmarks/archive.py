@@ -10,6 +10,7 @@ from pathlib import Path
 
 DEFAULT = Path("benchmarks/results/study")
 SOURCE_GROUPS = ("source_views", "source_robustness")
+COMPETITION = ("competition", "competition_views")
 GROUPS = (
     "main",
     "quality",
@@ -18,6 +19,7 @@ GROUPS = (
     "prefix",
     "continuity",
     "arrival",
+    *COMPETITION,
     *SOURCE_GROUPS,
 )
 PANELS = ("primary", "same_day", "development", "historical", "stress")
@@ -51,7 +53,9 @@ def expected() -> list[str]:
                 for kind in (*GROUPS, "drift", "selectivity"):
                     if kind in SOURCE_GROUPS and (layout != "seven" or label == "development"):
                         continue
-                    if kind == "arrival" and (
+                    if kind == "competition_views" and label == "development":
+                        continue
+                    if kind in ("arrival", *COMPETITION) and (
                         layout != "seven" or label in ("primary", "same_day")
                     ):
                         continue
@@ -273,11 +277,61 @@ def check_sources(panel: dict) -> None:
                 raise ValueError("Invalid source validity denominator or probability")
 
 
+def check_competition(panel: dict, prior: dict) -> None:
+    methods = panel["methods"]
+    names = ("gallery10", "listwise", "association")
+    if set(methods) != set(names) | {
+        "independent",
+        "competition",
+        "competition_generic",
+        "listwise_competition",
+    }:
+        raise ValueError("Missing competition comparison")
+    for method in names:
+        for key in ("all", "paired", "events", *POLICIES):
+            if methods[method][key] != prior["methods"][method][key]:
+                raise ValueError("Changed competing-query reference")
+    info = panel["diagnostics"]
+    group = info["sources"].values()
+    for field, key in (("starts", "queries"), ("visible", "visible")):
+        if sum(v[field] for v in group) != methods["gallery10"]["all"][key]:
+            raise ValueError("Inconsistent source partition")
+    for method, record in methods.items():
+        for key in ("top1", "rival"):
+            if sum(v["methods"][method][key] for v in group) != record["all"][key]:
+                raise ValueError("Inconsistent source outcome")
+        for v in group:
+            if not (
+                0 <= v["methods"][method]["source_rival"] <= v["methods"][method]["rival"]
+                and 0 <= v["peers"] <= v["boxes"]
+            ):
+                raise ValueError("Inconsistent source rival count")
+        span = panel["longest_rival"][method]
+        if (span or {}).get("seconds", 0) != record["policy"]["longest_same_rival"]:
+            raise ValueError("Inconsistent competing-query rival span")
+        if span:
+            for item in span["outcomes"].values():
+                if (
+                    sum(item[k] for k in ("correct", "unmatched", "rival", "unknown"))
+                    != span["seconds"]
+                ):
+                    raise ValueError("Inconsistent competing-query interval")
+    for run in info["solver"].values():
+        if (
+            not 0 <= run["converged"] <= methods["gallery10"]["all"]["queries"]
+            or run["max_residual"] < 0
+        ):
+            raise ValueError("Invalid solver diagnostics")
+
+
 def validate(data: dict) -> None:
     if sorted(data) != expected():
         raise ValueError("Expected the full set of aggregate reports")
     for path, panel in data.items():
         parts = path.split("/")
+        if len(parts) == 3 and parts[1] in COMPETITION:
+            baseline = "main" if parts[1] == "competition" else "source_robustness"
+            check_competition(panel, data[f"{parts[0]}/{baseline}/{parts[2]}"])
         if len(parts) == 3 and parts[1] == "arrival":
             prior = data[f"{parts[0]}/transport/{parts[2]}"]
             check_arrivals(panel["endpoints"], prior["fragments"])
@@ -535,6 +589,8 @@ def tables(data: dict) -> dict[str, list[dict]]:
         sensor, kind, stem = parts
         label, layout = stem.rsplit("_", 1)
         for name, item in sorted(panel["methods"].items()):
+            if kind in COMPETITION and name in ("gallery10", "listwise", "association"):
+                continue
             if kind == "arrival" and name in ("gallery10", "listwise", "bridge"):
                 continue
             if kind == "source_robustness" and name in ("gallery10", "listwise"):

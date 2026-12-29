@@ -134,3 +134,34 @@ def test_first_return_source_validity_uses_all_endpoints():
     scores["matched"]["mean_probability"] = -0.01
     with pytest.raises(ValueError, match="source validity"):
         check_sources(panel)
+
+
+def test_all_competing_queries_have_a_paired_reference_and_an_accounted_source():
+    import numpy as np
+
+    from benchmarks.archive import check_competition
+    from benchmarks.competition import METHODS, REFERENCES, diagnostics
+    from benchmarks.drift import spanned
+    from benchmarks.metrics import summarize
+
+    q = fixture()
+    cuts = {k: CUTS["gallery10"] for k in (*METHODS, *REFERENCES)}
+    for k in cuts:
+        q[k] = q["gallery10"]
+        q["rival_" + k] = q["rival_gallery10"]
+    q["source_boxes"] = np.asarray(2)
+    q["peers"] = np.array([4])
+    q["messages"] = np.array([[5, 1e-8, True], [3, 1e-7, True]])
+    panel = dict(
+        methods=summarize([q], cuts),
+        diagnostics=diagnostics([q], cuts),
+        longest_rival={k: spanned([q], cuts, k, True) for k in cuts},
+    )
+    reference = deepcopy(panel)
+    check_competition(panel, reference)
+    panel["diagnostics"]["sources"]["with_other"]["starts"] = 2
+    with pytest.raises(ValueError, match="partition"):
+        check_competition(panel, reference)
+    panel["methods"]["association"]["policy"]["claims"] += 1
+    with pytest.raises(ValueError, match="reference"):
+        check_competition(panel, reference)

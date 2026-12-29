@@ -195,7 +195,9 @@ outages imposed for diagnosis. Whole-clip evidence remains available.
   6,463 rival boxes, versus 37,450 and 4,375. One 281-second rival run had
   a valid target available throughout. In contrast, the 307-second RT
   listwise rival run had no target labels. The [competing-source study](competition.md)
-  rechecks these failures on seen data only.
+  rechecked these failures on seen data only. It made no correct returns
+  on the 281-second interval and returned 280 rival boxes. The unchanged
+  gallery returned 173 correct boxes on exactly those ticks.
 * **Retrospective recovery can use future information.** On 2,819 common
   labelled seconds after selection, the prefix-only ranker scored 46.790%
   on Intel and 73.430% on RT. The forward filter scored 48.847% and
