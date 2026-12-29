@@ -1,0 +1,48 @@
+{
+  "development_four": {
+    "released": {
+      "detections": 4882,
+      "labels": 4438,
+      "labels_c3": 1785,
+      "labels_c4": 918,
+      "labels_c6": 465,
+      "labels_c7": 1270,
+      "matches": 3367,
+      "matches_c3": 1374,
+      "matches_c4": 692,
+      "matches_c6": 402,
+      "matches_c7": 899,
+      "measurement_precision_pct": 68.968,
+      "measurement_recall_pct": 75.868,
+      "observed": 3283,
+      "person_time_ceiling_pct": 76.957,
+      "queries": 39,
+      "rough_ceiling_pct": 76.991,
+      "rough_possible": 9824,
+      "rough_visible": 12760,
+      "targets": 4266
+    },
+    "rtdetr": {
+      "detections": 6071,
+      "labels": 4438,
+      "labels_c3": 1785,
+      "labels_c4": 918,
+      "labels_c6": 465,
+      "labels_c7": 1270,
+      "matches": 4267,
+      "matches_c3": 1705,
+      "matches_c4": 902,
+      "matches_c6": 461,
+      "matches_c7": 1199,
+      "measurement_precision_pct": 70.285,
+      "measurement_recall_pct": 96.147,
+      "observed": 4116,
+      "person_time_ceiling_pct": 96.484,
+      "queries": 39,
+      "rough_ceiling_pct": 96.505,
+      "rough_possible": 12314,
+      "rough_visible": 12760,
+      "targets": 4266
+    }
+  }
+}
