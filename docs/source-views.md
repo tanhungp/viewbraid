@@ -61,3 +61,27 @@ session through the reduced and full pipelines. It checks every non-seed
 rank, first box, rival flag and decision statistic before calibration.
 The aggregate tables mark the new rows with `comparison=source_views`.
 The JSON archive also retains `by_camera`, `by_recording` and `balanced`.
+
+## Interpreting the change in requests
+
+There were 81 starts on the separate date, 111 on the same day, 309 on
+025/026 and 150 on 024. The separate-date participants increased from
+five to seven. The original and new generators use different random draws.
+Even the 27 camera-3 requests are different. On those new camera-3 requests
+with the original detector the listwise difference was +0.432 points,
+compared with −2.665 points on the original camera-3 requests. The reversal
+cannot be assigned exclusively to adding more cameras.
+
+A post-hoc audit of the longest same-rival interval stores only summary
+counts and overlaps in `longest_rival`. In the expanded 006/007 comparison
+with RT-DETRv2 the listwise ranker returned **one other labelled person for
+201 consecutive report seconds**. The initial camera-1 selection had IoU
+0.760 with its intended label and 0.086 with the later rival. The target
+was labelled in 139 of those seconds, with a matching candidate in 124.
+It appeared among the five suggestions in 113 but never ranked first.
+The median first-choice forecast was 0.920. All 201 errors also passed
+the strict cutoff. Both the generic and permuted route controls and the
+learned local continuation variant followed that same rival. The original
+gallery followed other rivals for 191 of those seconds. This is evidence
+of a persistent selection error shared across many related hypotheses.
+No new rule was fitted to that case.

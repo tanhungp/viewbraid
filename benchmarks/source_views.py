@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 
+from mtmc.ann import annotations
 from mtmc.appearance import Probe
 from mtmc.association import Estimator
 from mtmc.benchmark import Trial
@@ -20,10 +21,10 @@ from mtmc.evaluate import compare, stats
 from mtmc.links import Links
 from mtmc.manual import attach
 from mtmc.runtime import store_json
-from mtmc.scene import SEVEN, Scene
+from mtmc.scene import SEVEN, Scene, iou
 from mtmc.search import detector_kind, frozen_index
 
-from . import policy
+from . import drift, policy
 from .controls import graph_index
 from .draw_features import draws as original_draws
 from .freeze import FROZEN, verify
@@ -158,6 +159,35 @@ def breakdown(qs: list[Case], cuts: Cutoffs) -> dict:
     )
 
 
+def longest_rival(qs: list[Case], cuts: Cutoffs, name: str) -> dict | None:
+    """Post-hoc calibration and seed overlap on the worst observed rival interval."""
+    result = drift.spanned(qs, cuts, name, True)
+    found = drift.worst(qs, name, cuts[name]["balanced"], True)
+    if result is None or found is None:
+        return None
+    q, span = found
+    p, f, _, c = q["meta"][:4]
+    other = int(q["rival_" + name][span][0])
+    boxes = annotations(str(q["recording"]), int(c))[int(f)]
+    overlap = {k: float(iou(q["box"][None], np.asarray([box]))[0, 0]) for k, *box in boxes}
+    result["selection"] = dict(
+        camera=int(c),
+        target_iou=overlap[p],
+        rival_iou=overlap.get(other),
+        other_iou=max((v for k, v in overlap.items() if k != p), default=None),
+    )
+    # Gallery scores are uncalibrated. Use the actual cutoffs for this interval.
+    score = q[name][1, span]
+    result["decision_score"] = dict(
+        min=float(score.min()),
+        median=float(np.median(score)),
+        max=float(score.max()),
+        is_forecast=("post_" + name in q),
+        strict_claims=int((score >= cuts[name]["strict"]).sum()),
+    )
+    return result
+
+
 def report(panel: str, run: Path, suffix: str, manifest: dict, out: Path) -> None:
     main = json.loads((FROZEN / ("policies" + suffix) / "seven.json").read_text())
     extra = json.loads((FROZEN / ("continuity" + suffix) / "seven.json").read_text())
@@ -180,8 +210,13 @@ def report(panel: str, run: Path, suffix: str, manifest: dict, out: Path) -> Non
         if group:
             cameras[c] = breakdown(group, cuts)
     methods = summarize(rows, cuts)
+    for name in METHODS[1:]:
+        methods[name]["confidence"] = policy.audit(rows, name)
     result = dict(
         methods=methods,
+        longest_rival={
+            k: longest_rival(rows, cuts, k) for k in ("gallery10", "listwise", "survival")
+        },
         by_recording=sessions,
         by_camera=cameras,
         balanced={k: camera_balanced(rows, k) for k in METHODS},
