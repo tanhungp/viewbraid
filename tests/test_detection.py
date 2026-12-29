@@ -48,3 +48,17 @@ def test_reproduction_differences_and_changed_population_are_distinct():
     after["seven", "draw", "gallery10"]["queries"] = "47"
     with pytest.raises(ValueError):
         compare_rows(before, after)
+
+
+def test_selectable_click_coverage_is_part_of_the_result():
+    before = rows(PUBLISHED)
+    after = rows(PUBLISHED)
+    for (panel, selection, _), row in after.items():
+        if panel == "seven" and selection == "click":
+            row["queries"] = "42"
+            row["top1_pct"] = "0"
+    report = compare_rows(before, after)
+    assert report["selectable_denominator_changes"]["seven"]["queries"] == ["41", "42"]
+    assert report["max_top1_delta_pp"] == 0
+    assert not report["exact_aggregate_replay"]
+    assert (report["queries"], report["elapsed"]) == (284, 91314)

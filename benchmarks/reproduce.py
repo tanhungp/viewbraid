@@ -28,6 +28,7 @@ def compare_rows(reference: dict, local: dict) -> dict:
     if reference.keys() != local.keys():
         raise ValueError("Different comparison population")
     changes = {}
+    enrolled: dict[str, dict[str, list[str]]] = {}
     maximum = 0.0
     column_changes: dict[str, int] = {}
     for k, expected in reference.items():
@@ -36,13 +37,21 @@ def compare_rows(reference: dict, local: dict) -> dict:
             raise ValueError("Different metrics")
         for key in ("queries", "elapsed", "visible"):
             if expected[key] != measured[key]:
-                raise ValueError(f"Protocol denominator changed for {k} {key}")
+                # "click" is the detection-conditioned subset of the full fallback
+                # population. Treat a changed denominator as a finding, never as a
+                # ranking comparison. All full cohorts must match exactly.
+                if k[1] != "click":
+                    raise ValueError(f"Protocol denominator changed for {k} {key}")
+                panel = enrolled.setdefault(k[0], {})
+                pair = [expected[key], measured[key]]
+                if panel.setdefault(key, pair) != pair:
+                    raise ValueError(f"Inconsistent enrollment between methods for {k[0]}")
         diff = {name: [v, measured[name]] for name, v in expected.items() if v != measured[name]}
         if diff:
             changes["/".join(k)] = diff
             for col in diff:
                 column_changes[col] = column_changes.get(col, 0) + 1
-            if "top1_pct" in diff:
+            if "top1_pct" in diff and k[1] in ("draw", "midpoint"):
                 x, y = map(float, diff["top1_pct"])
                 maximum = max(maximum, abs(x - y))
     totals = [
@@ -56,6 +65,9 @@ def compare_rows(reference: dict, local: dict) -> dict:
         rows=len(reference),
         changed_rows=len(changes),
         max_top1_delta_pp=round(maximum, 3),
+        max_top1_selections=["draw", "midpoint"],
+        selectable_denominator_changes=enrolled,
+        exact_aggregate_replay=not bool(changes),
         column_changes=column_changes,
         changes=changes,
     )
