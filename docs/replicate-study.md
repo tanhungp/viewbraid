@@ -145,13 +145,18 @@ do
   done
 done
 python -m benchmarks.freeze capture --root .local/refit --frozen .local/refitted-models
+python -m scripts.check_refit --refit .local/refitted-models --out .local/refit-summary.json
 ```
 
 The first Intel fit omitted an explicit `detector: intel` field in
 `models-v1/fit.json`. The loader has the original Intel default. New fits
 record the detector explicitly, which changes that metadata digest. Compare
 numerical arrays and choices before attributing a hash difference to a model.
-Tiny optimizer differences across hosts can affect exact coefficients.
+The comparison command first verifies both manifests. It accepts that
+single default and the references to its verified digest, JSON formatting
+and lossless changes in array storage. It exits with an error for any
+other difference, including a changed cutoff or precision. Tiny optimizer
+differences across hosts can affect exact coefficients.
 
 ## Score and report from restored models
 
