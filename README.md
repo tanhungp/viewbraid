@@ -4,7 +4,7 @@ Given one rectangle in a video frame, find measured observations of that
 person earlier and later across synchronized cameras. The search can return a
 box, rank alternatives or report an unknown location. It can use overlapping
 views, uncertain local tracks and learned camera transitions. This is a
-private research project using the consented CHIRLA benchmark.
+research project evaluated on the consented CHIRLA benchmark.
 
 **Start with the [results and limitations](docs/results.md).** The
 preselected ranker lost to the frozen gallery on the separate date
@@ -15,9 +15,13 @@ multi-minute wrong-person runs. This remains a research comparison.
 
 ## Quick start without video
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/). To restore the
-private transfer, first run `git clone MTMC-Research.bundle multi_camera_tracking`
-and change into that directory. The original Mac checkout needs no clone.
+Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Clone this repository
+and change into that directory (skip the clone if already checked out).
+
+```sh
+git clone https://github.com/tanhungp/multi-camera-tracking.git
+cd multi-camera-tracking
+```
 
 ```sh
 uv sync --frozen
@@ -63,8 +67,8 @@ with a new output path.
 | `docs/`, `data/` | Research notes, source attribution and input setup |
 | `.local/` | Ignored downloads, features, private runs and outputs |
 
-No repository licence has been granted. This checkout confers no
-redistribution rights. CHIRLA is credited under CC BY 4.0 in the data
+The repository is publicly readable; no open-source licence has been granted
+for the original project code. Third-party materials retain their own terms. CHIRLA is credited under CC BY 4.0 in the data
 notes. Review the [component notices](docs/handover/notices.md). Keep
 footage, labels, descriptors, query documents and network downloads private
 and outside version control.
