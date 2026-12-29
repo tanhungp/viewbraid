@@ -176,6 +176,7 @@ python -m benchmarks.projection report --panels historical stress \
 | `{sensor}/quality` | Measurement validity versus identity accuracy |
 | `{sensor}/transport` | Link representation, assignment and effect on retrieval |
 | `{sensor}/drift` | Same-rival and any-error intervals, participant influence |
+| `{sensor}/selectivity` | Precision and wrong-person exposure over retrospective coverage budgets |
 | `{sensor}/diagnostics` | Common-clock camera restriction and IoU sensitivity |
 | `{sensor}/outages` | Exact versus rough initial selections and removed observations |
 | `{sensor}/events` | Author-defined interruption endpoints |

@@ -126,6 +126,15 @@ def execute(
                     *frozen,
                 )
     if stage == "diagnose":
+        run(
+            "selectivity",
+            *inputs,
+            "--quality",
+            root / ("quality" + suffix),
+            *selected,
+            "--out",
+            where / "selectivity",
+        )
         for routine in ("diagnostics", "drift"):
             run(routine, *inputs, *selected, "--out", where / routine)
         if not rt:

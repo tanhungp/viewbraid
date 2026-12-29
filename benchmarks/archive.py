@@ -35,7 +35,7 @@ def expected() -> list[str]:
                     f"{sensor}/outages/{label}_{t}" for t in ("exact", "outage_5", "outage_20")
                 )
             for layout in LAYOUTS:
-                for kind in (*GROUPS, "drift"):
+                for kind in (*GROUPS, "drift", "selectivity"):
                     if kind == "projection" and (
                         sensor != "intel" or label in ("primary", "same_day")
                     ):
@@ -130,6 +130,15 @@ def validate(data: dict) -> None:
                             raise ValueError(
                                 f"Changed reference for {extra} on {sensor}/{stem}/{k}"
                             )
+                for k, record in data[f"{sensor}/selectivity/{stem}"].items():
+                    src = data[f"{sensor}/quality/{stem}"] if k.startswith("quality_") else ref
+                    row = src["methods"][k]
+                    if record["top1"] != row["all"]["top1"]:
+                        raise ValueError("Decision curve disagrees with raw ranking")
+                    middle = next(p for p in record["points"] if p["requested_pct"] == 50)
+                    for key in ("claims", "correct", "wrong", "rival"):
+                        if middle[key] != row["matched_half"][key]:
+                            raise ValueError("Midpoint and matched volume disagree")
                 for k, item in data[f"{sensor}/drift/{stem}"].items():
                     costs = ref["methods"][k]["policy"]
                     for field, key in (
@@ -177,6 +186,21 @@ def tables(data: dict) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = defaultdict(list)
     for path, panel in sorted(data.items()):
         parts = path.split("/")
+        if len(parts) == 3 and parts[1] == "selectivity":
+            label, layout = parts[2].rsplit("_", 1)
+            for method, row in sorted(panel.items()):
+                for values in row["points"]:
+                    out["selectivity"].append(
+                        dict(
+                            detector=parts[0],
+                            panel=label,
+                            layout=layout,
+                            method=method,
+                            elapsed=row["elapsed"],
+                            visible=row["visible"],
+                            **values,
+                        )
+                    )
         if parts[0] == "handoff":
             label, layout = parts[1].rsplit("_", 1)
             for name, group in sorted(panel["groups"].items()):
@@ -300,7 +324,14 @@ def write(folder: Path, data: dict) -> None:
 
 def read(folder: Path = DEFAULT) -> dict:
     checks = json.loads((folder / "sha256.json").read_text())
-    if set(checks) != {ARCHIVE, "rankings.csv", "claims.csv", "recovery.csv", "handoffs.csv"}:
+    if set(checks) != {
+        ARCHIVE,
+        "rankings.csv",
+        "claims.csv",
+        "recovery.csv",
+        "handoffs.csv",
+        "selectivity.csv",
+    }:
         raise ValueError("Unexpected aggregate files")
     for name, sha in checks.items():
         if hashlib.sha256((folder / name).read_bytes()).hexdigest() != sha:
