@@ -45,6 +45,11 @@ with a new output path.
 
 ## Reproduce or search
 
+* Use the [development and evaluation loop](docs/benchmark-loop.md) to
+  check handoffs on synthetic labels or replay the previously seen
+  CHIRLA comparison. Start with
+  `uv run --frozen python -m benchmarks.loop dev --download` (82.1 MB),
+  then omit `--download` for offline runs. Keep the reserved scenes closed.
 * Follow the [replication guide](docs/replicate-study.md) for the small
   two-session replay, alternate detector overlay, full corpus, independently
   refitted models and all comparisons. It gives the required cache variables

@@ -1,7 +1,7 @@
 # Contributing locally
 
 This is a private research checkout. It has no redistribution licence. Use
-only the consented benchmark data described in [data/README.md](data/README.md).
+only the consented or synthetic benchmark data described in [data/README.md](data/README.md).
 Do not attach images, embeddings, participant keys, individual trajectories,
 private activities or model downloads to a change.
 

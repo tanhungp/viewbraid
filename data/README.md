@@ -1,5 +1,17 @@
 # Research inputs
 
+## Synthetic handoff diagnostics
+
+The [benchmark loop](../docs/benchmark-loop.md) uses NVIDIA's
+[Physical AI Smart Spaces 2024](https://huggingface.co/datasets/nvidia/PhysicalAI-SmartSpaces)
+synthetic labels and calibration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The [input definitions](../benchmarks/smartspaces.py) pin the public
+release revision, byte lengths and SHA-256 hashes. See the loop guide for
+attribution, adaptations, split and limitations. Keep downloads in the
+ignored cache and individual histories out of Git.
+
+## CHIRLA
+
 CHIRLA by Bessie Dominguez-Dager, Felix Escalona, Francisco Gomez-Donoso and
 Miguel Cazorla, University of Alicante. The [release](https://doi.org/10.57760/sciencedb.20543)
 uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
