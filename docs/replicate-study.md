@@ -173,6 +173,7 @@ do
   done
   python -m benchmarks.pipeline source_views --detector "$sensor" \
     --panels primary same_day historical stress
+  python -m benchmarks.pipeline feedback --detector "$sensor" --panels historical stress
   python -m benchmarks.pipeline events --detector "$sensor" --panels primary same_day
   python -m benchmarks.pipeline outages --detector "$sensor" --panels historical primary same_day
 done
@@ -207,6 +208,7 @@ python -m benchmarks.projection report --panels historical stress \
 | `{sensor}/quality` | Measurement validity versus identity accuracy |
 | `{sensor}/transport` | Link representation, assignment and effect on retrieval |
 | `{sensor}/continuity` | Seven-camera pooling weighted by possible within-track switches |
+| `{sensor}/feedback` | One optional confirmation on seen recordings and automatic or adverse controls |
 | `{sensor}/drift` | Same-rival and any-error intervals, participant influence |
 | `{sensor}/selectivity` | Precision and wrong-person exposure over retrospective coverage budgets |
 | `{sensor}/diagnostics` | Common-clock camera restriction and IoU sensitivity |
@@ -227,7 +229,7 @@ python -m benchmarks.archive verify
 python -m benchmarks.archive extract --reports .local/reference
 ```
 
-The [result directory](../benchmarks/results/study/) contains five CSV
+The [result directory](../benchmarks/results/study/) contains six CSV
 tables and a compressed JSON archive. Verification checks hashes, expected
 panel names, counts against component recordings, shared error windows,
 claim accounting, common candidate availability and the ordering of top-k
@@ -253,4 +255,7 @@ fixed operating points. `matched` and `matched_per_query` select a number
 of returns retrospectively over the panel or per seed. Selectivity curves
 also use retrospective counts, so they cannot define a deployable cutoff.
 The recovery table distinguishes `gap`, `mistake` on common gallery errors
-and `own_mistake` from each method's own returned boxes.
+and `own_mistake` from each method's own returned boxes. The separate
+[feedback](review-study.md) table uses the unassisted listwise search as
+its reference. All rows omit the review tick and some omit the five
+seconds around it. Do not pool those populations.

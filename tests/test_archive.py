@@ -2,7 +2,8 @@ from copy import deepcopy
 
 import pytest
 
-from benchmarks.archive import check_panel, expected, tables, validate
+from benchmarks.archive import check_feedback, check_panel, expected, tables, validate
+from benchmarks.feedback import METHODS, evaluate
 from benchmarks.metrics import summarize
 
 from .test_metrics import CUTS, competing, fixture
@@ -41,3 +42,37 @@ def test_impossible_denominators_and_changed_recovery_windows_are_detected():
     mismatch["methods"]["new"]["events"]["mistake"]["episodes"] += 1
     with pytest.raises(ValueError, match="windows"):
         check_panel(mismatch)
+
+
+def test_review_budget_same_population_and_tidy_table():
+    q = fixture()
+    for name in METHODS:
+        q[name] = q["gallery10"]
+        q["rival_" + name] = q["rival_gallery10"]
+    q["requested"] = 4
+    meta = dict(
+        queries=1,
+        requests=1,
+        confirmations=0,
+        declines=1,
+        first_correct=0,
+        corrected_first=0,
+        eligible=0,
+        suggestions=3,
+    )
+    data = {
+        s: dict(
+            reviews=meta.copy(),
+            exclude_tick=evaluate([q], CUTS["gallery10"], 0),
+            exclude_nearby=evaluate([q], CUTS["gallery10"], 5),
+        )
+        for s in ("uncertainty", "random")
+    }
+    full = dict(queries=1, elapsed=16)
+    check_feedback(data, full)
+    result = tables({"intel/feedback/historical": data})
+    assert len(result["feedback"]) == 20
+    assert {r["visible"] for r in result["feedback"]} == {15, 7}
+    data["random"]["reviews"]["declines"] = 0
+    with pytest.raises(ValueError, match="review counts"):
+        check_feedback(data, full)

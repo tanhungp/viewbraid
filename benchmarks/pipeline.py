@@ -21,6 +21,7 @@ STAGES = (
     "diagnose",
     "events",
     "outages",
+    "feedback",
     "paired",
 )
 EXTRAS = ("quality", "prefix", "transport")
@@ -168,6 +169,10 @@ def execute(
                 "--out",
                 out / "handoff",
             )
+    if stage == "feedback":
+        if "seven" not in layouts or not set(panels) <= {"historical", "stress"}:
+            raise ValueError("The review study uses seven cameras on previously seen recordings")
+        run("feedback", "--root", root, "--detector", detector, *selected, "--out", where / stage)
     if stage == "paired":
         if rt:
             raise ValueError("Use the original cache as the reference for paired comparisons")

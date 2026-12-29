@@ -45,3 +45,22 @@ def test_alternative_detector_uses_separate_models_and_keeps_reference_days():
             assert a[a.index(k) + 1] != b[b.index(k) + 1]
     with pytest.raises(ValueError):
         collect("paired", "rtdetr", ["primary"])
+
+
+def test_feedback_uses_only_previously_inspected_sessions():
+    assert collect("feedback", "rtdetr", ["historical", "stress"]) == [
+        [
+            "feedback",
+            "--root",
+            "runs",
+            "--detector",
+            "rtdetr",
+            "--panels",
+            "historical",
+            "stress",
+            "--out",
+            "runs/reports/rtdetr/feedback",
+        ]
+    ]
+    with pytest.raises(ValueError, match="seen"):
+        collect("feedback", panels=["primary", "historical"])

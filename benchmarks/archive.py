@@ -29,6 +29,8 @@ def expected() -> list[str]:
     for sensor in DETECTORS:
         for label in PANELS:
             names.append(f"{sensor}/diagnostics/{label}")
+            if label in ("historical", "stress"):
+                names.append(f"{sensor}/feedback/{label}")
             if label in ("primary", "same_day"):
                 names.append(f"{sensor}/events/events_{label}")
             if label in ("primary", "same_day", "historical"):
@@ -114,11 +116,51 @@ def check_panel(data: dict) -> None:
                     raise ValueError(f"Changed follow-up windows for {name}/{group}")
 
 
+def check_feedback(groups: dict, original: dict) -> None:
+    if set(groups) != {"uncertainty", "random"}:
+        raise ValueError("Missing review control")
+    for group in groups.values():
+        r = group["reviews"]
+        if not (
+            r["queries"] == original["queries"]
+            and r["requests"] == r["confirmations"] + r["declines"]
+            and r["confirmations"] == r["first_correct"] + r["corrected_first"]
+            and 0 <= r["confirmations"] <= r["eligible"] <= r["requests"] <= r["queries"]
+            and r["requests"] <= r["suggestions"] <= 5 * r["requests"]
+        ):
+            raise ValueError("Inconsistent review counts")
+        elapsed = original["elapsed"] - r["requests"]
+        for exclusion in ("exclude_tick", "exclude_nearby"):
+            items = group[exclusion]
+            if set(items) != {"original", "confirmed", "replace", "trust_first", "adverse"}:
+                raise ValueError("Missing review strategy")
+            ref = items["original"]["all"]
+            if (
+                ref["queries"] != r["queries"]
+                or not elapsed - (10 * r["requests"] if exclusion == "exclude_nearby" else 0)
+                <= ref["elapsed"]
+                <= elapsed
+            ):
+                raise ValueError("Incorrect review exclusion")
+            for row in items.values():
+                a = row["all"]
+                if any(
+                    a[k] != ref[k] for k in ("queries", "elapsed", "visible", "possible", "windows")
+                ):
+                    raise ValueError("Different review population")
+                check_cost(row["policy"], a, n=a["accepted"])
+                for mode in ("matched", "matched_per_query"):
+                    check_cost(row[mode], a, n=ref["accepted"])
+
+
 def validate(data: dict) -> None:
     if sorted(data) != expected():
         raise ValueError("Expected the full set of aggregate reports")
     for path, panel in data.items():
         parts = path.split("/")
+        if len(parts) == 3 and parts[1] == "feedback":
+            original = data[f"{parts[0]}/main/{parts[2]}_seven"]["methods"]["listwise"]["all"]
+            check_feedback(panel, original)
         if len(parts) == 3 and parts[1] in GROUPS:
             check_panel(panel)
         if len(parts) == 3 and parts[1] == "source_views":
@@ -242,6 +284,41 @@ def tables(data: dict) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = defaultdict(list)
     for path, panel in sorted(data.items()):
         parts = path.split("/")
+        if len(parts) == 3 and parts[1] == "feedback":
+            for strategy, group in sorted(panel.items()):
+                for exclusion in ("exclude_tick", "exclude_nearby"):
+                    for method, row in sorted(group[exclusion].items()):
+                        a = row["all"]
+                        delta = row["paired"]
+                        out["feedback"].append(
+                            dict(
+                                detector=parts[0],
+                                panel=parts[2],
+                                strategy=strategy,
+                                exclusion=exclusion,
+                                method=method,
+                                **group["reviews"],
+                                elapsed=a["elapsed"],
+                                visible=a["visible"],
+                                top1=a["top1"],
+                                top1_pct=a["top1_pct"],
+                                intact10_pct=a["intact10_pct"],
+                                delta_pp=delta["delta_pp"],
+                                better=delta["better"],
+                                worse=delta["worse"],
+                                **{
+                                    f"{mode}_{k}": row[mode][k]
+                                    for mode in ("policy", "matched", "matched_per_query")
+                                    for k in (
+                                        "claims",
+                                        "correct",
+                                        "wrong",
+                                        "rival",
+                                        "longest_same_rival",
+                                    )
+                                },
+                            )
+                        )
         if len(parts) == 3 and parts[1] == "selectivity":
             label, layout = parts[2].rsplit("_", 1)
             for method, row in sorted(panel.items()):
@@ -387,6 +464,7 @@ def read(folder: Path = DEFAULT) -> dict:
         "recovery.csv",
         "handoffs.csv",
         "selectivity.csv",
+        "feedback.csv",
     }:
         raise ValueError("Unexpected aggregate files")
     for name, sha in checks.items():
