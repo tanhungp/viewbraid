@@ -4,6 +4,7 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment
@@ -36,8 +37,8 @@ def rematch(sc, threshold):
 
 
 def audit(jobs, cfg):
-    stats = {key: Counter() for key in METHODS}
-    worst = {key: dict(seconds=0) for key in METHODS}
+    stats: dict[str, dict[str, Any]] = {key: Counter() for key in METHODS}
+    worst: dict[str, dict[str, Any]] = {key: dict(seconds=0) for key in METHODS}
     for s, layout in jobs:
         sc = Scene(s, LAYOUT[layout])
         maps = {k: rematch(sc, k / 100) for k in (30, 50, 70)}

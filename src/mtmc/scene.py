@@ -78,8 +78,10 @@ class Scene:
                 streams[c] = {k: f[k] for k in f.files}
         nt = min(int(z["n"]) for z in streams.values())
         self.T = nt
-        self.labels = [[] for k in range(nt)]
-        observations = [[] for k in range(nt)]
+        self.labels: list[list[tuple[int, int, np.ndarray, np.ndarray]]] = [[] for k in range(nt)]
+        observations: list[list[tuple[int, np.ndarray, float, np.ndarray, int]]] = [
+            [] for k in range(nt)
+        ]
         for c, z in streams.items():
             rows = z["labels"]
             ds = z["actual"]

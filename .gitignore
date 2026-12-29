@@ -17,7 +17,7 @@ data/raw/
 *.onnx
 *.npy
 *.npz
-!models/*.npz
+!src/mtmc/models/*.npz
 *.pkl
 *.parquet
 *.bundle

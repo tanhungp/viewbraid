@@ -15,7 +15,9 @@ from .vision import crop, verify
 def choose(s):
     # Same 4-camera source clicks evaluated against two search layouts.
     # At most one frame per third per person. The times are off the 1 Hz grid.
-    frames = defaultdict(lambda: defaultdict(list))
+    frames: dict[int, dict[int, list[tuple[int, np.ndarray]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
     report_lengths = []
     for cam in FOUR:
         gt = annotations(s, cam)
@@ -69,7 +71,7 @@ def get_clicks(s):
                 ("rough_v", crop(dense.pr, image, z)),
             ]:
                 arrays[k].append(v)
-        np.savez(dest, **arrays)
+        np.savez(dest, allow_pickle=False, **{k: np.asarray(v) for k, v in arrays.items()})
     with np.load(dest) as dat:
         data = dict(dat)
     for i, (p, c, frame) in enumerate(data["meta"]):

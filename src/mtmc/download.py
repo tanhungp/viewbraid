@@ -97,16 +97,16 @@ def download(k, u, m, online):
 
 def fetch(which, online=False, workers=2):
     R.mkdir(parents=True, mode=0o700, exist_ok=True)
-    m = json.loads((ROOT / "inputs.json").read_text())
+    m = json.loads((ROOT / "manifests" / "baseline.json").read_text())
     download("CHIRLA_urls.txt", SOURCE, m, online)
     urls = {}
     for u in (R / "CHIRLA_urls.txt").read_text().splitlines():
         t = re.search(r"/(?:annotations|videos)/seq_(...)/camera_(.)_.*?\.(avi|json)&", u)
         if t:
             urls[f"{t[1]}_{t[2]}.{t[3]}"] = u
-    for k, t in MODELS.items():
+    for k, model in MODELS.items():
         for ext in ["xml", "bin"]:
-            urls[k + "." + ext] = BASE + f"{t}/FP32/{t}.{ext}"
+            urls[k + "." + ext] = BASE + f"{model}/FP32/{model}.{ext}"
     files = [
         k
         for k in m

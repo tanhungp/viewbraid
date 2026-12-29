@@ -143,8 +143,8 @@ class Motion:
         proto = norm(0.48 * a.feat + 0.52 * np.average(views, axis=0, weights=weights))
         sim = 0.35 * base + 0.65 * (o.feat @ proto)
         if mode == "multi":
-            ids = []
-            heights = []
+            ids: list[int] = []
+            heights: list[float] = []
             for k, (w, t, j) in enumerate(chosen):
                 h = o.box[t, j, 3] - o.box[t, j, 1]
                 if ids and (
@@ -160,10 +160,10 @@ class Motion:
                 if len(ids) >= 5:
                     break
             bank = views[ids]
-            heights = np.array(heights, float)
+            sizes = np.array(heights, float)
             ch = np.maximum(1.0, o.box[:, :, 3] - o.box[:, :, 1])
             # Modest preference for comparable resolutions, never a hard size gate.
-            adjusted = (o.feat @ bank.T) - 0.034 * np.abs(np.log(ch[:, :, None] / heights)).clip(
+            adjusted = (o.feat @ bank.T) - 0.034 * np.abs(np.log(ch[:, :, None] / sizes)).clip(
                 max=2
             )
             adjusted -= 0.038 * (1 - weights[ids] / weights[0])

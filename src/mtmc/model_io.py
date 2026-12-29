@@ -11,7 +11,7 @@ from scipy.special import expit
 
 from .scoring import COLUMNS
 
-MODELS = Path(__file__).parent.parent / "models"
+MODELS = Path(__file__).parent / "models"
 
 
 def export(model, dest, check_x):

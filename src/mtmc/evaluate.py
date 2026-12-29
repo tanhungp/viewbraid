@@ -9,6 +9,7 @@ import csv
 import json
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -93,7 +94,7 @@ def compare(qs, left, right, subset="all"):
 
 
 def stats(qs, method, cut, subset="all"):
-    n = Counter()
+    n: Counter[str] = Counter()
     collected = []
     for q in qs:
         take = report_mask(q, subset)
@@ -227,7 +228,7 @@ def compute(jobs, cfg):
     trials = [(g, q) for s, layout in jobs for g, q in recordings(s, layout)]
     requested = cohort(trials, "fallback")
     validate([q for _, q in trials])
-    report = {
+    report: dict[str, Any] = {
         "enrolment": {
             "attempted": len(requested),
             "selectable": len(cohort(trials, "click")),

@@ -138,7 +138,7 @@ def second_pass(o, a, sim, frame, sm):
         & (o.conf[i, j] > 0.65)
         & (abs(i - a.t) > 4)
     )
-    ids = []
+    ids: list[int] = []
     for t in np.flatnonzero(valid)[np.argsort(-sm[valid].max(1), kind="stable")]:
         if all(abs(t - s) >= 4 for s in ids):
             ids.append(t)
@@ -146,9 +146,9 @@ def second_pass(o, a, sim, frame, sm):
             break
     if len(ids) < 3:
         return sim
-    ids = np.array(ids)
-    votes = o.feat[ids, j[ids]]
-    far = (abs(i[:, None] - ids[None, :]) > 4).astype("f")
+    indices = np.array(ids)
+    votes = o.feat[indices, j[indices]]
+    far = (abs(i[:, None] - indices[None, :]) > 4).astype("f")
     proto = norm(far @ votes)
     extra = np.einsum("tmd,td->tm", o.feat, proto)
     return np.where(far.sum(1)[:, None] >= 3, extra, sim)

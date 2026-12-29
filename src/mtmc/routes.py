@@ -70,7 +70,7 @@ def outcomes(routes, who, person, active, visible, k):
     returned = ok.sum(1)
     f = 2 * ha / np.maximum(1, n + returned)
     chosen = np.argmax(f)
-    return Counter(
+    return dict(
         queries=1,
         elapsed=int(active.sum()),
         visible=int(n),
@@ -93,7 +93,9 @@ def counts_for_day(s, layout, models=MODELS):
     trials = {
         (int(r["meta"][0]), int(r["meta"][1])): r for g, r in recordings(s, layout) if g == "draw"
     }
-    total = {f"{method}_{k}": Counter() for method in ("exact", "diverse") for k in (1, 3, 5)}
+    total: dict[str, Counter[str]] = {
+        f"{method}_{k}": Counter() for method in ("exact", "diverse") for k in (1, 3, 5)
+    }
     for kind, p, frame, seed, _ in get_clicks(s):
         if kind != "rough":
             continue
@@ -116,9 +118,9 @@ def counts_for_day(s, layout, models=MODELS):
 
 
 def aggregate(out, panels=PANELS):
-    data = {}
+    data: dict[str, dict[str, dict]] = {}
     for name, jobs in panels.items():
-        counts = {}
+        counts: dict[str, Counter[str]] = {}
         for s, layout in jobs:
             for label, row in json.loads(
                 (WORK / f"{s}_{layout}" / "path_counts.json").read_text()

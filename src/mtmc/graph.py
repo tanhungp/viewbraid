@@ -39,7 +39,7 @@ def route_table(training, cams):
     table = np.zeros((8, 8, L, 36, 36), "f")
     ct = np.zeros((8, 8, L), "f")
     for s in training:
-        grouped = {}
+        grouped: dict[int, dict[int, list[tuple[int, np.ndarray]]]] = {}
         for c in cams:
             for t, items in annotations(s, c).items():
                 if (t - 1) % 30:

@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
 
@@ -64,13 +65,13 @@ def frozen_index(recording, layout, models=MODELS, rate=None):
         routes = f["table"]
     app = FrozenTrees(models / "appearance.npz")
     if rate is not None:
-        index = SimpleNamespace(
+        single = SimpleNamespace(
             o=o,
             graph=Graph(o, cameras, table=routes),
             motion=Motion(recording, cameras, o, rate),
             appearance=app,
         )
-        return index, None, json.loads((models / "cutoffs.json").read_text())
+        return single, None, json.loads((models / "cutoffs.json").read_text())
     index = Search(recording, cameras, o, app, route=routes)
     return (
         index,
@@ -160,7 +161,7 @@ def query(
         "ticks": [],
     }
     for t in range(o.shape[0]):
-        row = dict(second=t, frame=30 * t + 1)
+        row: dict[str, Any] = dict(second=t, frame=30 * t + 1)
         if t == seed.t:
             row["seed"] = True
         else:

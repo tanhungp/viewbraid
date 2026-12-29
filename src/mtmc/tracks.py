@@ -95,7 +95,7 @@ def solve(ds, nframes, rate, kind="kf", *, project_size=True, posterior=None):
     link = np.zeros(len(ds))
     nis = np.full(len(ds), np.nan)
     sd = np.full((len(ds), 4), np.nan)
-    states = []
+    states: list[State] = []
     counter = 0
     forecasts = []
     for t in range(0, nframes, step):

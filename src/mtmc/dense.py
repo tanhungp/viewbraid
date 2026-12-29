@@ -4,7 +4,8 @@ import argparse
 import json
 import subprocess
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import Future, ProcessPoolExecutor
+from typing import TYPE_CHECKING
 
 import numpy as np
 from PIL import Image
@@ -12,6 +13,12 @@ from PIL import Image
 from .ann import annotations
 from .download import R
 from .vision import M, crop, predict, verify
+
+if TYPE_CHECKING:
+    from openvino import CompiledModel
+
+    pd: CompiledModel
+    pr: CompiledModel
 
 
 def worker():
@@ -79,6 +86,7 @@ def frames(video, hz, decode_threads=1):
         "pipe:1",
     ]
     with subprocess.Popen(cmd, stdout=subprocess.PIPE) as p:
+        assert p.stdout is not None
         for k in range(0, n, 30 // hz):
             pixels = p.stdout.read(1080 * 720 * 3)
             if len(pixels) != 1080 * 720 * 3:
@@ -96,7 +104,7 @@ def extract(name, outdir=R, decode_threads=1):
     gt = annotations(s, int(c))
     hz = 1 if s == "004" else 10
     start = time.monotonic()
-    boxes = []
+    boxes: list[list[float]] = []
     labels = []
     lv = []
     dv = []
@@ -165,7 +173,7 @@ def main():
     pending = [k for k in M if k.endswith(".avi") and not (R / (k[:-4] + ".obs.npz")).exists()]
     if a.example:
         pending = [k for k in pending if k[:5] in {"025_3", "025_4", "025_6", "025_7"}]
-    tasks = []
+    tasks: list[Future[None]] = []
     with ProcessPoolExecutor(a.workers, initializer=worker) as pool:
         while pending or tasks:
             for f in list(tasks):

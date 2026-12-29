@@ -110,7 +110,7 @@ def fit_models():
     # Reconstruct each trial on the same candidate mask, including empty seconds.
     from .scoring import COLUMNS
 
-    pieces = {m: [] for m in METHODS}
+    pieces: dict[str, list[np.ndarray]] = {m: [] for m in METHODS}
     for q, start, end in spans:
         good = sc.obs.good.copy()
         good[q.seed.t] = False

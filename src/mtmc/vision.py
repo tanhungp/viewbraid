@@ -7,7 +7,7 @@ from PIL import Image
 
 from .download import ROOT, R, check
 
-M = json.loads((ROOT / "inputs.json").read_text())
+M = json.loads((ROOT / "manifests" / "baseline.json").read_text())
 
 
 def verify(k):
