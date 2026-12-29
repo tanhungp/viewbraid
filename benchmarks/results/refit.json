@@ -1,0 +1,27 @@
+{
+  "byte_identical": 55,
+  "calibration": [
+    "020"
+  ],
+  "different": [],
+  "equivalent_arrays": [],
+  "equivalent_json": [
+    "continuity/seven.json",
+    "models-v1/fit.json",
+    "policies/four.json",
+    "policies/seven.json",
+    "prefix/four.json",
+    "prefix/seven.json",
+    "quality/four.json",
+    "quality/seven.json",
+    "transport/four.json",
+    "transport/seven.json"
+  ],
+  "frozen_manifest": "43a1000a693d69afc67d0de1263e5632eac3b485df902e6a630e43644da1d7b0",
+  "refit_manifest": "99c4e47dda4a13e3692a037faf4acbf4c84d7bd1457ba8681e75e8cfad71771c",
+  "total": 65,
+  "training": [
+    "000",
+    "004"
+  ]
+}
