@@ -62,3 +62,20 @@ def test_selectable_click_coverage_is_part_of_the_result():
     assert report["max_top1_delta_pp"] == 0
     assert not report["exact_aggregate_replay"]
     assert (report["queries"], report["elapsed"]) == (284, 91314)
+
+
+def test_partial_detector_overlay_keeps_label_inventory_without_extra_videos(tmp_path, monkeypatch):
+    from benchmarks import redetect
+
+    old, new = tmp_path / "original", tmp_path / "changed"
+    old.mkdir()
+    new.mkdir()
+    keys = ["006_1.avi", "006_1.json", "000_1.avi", "000_1.json", "pd.bin"]
+    for key in [*keys, "006.manual.npz"]:
+        (old / key).write_bytes(b"local")
+    monkeypatch.setattr(redetect, "R", old)
+    monkeypatch.setattr(redetect, "manifest", lambda **kwargs: keys)
+    redetect.attach_inputs(new, ["006"])
+    assert (new / "000_1.json").samefile(old / "000_1.json")
+    assert (new / "006.manual.npz").samefile(old / "006.manual.npz")
+    assert not (new / "000_1.avi").exists()

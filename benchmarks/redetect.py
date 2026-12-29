@@ -168,7 +168,9 @@ def attach_inputs(dest: Path, recordings: list[str]) -> None:
     optional = ["occlusion", "metadata", *(f"{s}.interruptions.npz" for s in recordings)]
     present = [key for key in optional if (R / key).exists()]
     for name in [*manifest(study=True), *(f"{s}.manual.npz" for s in recordings), *present]:
-        if name[:3].isdigit() and name[:3] not in recordings:
+        # The compact replay audits participant overlap using all label tables.
+        # Other recordings' videos and query caches remain unneeded.
+        if name[:3].isdigit() and name[:3] not in recordings and not name.endswith(".json"):
             continue
         src = (R / name).resolve(strict=True)
         target = dest / name

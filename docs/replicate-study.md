@@ -54,9 +54,36 @@ competing-person flag and decision score against the full study before
 calibration. The held-out same-day command uses `--panel same_day` after
 indexing 001 and 002.
 
+## Short alternate-detector replay
+
+After completing the original compact replay, the following adds only the
+RT-DETRv2 report overlay. Reuse the named vision environment in later steps.
+Set `device=cpu` if the machine lacks MPS. This path requires the original
+14 videos and associated 10 Hz indexes. It skips training and DINOv2.
+
+```sh
+uv venv --python 3.12 .local/vision-env
+v="$PWD/.local/vision-env/bin/python"
+uv pip install --python "$v" -e . -r benchmarks/vision-requirements.txt
+export HF_HUB_OFFLINE=1
+device=mps
+"$v" -m benchmarks.redetect extract --device "$device" --download \
+    --out .local/rtdetr --recordings 006 007
+python -m benchmarks.redetect merge --out .local/rtdetr --recordings 006 007
+MTMC_CACHE="$PWD/.local/rtdetr" MTMC_RUN="$PWD/.local/alt" \
+  python -m benchmarks.primary --detector rtdetr --out .local/compact
+```
+
+The result uses the suffix `_rtdetr`. It includes the same gallery, listwise
+and topology comparisons as the original compact replay, plus the stacked
+association branch on both inputs. For exact parity with the full run append
+`--compare-run .local/study-rt` to the alternate command. The per-camera
+overlay links to the original files. Keep those files in place.
+
 ## Full inputs and comparison encoders
 
-Continue in the same shell. The full 70-stream run requires over 9 GB of
+Continue in the same shell. Skip the environment creation and pip install if
+you just ran the short overlay. The full 70-stream run requires over 9 GB of
 public research inputs plus space for features and the two environments.
 Allow several hours on a laptop. The CPU path supports the same pinned
 architectures as Apple MPS. The recorded alternative encoder results used

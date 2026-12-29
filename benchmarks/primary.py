@@ -1,4 +1,4 @@
-"""Repeat the primary Intel contrast without training, optional encoders or a second detector."""
+"""Repeat the seven-camera comparison from a report index and frozen parameters."""
 
 import argparse
 import json
@@ -24,6 +24,7 @@ METHODS = (
     "gallery10",
     "generic",
     "diffusion",
+    "association",
     "listwise",
     "listwise_generic",
     "listwise_permuted",
@@ -40,15 +41,23 @@ def agree(current: list[Case], original: list[Case]) -> None:
             np.testing.assert_allclose(actual[name][1], expected[name][1], atol=1e-7, rtol=1e-6)
 
 
-def run(panel: str, *, compare_run: Path | None = None) -> dict:
+def run(panel: str, *, compare_run: Path | None = None, detector: str = "intel") -> dict:
     verify(FROZEN)
     layout = "seven"
-    cfg = json.loads((FROZEN / "policies" / "seven.json").read_text())
+    if detector not in ("intel", "rtdetr"):
+        raise ValueError("Unknown report detector")
+    suffix = "-rt" if detector == "rtdetr" else ""
+    cfg = json.loads((FROZEN / ("policies" + suffix) / "seven.json").read_text())
     rows = []
     sessions = {}
     seen = exposed()
     for recording in PANELS[panel]:
-        index = Index(recording, layout, FROZEN / "models-v1", diffusion=FROZEN / "diff-models")
+        index = Index(
+            recording,
+            layout,
+            FROZEN / ("models" + (suffix or "-v1")),
+            diffusion=FROZEN / ("diff-models" + suffix),
+        )
         sc = Scene(recording, LAYOUT[layout])
         for key in ("box", "cam", "conf", "feat", "col"):
             np.testing.assert_array_equal(getattr(index.obs, key), getattr(sc.obs, key))
@@ -74,7 +83,12 @@ def run(panel: str, *, compare_run: Path | None = None) -> dict:
         print("Complete", recording, sessions[recording], flush=True)
     policy.apply(rows, METHODS, cfg["confidence"])
     result = summarize(rows, {name: cfg["cutoffs"][name] for name in METHODS})
-    return dict(sessions=sessions, methods=result, sensitivity=sensitivity(rows, "listwise"))
+    return dict(
+        detector=detector,
+        sessions=sessions,
+        methods=result,
+        sensitivity=sensitivity(rows, "listwise"),
+    )
 
 
 def main() -> None:
@@ -82,10 +96,12 @@ def main() -> None:
     p.add_argument("--panel", choices=tuple(PANELS), default="primary")
     p.add_argument("--out", type=Path, default=WORK / "compact")
     p.add_argument("--compare-run", type=Path)
+    p.add_argument("--detector", choices=("intel", "rtdetr"), default="intel")
     a = p.parse_args()
     with threadpool_limits(limits=1):
-        data = run(a.panel, compare_run=a.compare_run)
-    dest = a.out / f"{a.panel}_seven"
+        data = run(a.panel, compare_run=a.compare_run, detector=a.detector)
+    filename = f"{a.panel}_seven" + ("_rtdetr" if a.detector == "rtdetr" else "")
+    dest = a.out / filename
     store_json(dest.with_suffix(".json"), data)
     summary_csv(dest.with_suffix(".csv"), data)
     for method, row in data["methods"].items():
