@@ -1,16 +1,54 @@
 # Contributing locally
 
-This is a private research repository. Do not push or redistribute data, code,
-media or models without separate authorization.
+This is a private research checkout. It has no redistribution licence. Use
+only the consented benchmark data described in [data/README.md](data/README.md).
+Do not attach images, embeddings, participant keys, individual trajectories,
+private activities or model downloads to a change.
 
-Use Python 3.12 and `uv sync --frozen`. Run
-`uv run --frozen pre-commit install` to enable the optional local hooks.
-Before committing, run `uv run --frozen pre-commit run --all-files`.
-Prefer small Conventional Commits such as `test: check seed exclusion`.
+## Development
 
-Keep model fitting, calibration, query inference and evaluation separate.
-A comparison needs shared detections and query clocks, explicit denominators
-and per-session results. Retain unsuccessful experiments. Never include
-recordings, private IDs, box timelines or appearance vectors in fixtures.
-Use tiny numerical fixtures for algorithm tests and aggregate results for
-real-data claims. Explain every intentional change to the frozen protocol.
+Use Python 3.12 and uv. The default environment includes the test, typing,
+formatting and hook tools.
+
+```sh
+uv sync --frozen
+uv run --frozen ruff format src tests benchmarks scripts
+uv run --frozen ruff check src tests benchmarks scripts
+uv run --frozen mypy src/mtmc benchmarks
+uv run --frozen pytest -q
+uv run --frozen pre-commit run --all-files
+```
+
+Install the optional hook in your local clone with
+`uv run --frozen pre-commit install`. The hook uses the locked environment
+and checks the Python source tree. The original tests also run through
+`python -m unittest discover`. Unit tests require no data downloads.
+
+Use Conventional Commits such as `fix(metrics): split episodes at the seed`
+or `test: verify prefix invariance`. Make source imports, measurement
+changes, scoring changes and results separately reviewable.
+
+## Experimental changes
+
+1. Describe the question, test data and denominators before inspecting new
+   results. The existing recordings have now been examined. Preserve the
+   [study lock](docs/decision.md) when replicating those results.
+2. Keep the query boundary free of reference labels. Scoring receives
+   observations and an exact frame with a rectangle. Only benchmark adapters
+   generate simulated requests or grade predictions. Ground-truth departure
+   diagnostics are a separate conditional task.
+3. Add small deterministic tests for new calculations and a negative control
+   where one is informative. Treat made-up signals as diagnostics only. Check
+   numerical and ranking parity against the real entry point with private
+   research data before relying on an aggregate.
+4. For changes involving availability, report eligible samples, coverage,
+   thresholds, the largest incorrect runs and matched-budget outcomes. A
+   decrease in errors can be caused solely by fewer returns. If the method
+   uses later frames, label the result retrospective.
+5. Keep local caches separate when changing inputs. Record checksums, run
+   commands, hardware differences and unsuccessful comparisons. Use the
+   [study guide](docs/replicate-study.md) for the data-backed checks.
+
+Before committing, inspect `git diff --cached --stat` and
+`git diff --cached --check`. Only source, documentation, tests, aggregate
+reports, input manifests and small fitted statistical parameters belong here.
