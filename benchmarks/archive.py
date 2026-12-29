@@ -255,6 +255,24 @@ def check_arrivals(panel: dict, fragments: dict) -> None:
                     raise ValueError("Inconsistent arrival outcomes")
 
 
+def check_sources(panel: dict) -> None:
+    """Count every possible origin, including ungraded links and unscored endpoints."""
+    reports = panel["source_validity"]
+    if set(reports) != set(panel["endpoints"]):
+        raise ValueError("Missing source validity report")
+    for s, groups in reports.items():
+        row = panel["endpoints"][s]["arrival"]
+        for key, n in (
+            ("matched", row["observed"]),
+            ("unmatched", row["tracks"] - row["observed"]),
+        ):
+            score = groups[key]["mean_probability"]
+            if groups[key]["count"] != n or (
+                (score is not None) if n == 0 else (score is None or not 0 <= score <= 1)
+            ):
+                raise ValueError("Invalid source validity denominator or probability")
+
+
 def validate(data: dict) -> None:
     if sorted(data) != expected():
         raise ValueError("Expected the full set of aggregate reports")
@@ -263,6 +281,20 @@ def validate(data: dict) -> None:
         if len(parts) == 3 and parts[1] == "arrival":
             prior = data[f"{parts[0]}/transport/{parts[2]}"]
             check_arrivals(panel["endpoints"], prior["fragments"])
+            check_sources(panel)
+            if set(panel["methods"]) != {
+                "gallery10",
+                "listwise",
+                "bridge",
+                "arrival",
+                "arrival_generic",
+                "arrival_permuted",
+                "starts_only",
+                "arrival_local",
+                "arrival_weighted",
+                "arrival_local_weighted",
+            }:
+                raise ValueError("Missing arrival comparison")
             for method in ("gallery10", "listwise", "bridge"):
                 if any(
                     panel["methods"][method][key] != prior["methods"][method][key]
@@ -449,6 +481,12 @@ def tables(data: dict) -> dict[str, list[dict]]:
                                 method=method,
                                 subset=subset,
                                 **values,
+                                **{
+                                    "mean_probability_" + key: item["mean_probability"]
+                                    for key, item in sorted(
+                                        panel["source_validity"][recording].items()
+                                    )
+                                },
                                 **{
                                     k: item[k]
                                     for k in (

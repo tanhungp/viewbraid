@@ -111,3 +111,26 @@ def test_endpoint_link_coverage_is_compared_on_all_later_matches():
     panel["025"]["starts_only"]["groups"]["ongoing_only"]["top5"] = 1
     with pytest.raises(ValueError, match="eligibility"):
         check_arrivals(panel, fragments)
+
+
+def test_first_return_source_validity_uses_all_endpoints():
+    from benchmarks.archive import check_sources
+
+    scores = dict(
+        matched=dict(count=1, mean_probability=0.62), unmatched=dict(count=0, mean_probability=None)
+    )
+    panel = dict(
+        endpoints={"025": dict(arrival=dict(observed=1, tracks=1))}, source_validity={"025": scores}
+    )
+    check_sources(panel)
+    scores["unmatched"]["mean_probability"] = 0.0
+    with pytest.raises(ValueError, match="source validity"):
+        check_sources(panel)
+    scores["unmatched"]["mean_probability"] = None
+    scores["matched"]["count"] = 2
+    with pytest.raises(ValueError, match="source validity"):
+        check_sources(panel)
+    scores["matched"]["count"] = 1
+    scores["matched"]["mean_probability"] = -0.01
+    with pytest.raises(ValueError, match="source validity"):
+        check_sources(panel)
