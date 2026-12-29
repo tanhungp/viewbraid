@@ -1,0 +1,43 @@
+from pathlib import Path
+
+import pytest
+
+from benchmarks.pipeline import execute
+
+
+def collect(stage, detector="intel", panels=None):
+    commands = []
+    execute(
+        stage,
+        Path("runs"),
+        detector,
+        panels or [],
+        lambda *cmd: commands.append([str(x) for x in cmd]),
+    )
+    return commands
+
+
+def test_pipeline_never_refits_held_out_panels():
+    with pytest.raises(ValueError):
+        collect("fit", panels=["primary"])
+    with pytest.raises(ValueError):
+        collect("calibrate", panels=["same_day"])
+    observed = collect("calibrate")
+    assert [x.count("020") for x in observed if "score" in x and "study" in x] == [1, 1]
+    assert all("development" in cmd for cmd in observed if cmd[0] != "study")
+    variants = collect("variants", panels=["development", "primary"])
+    assert len(variants) == 6 and all("--keep-calibration" in cmd for cmd in variants)
+    assert all(cmd[1] == "score" for cmd in variants)
+
+
+def test_alternative_detector_uses_separate_models_and_keeps_reference_days():
+    main = collect("score", panels=["primary"])
+    alt = collect("score", "rtdetr", panels=["primary"])
+    assert len(main) == len(alt) == 2
+    for a, b in zip(main, alt, strict=True):
+        assert all(s in a and s in b for s in ("006", "007", "--full-baseline"))
+        assert "runs/models-dino" in a and "--vision" not in b
+        for k in ("--models", "--diffusion", "--policy", "--run", "--sequence"):
+            assert a[a.index(k) + 1] != b[b.index(k) + 1]
+    with pytest.raises(ValueError):
+        collect("paired", "rtdetr", ["primary"])

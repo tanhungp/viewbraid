@@ -165,7 +165,9 @@ def merge(stem: str, dest: Path) -> None:
 
 
 def attach_inputs(dest: Path, recordings: list[str]) -> None:
-    for name in [*manifest(study=True), *(f"{s}.manual.npz" for s in recordings)]:
+    optional = ["occlusion", "metadata", *(f"{s}.interruptions.npz" for s in recordings)]
+    present = [key for key in optional if (R / key).exists()]
+    for name in [*manifest(study=True), *(f"{s}.manual.npz" for s in recordings), *present]:
         if name[:3].isdigit() and name[:3] not in recordings:
             continue
         src = (R / name).resolve(strict=True)

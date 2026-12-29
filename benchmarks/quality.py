@@ -164,13 +164,14 @@ def main() -> None:
     p.add_argument("--reliability", type=Path, default=WORK / "reliability")
     p.add_argument("--out", type=Path, default=WORK / "quality-reports")
     p.add_argument("--panels", choices=tuple(PANELS), nargs="+", required=True)
+    p.add_argument("--keep-calibration", action="store_true", help="Reuse the frozen 020 policy")
     a = p.parse_args()
     with threadpool_limits(limits=1):
         for panel in a.panels:
             if a.action == "score":
                 for s in PANELS[panel]:
                     score(s, a.layout, a.models, a.diffusion, a.reliability, a.reference, a.run)
-                if panel == "development":
+                if panel == "development" and not a.keep_calibration:
                     train(a.run, a.layout)
             else:
                 report(a.run, a.reference, a.policy, a.layout, panel, a.out)

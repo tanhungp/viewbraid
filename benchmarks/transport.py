@@ -198,13 +198,14 @@ def main() -> None:
     p.add_argument("--policy", type=Path, default=WORK / "policy")
     p.add_argument("--panels", nargs="+", choices=tuple(PANELS), required=True)
     p.add_argument("--out", type=Path, default=WORK / "transport-reports")
+    p.add_argument("--keep-calibration", action="store_true", help="Reuse the frozen 020 policy")
     a = p.parse_args()
     with threadpool_limits(limits=1):
         for panel in a.panels:
             if a.action == "score":
                 for s in PANELS[panel]:
                     score(s, a.layout, a.models, a.diffusion, a.bridge, a.reference, a.run)
-                if panel == "development":
+                if panel == "development" and not a.keep_calibration:
                     meta, rows = load_cases(a.run, "020", a.layout)
                     cfg = policy.fit(rows, METHODS, {})
                     store_json(
