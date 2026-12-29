@@ -322,3 +322,24 @@ uv run --frozen --group report python -m scripts.report --out .local/study.pdf
 
 The PDF reads the verified archive and the indexed-query timing receipt.
 It contains aggregate results and references. No study input is required.
+
+## Checks completed for this handoff
+
+On the indexed cache, each of the eight learned methods was run through
+the actual CLI on one off-grid 025 start for each detector and layout.
+The seven-view checks used balanced decisions and the four-view checks
+used strict decisions. The four [receipts](../benchmarks/results/replay/)
+named `cli-*.json` cover 32 searches and 7,936 scored report times. The
+largest absolute difference in the first-choice probability vector was
+zero. Repeating the run after adding optional feedback produced identical
+JSON documents. The original and separately assisted branches were also
+checked at all 267 non-seed and non-review times for both detectors.
+
+An offline wheel was installed in an empty Python environment. Its
+association, listwise and prefix-listwise outputs on seven cameras
+were byte-identical to the source checkout on both detector sets.
+Both paired commands in [the query guide](search.md) ran on the RT cache.
+The gallery choices and return states agreed with the full run at all
+268 non-seed ticks. To check a separate installation, pass its absolute
+executable path with `--cli` to `python -m scripts.check_learned`.
+No per-request outputs belong in the repository.
