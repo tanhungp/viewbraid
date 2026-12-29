@@ -18,6 +18,10 @@ data/raw/
 *.npy
 *.npz
 !src/mtmc/models/*.npz
+!src/mtmc/models/association*/*.npz
+*.safetensors
+*.pth
+*.ckpt
 *.pkl
 *.parquet
 *.bundle

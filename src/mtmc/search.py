@@ -1,6 +1,5 @@
-"""Unlabelled retrospective search from one rectangle, with frozen scoring models."""
+"""Unlabelled search from one rectangle, with frozen scoring models."""
 
-import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,11 +7,9 @@ from typing import Any
 
 import numpy as np
 
-from . import dense
-from .appearance import Attachment, Features, Probe
-from .association import Association
-from .confidence import STATES, Confidence
-from .confidence import evidence as confidence_evidence
+from . import dense, retrieval
+from .appearance import Probe
+from .confidence import STATES
 from .download import R
 from .fusion import Motion
 from .graph import Graph
@@ -136,32 +133,19 @@ def query(
         raise ValueError("Paths and review require the balanced R2 model")
     review = None
     probabilities = None
-    if method == "association":
+    if method in retrieval.METHODS:
         cameras = LAYOUT[layout]
         detector = detector_kind(recording, cameras)
         directory = Path(models)
         if directory.resolve() == MODELS.resolve():
             directory = MODELS / ("association" if detector == "intel" else "association-rtdetr")
-        params = json.loads((directory / "policy.json").read_text())
-        if detector != params["detector"]:
-            raise ValueError("Detector and model inputs do not agree")
-        config = params["layouts"][layout]
-        for key in ("direct.npz", "edge.npz", "head.npz", "topology.npz"):
-            with (directory / key).open("rb") as f:
-                if hashlib.file_digest(f, "sha256").hexdigest() != params["files"][key]:
-                    raise ValueError(f"Model has changed since calibration: {key}")
         o = read_obs(recording, cameras)
         seed = select_seed(recording, cam, frame, box, cameras, o.shape[0])
-        motion = Motion(recording, cameras, o, 10)
-        x = Features(o, motion, Attachment.read(recording, cameras))
-        association = Association.read(x, directory)
-        scores = association.score(Probe(seed, frame))
-        active = o.good.copy()
-        active[seed.t] = False
-        probabilities = Confidence.load(config["confidence"]).predict(
-            confidence_evidence(scores[method], active)
+        measured, active, probabilities, levels = retrieval.score(
+            recording, layout, cameras, detector, directory, method, o, Probe(seed, frame)
         )
-        cutoffs = {method: config["cutoffs"]}
+        scores = {method: measured}
+        cutoffs = {method: levels}
     else:
         rate = {"gallery5": 5, "gallery10": 10}.get(method)
         index, reranker, cutoffs = frozen_index(recording, layout, models, rate)
@@ -201,7 +185,7 @@ def query(
         order["assisted"] = top(scores["assisted"], assisted_active)
         thresholds["assisted"] = cutoffs[FINAL][policy]
     res = {
-        "mode": "retrospective",
+        "mode": "prefix_replay" if method in retrieval.PREFIX else "retrospective",
         "recording": recording,
         "cameras": list(LAYOUT[layout]),
         "policy": policy,
@@ -213,6 +197,8 @@ def query(
         row: dict[str, Any] = dict(second=t, frame=30 * t + 1)
         if t == seed.t:
             row["seed"] = True
+        elif method in retrieval.PREFIX and t < seed.t:
+            row[method] = dict(state="before_selection", suggestions=[])
         else:
             for m, (ix, conf) in order.items():
                 if m == "assisted" and t == review:

@@ -1,0 +1,73 @@
+# Search from one selected box
+
+Use the [data notes](../data/README.md) and an indexed 10 Hz research cache.
+The command reads the selected frame and measured boxes. No reference track,
+annotation or identity key is an input to the scorer. The following example
+uses the first rough query of the recorded 025 panel.
+
+```sh
+export MTMC_CACHE="$PWD/.local/cache"
+./examples/retrieve.sh listwise .local/result.json
+./examples/retrieve.sh prefix_listwise .local/after.json
+./examples/retrieve.sh quality_listwise .local/cautious.json strict
+```
+
+Each file must be new. The command writes a private JSON document with one
+entry per **report second**. The seed uses a 1-based source frame and pixel
+coordinates in left, top, right, bottom order. A seed frame off the report
+grid is still cropped exactly. Its nearest report is excluded.
+
+* `returned` means the first suggestion cleared the selected operating point.
+  Only this box counts as an accepted claim.
+* `unknown` includes a lack of proposals and a decision to abstain. Alternative
+  suggestions can still be present for review. They receive no claim credit.
+* `before_selection` means this method does not reconstruct past observations.
+  No confidence or candidate is offered at those times.
+* The list has at most five measured boxes. Each suggestion has a ranking score.
+  The separate `decision` probabilities refer to the first box being correct, a
+  matching proposal existing elsewhere in the candidate set, or no proposal
+  meeting the benchmark matching rule. Even the last event can occur in the
+  presence of the selected person. These empirical forecasts can be miscalibrated
+  on another recording. They do not measure identity certainty outside this task.
+
+## Choosing a comparison
+
+| Method | Evidence | Time support |
+| --- | --- | --- |
+| `gallery10` | Frozen historical search and reference refresh | Whole clip |
+| `association` | Tree model with learned local links | Whole clip |
+| `diffusion` | Fixed combination of graph scores | Whole clip |
+| `listwise` | Learned ranking on the same graph features | Whole clip |
+| `trajectory` | Latent camera and missing states, exact smoothing | Whole clip |
+| `quality_diffusion`, `quality_listwise` | Same ranking, extra measurement-quality evidence in the return decision | Whole clip |
+| `prefix_diffusion`, `prefix_listwise` | Directed graph with cumulative appearance, scoring only after selection | Through each report |
+
+The prefix methods can use unlabelled history before selection. The reference
+implementation replays an indexed clip in batch. It offers no live camera
+ingest or real-time latency guarantee. Truncation checks rebuild local tracks
+and every downstream stage after cutting the detections before a chosen time.
+The comparison uses the same after-seed ticks for all methods.
+
+`balanced` maximizes first-choice F1 on recording 020 for each new method.
+`strict` chooses the most development claims at an empirical precision of at
+least 90% with at least 30 claims. With no qualifying cutoff the method
+abstains. Both use the calibration data for fitting, so the development
+precision is optimistic. Some historical cutoffs have different provenance.
+`--method all` preserves the six historical comparisons and their original
+review behavior. Choose the newer models individually. The optional RT-DETRv2
+overlay and the default Intel proposal set use separate parameter directories
+under the package. A detector mismatch fails explicitly.
+
+For example, to check a fitted model against the full private evaluation on
+one start, run this from the source tree after generating the study outputs.
+
+```sh
+uv run --frozen python -m scripts.check_learned --run .local/study \
+  --policy .local/policies --prefix .local/prefix --quality .local/quality \
+  --output .local/cli-check --layout seven
+```
+
+The checker invokes the installed binary, confirms each seed and frame, maps
+every displayed box back to a measurement, and verifies the winning slot,
+top-five target rank, confidence vector, return state and output permissions.
+Only the checker has access to reference identities.

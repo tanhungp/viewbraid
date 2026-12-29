@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .download import fetch
 from .model_io import MODELS
+from .retrieval import METHODS as NEW_METHODS
 from .runtime import JOBS, WORK
 from .scoring import FINAL, METHODS
 
@@ -23,7 +24,7 @@ def main():
         "--refit", action="store_true", help="Fit using the earlier recordings in your cache"
     )
     bench.add_argument("--out", type=Path, default=WORK / "results")
-    one = p.add_parser("search", help="Search a private recording from one frame and xyxy box")
+    one = p.add_parser("search", help="Search a CHIRLA recording from one frame and xyxy box")
     one.add_argument(
         "--recording",
         choices=tuple("000 001 002 004 006 007 020 024 025 026".split()),
@@ -35,7 +36,7 @@ def main():
     one.add_argument(
         "--box", type=int, nargs=4, required=True, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM")
     )
-    one.add_argument("--method", choices=(*METHODS, "all", "association"), default="all")
+    one.add_argument("--method", choices=(*METHODS, "all", *NEW_METHODS), default="all")
     one.add_argument("--policy", choices=["balanced", "strict"], default="balanced")
     one.add_argument("--models", type=Path, default=MODELS)
     one.add_argument(
@@ -55,6 +56,8 @@ def main():
     if a.task == "inputs":
         fetch(a.which, a.download, a.workers)
     elif a.task == "search":
+        from threadpoolctl import threadpool_limits
+
         from .runtime import LAYOUT
         from .search import private_write, query
 
@@ -64,21 +67,22 @@ def main():
             parser.error("Paths and review require the balanced reranked or all setting")
         if a.out.exists():
             parser.error("Choose a new output path")
-        private_write(
-            a.out,
-            query(
-                a.recording,
-                a.layout,
-                a.camera,
-                a.frame,
-                a.box,
-                a.method,
-                a.policy,
-                a.models,
-                a.paths,
-                a.confirm,
-            ),
-        )
+        with threadpool_limits(limits=1):
+            private_write(
+                a.out,
+                query(
+                    a.recording,
+                    a.layout,
+                    a.camera,
+                    a.frame,
+                    a.box,
+                    a.method,
+                    a.policy,
+                    a.models,
+                    a.paths,
+                    a.confirm,
+                ),
+            )
         print("Saved private search to", a.out)
     else:
         import shutil
