@@ -1,7 +1,8 @@
 import numpy as np
+import pytest
 
 from benchmarks.source_draws import for_camera
-from benchmarks.source_views import camera_balanced
+from benchmarks.source_views import FOLLOWUP, append_followup, camera_balanced
 
 
 def test_offgrid_starts_are_stratified_deterministic_and_use_the_shared_clock():
@@ -33,3 +34,21 @@ def test_camera_balanced_rate_pools_people_separately():
     assert camera_balanced(rows, "test") == dict(
         keys=2, key_views=3, eligible_key_views=3, top1_pct=31.25
     )
+
+
+def test_followup_preserves_seed_identity_observations_and_original_ranking():
+    from .test_metrics import fixture
+
+    first = dict(fixture(), box=np.array([1, 2, 3, 4]))
+    next_case = dict(fixture(), box=first["box"].copy())
+    previous = first["gallery10"].copy()
+    next_case["gallery10"][0, 3] = 3
+    for name in FOLLOWUP:
+        for prefix in ("", "evidence_", "rival_"):
+            next_case[prefix + name] = np.ones(3)
+    append_followup(first, next_case)
+    np.testing.assert_array_equal(first["gallery10"], previous)
+    assert all(k in first for k in FOLLOWUP)
+    next_case["box"][0] = 2
+    with pytest.raises(AssertionError):
+        append_followup(first, next_case)

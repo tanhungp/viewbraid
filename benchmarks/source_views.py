@@ -30,10 +30,11 @@ from .draw_features import draws as original_draws
 from .freeze import FROZEN, verify
 from .metrics import Case, Cutoffs, grade, summarize
 from .source_draws import trials
-from .study import PANELS, exposed, load_cases, store_private, summary_csv
+from .study import PANELS, Index, exposed, load_cases, score_case, store_private, summary_csv
 
 METHODS = ("gallery10", "listwise", "listwise_generic", "listwise_permuted", "survival")
 GROUPS = ("primary", "same_day", "historical", "stress")
+FOLLOWUP = ("direct", "association", "association_generic", "permuted")
 
 
 class ViewIndex:
@@ -188,20 +189,49 @@ def longest_rival(qs: list[Case], cuts: Cutoffs, name: str) -> dict | None:
     return result
 
 
-def report(panel: str, run: Path, suffix: str, manifest: dict, out: Path) -> None:
+def append_followup(original: Case, extra: Case) -> None:
+    """Add only the four frozen association scores to the existing request in memory."""
+    for key in ("recording", "meta", "box", "truth", "views", "unseen", "omitted"):
+        np.testing.assert_array_equal(original[key], extra[key])
+    for name in FOLLOWUP:
+        for prefix in ("", "rival_", "evidence_"):
+            original[prefix + name] = extra[prefix + name]
+
+
+def extend(s: str, suffix: str, draws: Path, qs: list[Case]) -> None:
+    """Post hoc check of frozen methods. No changes to primary scores or private source draws."""
+    scene = Scene(s, SEVEN)
+    models = FROZEN / ("models-rt" if suffix else "models-v1")
+    index = Index(s, "seven", models).main
+    index.graphs = {name: index.graphs[name] for name in FOLLOWUP[1:]}
+    for k in ("cam", "box", "conf", "feat", "col"):
+        np.testing.assert_array_equal(getattr(index.features.obs, k), getattr(scene.obs, k))
+    seen = exposed()
+    for q, trial in zip(qs, trials(s, draws), strict=True):
+        scores = index.score(Probe(trial.seed, trial.frame), controls=True)
+        subset = {name: scores[name] for name in FOLLOWUP}
+        append_followup(q, score_case(scene, trial, subset, exposed_ids=seen))
+    print("Matched existing starts", s, len(qs), flush=True)
+
+
+def report(
+    panel: str, run: Path, suffix: str, manifest: dict, out: Path, *, followup: bool = False
+) -> None:
     main = json.loads((FROZEN / ("policies" + suffix) / "seven.json").read_text())
     extra = json.loads((FROZEN / ("continuity" + suffix) / "seven.json").read_text())
-    cuts = {k: main["cutoffs"][k] for k in METHODS[:-1]} | {
-        "survival": extra["cutoffs"]["survival"]
-    }
+    names = ("gallery10", "listwise", *FOLLOWUP) if followup else METHODS
+    cuts = {k: (extra if k == "survival" else main)["cutoffs"][k] for k in names}
     rows = []
     sessions = {}
     for s in PANELS[panel]:
         meta, qs = load_cases(run, s, "seven")
         if meta["settings"] != manifest or (meta["detector"] != "intel") != bool(suffix):
             raise ValueError("Different detector or frozen parameters")
-        policy.apply(qs, METHODS[:-1], main["confidence"])
-        policy.apply(qs, ["survival"], extra["confidence"])
+        if followup:
+            extend(s, suffix, run.parent / "source-draws", qs)
+        else:
+            policy.apply(qs, ["survival"], extra["confidence"])
+        policy.apply(qs, [k for k in names if k != "survival"], main["confidence"])
         sessions[s] = breakdown(qs, cuts)
         rows.extend(qs)
     cameras = {}
@@ -210,18 +240,23 @@ def report(panel: str, run: Path, suffix: str, manifest: dict, out: Path) -> Non
         if group:
             cameras[c] = breakdown(group, cuts)
     methods = summarize(rows, cuts)
-    for name in METHODS[1:]:
+    for name in names[1:]:
         methods[name]["confidence"] = policy.audit(rows, name)
+    subject = "association" if followup else "listwise"
+    comparisons = ("association_generic", "permuted") if followup else METHODS[2:4]
     result = dict(
         methods=methods,
         longest_rival={
-            k: longest_rival(rows, cuts, k) for k in ("gallery10", "listwise", "survival")
+            k: longest_rival(rows, cuts, k)
+            for k in ("gallery10", "listwise", "association" if followup else "survival")
         },
         by_recording=sessions,
         by_camera=cameras,
-        balanced={k: camera_balanced(rows, k) for k in METHODS},
-        topology={k: compare(rows, k, "listwise") for k in METHODS[2:4]},
+        balanced={k: camera_balanced(rows, k) for k in names},
+        topology={k: compare(rows, k, subject) for k in comparisons},
     )
+    if followup:
+        result["post_hoc"] = compare(rows, "listwise", subject)
     store_json(out / f"{panel}_seven.json", result)
     summary_csv(out / f"{panel}_seven.csv", result)
     print("Source views", panel, {k: v["all"]["top1_pct"] for k, v in methods.items()}, flush=True)
@@ -229,7 +264,7 @@ def report(panel: str, run: Path, suffix: str, manifest: dict, out: Path) -> Non
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("score", "report", "verify"))
+    p.add_argument("action", choices=("score", "report", "verify", "extend"))
     p.add_argument("--root", type=Path, default=Path(".local"))
     p.add_argument("--panels", choices=GROUPS, nargs="+", required=True)
     p.add_argument("--detector", choices=("intel", "rtdetr"), default="intel")
@@ -238,7 +273,9 @@ def main() -> None:
     os.umask(0o077)
     suffix = "-rt" if args.detector == "rtdetr" else ""
     run = args.root / ("source-views" + suffix)
-    out = args.out or args.root / "reports" / args.detector / "source_views"
+    followup = args.action == "extend"
+    directory = "source_robustness" if followup else "source_views"
+    out = args.out or args.root / "reports" / args.detector / directory
     manifest = verify(FROZEN)
     with threadpool_limits(limits=1):
         for panel in args.panels:
@@ -249,7 +286,7 @@ def main() -> None:
                 for s in PANELS[panel]:
                     score(s, run, args.root / "source-draws", suffix, manifest)
             else:
-                report(panel, run, suffix, manifest, out)
+                report(panel, run, suffix, manifest, out, followup=followup)
 
 
 if __name__ == "__main__":

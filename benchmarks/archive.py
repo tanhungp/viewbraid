@@ -9,7 +9,8 @@ from collections import defaultdict
 from pathlib import Path
 
 DEFAULT = Path("benchmarks/results/study")
-GROUPS = ("main", "quality", "transport", "projection", "prefix", "continuity", "source_views")
+SOURCE_GROUPS = ("source_views", "source_robustness")
+GROUPS = ("main", "quality", "transport", "projection", "prefix", "continuity", *SOURCE_GROUPS)
 PANELS = ("primary", "same_day", "development", "historical", "stress")
 SINGLES = ("006", "007", "001", "002", "025", "026")
 DETECTORS = ("intel", "rtdetr")
@@ -39,7 +40,7 @@ def expected() -> list[str]:
                 )
             for layout in LAYOUTS:
                 for kind in (*GROUPS, "drift", "selectivity"):
-                    if kind == "source_views" and (layout != "seven" or label == "development"):
+                    if kind in SOURCE_GROUPS and (layout != "seven" or label == "development"):
                         continue
                     if kind == "continuity" and layout != "seven":
                         continue
@@ -163,7 +164,12 @@ def validate(data: dict) -> None:
             check_feedback(panel, original)
         if len(parts) == 3 and parts[1] in GROUPS:
             check_panel(panel)
-        if len(parts) == 3 and parts[1] == "source_views":
+        if len(parts) == 3 and parts[1] == "source_robustness":
+            first = data[f"{parts[0]}/source_views/{parts[2]}"]
+            for name in ("gallery10", "listwise"):
+                if first["methods"][name] != panel["methods"][name]:
+                    raise ValueError("Follow-up altered an existing comparison")
+        if len(parts) == 3 and parts[1] in SOURCE_GROUPS:
             for group in ("by_camera", "by_recording"):
                 for method, row in panel["methods"].items():
                     for k in (
@@ -354,6 +360,8 @@ def tables(data: dict) -> dict[str, list[dict]]:
         sensor, kind, stem = parts
         label, layout = stem.rsplit("_", 1)
         for name, item in sorted(panel["methods"].items()):
+            if kind == "source_robustness" and name in ("gallery10", "listwise"):
+                continue
             if kind in ("quality", "projection", "transport", "continuity") and name in (
                 "gallery10",
                 "listwise",
@@ -381,6 +389,9 @@ def tables(data: dict) -> dict[str, list[dict]]:
                             "top1_pct",
                             "top3_pct",
                             "top5_pct",
+                            "outside",
+                            "elsewhere_correct",
+                            "other_top1_pct",
                             "windows",
                             "intact",
                             "intact10_pct",

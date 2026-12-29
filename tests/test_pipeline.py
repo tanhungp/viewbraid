@@ -64,3 +64,11 @@ def test_feedback_uses_only_previously_inspected_sessions():
     ]
     with pytest.raises(ValueError, match="seen"):
         collect("feedback", panels=["primary", "historical"])
+
+
+def test_post_hoc_followup_reuses_source_draws_and_has_a_separate_destination():
+    (cmd,) = collect("source_robustness", panels=["stress"])
+    assert cmd[:2] == ["source_views", "extend"]
+    assert cmd[-1] == "runs/reports/intel/source_robustness"
+    with pytest.raises(ValueError, match="Source views"):
+        collect("source_robustness", panels=["development"])
