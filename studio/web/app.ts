@@ -25,7 +25,7 @@ function help() {
     "Using ViewBraid",
     `
     <p class="small">Studio · Continuous playback · ${build ? "Offline build " + e(build) : "Local server"}</p>
-    <p>Local research workspace for generated or explicitly consented benchmark recordings. No live camera service is enabled.</p>
+    <p>Local research workspace for generated or explicitly authorized, consented recordings. No live camera service is enabled.</p>
     ${
       ws.data?.historical
         ? `<h3>Archived playback</h3><p>Camera wall keeps the same camera order. Outside a control, use Space to play or pause. The arrows step one second, or 100 ms with Shift. The shared clock follows source timestamps. A camera that ends early goes blank.</p>
@@ -38,8 +38,9 @@ function help() {
     }
     <h3>Camera layout</h3><p>Room connections come from the paper. The separate counts use existing aggregate labels. Neither establishes camera overlap.</p>`
         : `<h3>Playback</h3><p>Use Space to play or pause. Arrow keys move one second, or 100 ms with Shift. Select a camera to bring its page into view. The clock is shared, with best-effort browser synchronization. After pausing between seconds, use the crosshair next to the time to snap to the start of the current second. Recorded boxes shows stored samples at those instants.</p>
-    <h3>Review</h3><p>${ws.data?.demo ? "Start with the demo’s orange cart. Pause on a whole second and choose a dashed cart box to open its previously measured example." : "The selected search supplies the reference and ranked reports. Outside excerpt means the recording was not included for that second."} A branch compares one measured box with the reference. Min score filters the displayed ranking. Hide empty reports skips them with the arrows, while the timeline retains every second. Play a short snippet and record your own decision. Use Review log to save it.</p>
-    <h3>Floor plan</h3><p>Drag cameras or edit their coordinates. The diagram supports navigation. No route proves an identity.</p>`
+    <h3>Top-K evidence</h3><p>Video follows the shared clock. Ranks come from the last whole second. Choose Show measured frame for a saved box and Back · steps for earlier reports.</p>
+    ${ws.data?.analysis ? `<h3>Local measurements</h3><p>In the wall, pause at a whole second and select a recorded box to inspect its file timestamp. Pixel change compares two samples from the same file. Detector scores describe independent proposals. Neither mode assigns identities.</p>` : ws.current ? `<h3>Review</h3><p>${ws.data?.demo ? "Start with the demo’s orange cart. Pause on a whole second and choose a dashed cart box to open its previously measured example." : "The selected search supplies the reference and ranked reports. Outside excerpt means the recording was not included for that second."} A branch compares one measured box with the reference. Min score filters the displayed ranking. Hide empty reports skips them with the arrows, while the timeline retains every second. Play a short snippet and record your own decision. Use Review log to save it.</p>` : "<h3>Recordings</h3><p>Choose Archive → Open folder. For files without a clock, confirm a shared start or prepare a manifest and measurements using studio.collection.</p>"}
+    <h3>Floor plan</h3><p>Use Camera graph without a floor plan or place cameras on an optional map. The diagram supports navigation. No route proves an identity.</p>`
     }
     <h3>Privacy</h3><p>Imported media and manual reviews stay in the current tab. The demo plan uses local browser storage. Keep downloaded indexes, plans and decisions private. ${document.getElementById("private-replay") ? "Reloading restores the original private replay and clears unsaved work. Keep this viewer and its folder private." : "Reloading clears imported files."}</p>`,
   );

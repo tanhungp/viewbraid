@@ -33,7 +33,7 @@ export function folder(ws: Workspace) {
     <p>The default measures changed pixels. Use <code>--analysis none</code> for playback only or see docs/local-recordings.md for detector setup. A partition filename looks like this.</p>
     <code class="sample-path">2026/05/14/1/20260514T094200.000Z_24000ms.mp4</code></details>
     <label>Archive root<input name="files" type="file" webkitdirectory multiple required></label>
-    ${hasPlan ? `<label class="inline"><input type="checkbox" name="plan" ${ws.data?.demo || ws.data?.historical ? "" : "checked"}>Reuse the current site plan by camera ID</label>` : ""}
+    ${hasPlan ? `<label class="inline"><input type="checkbox" name="plan" ${ws.data ? "" : "checked"}>Reuse the current site plan by camera ID</label>` : ""}
     <label class="inline"><input type="checkbox" required>I selected synthetic or consented recordings that I am authorized to review.</label>
     ${replaceWarning(ws)}`,
     "Index recordings",

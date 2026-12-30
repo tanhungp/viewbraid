@@ -25,7 +25,8 @@ npm --prefix studio run viewer
 ```
 
 Open `.local/ViewBraid-Viewer.html` in a current desktop browser with H.264
-support. Use **Archive → Open folder**. The file picker may call this an
+support. Use **Archive → Open folder**. On macOS, press Command+Shift+G in
+the picker to enter a hidden directory such as `.local/sessions`. The file picker may call this an
 upload. This viewer blocks network connections.
 
 - For one browser-compatible MP4, M4V or WebM per camera, check **Aligned
@@ -70,7 +71,7 @@ deliberately offsets one camera by 125 ms to test the clock.
    Select the Side view outline, or focus it and press Enter. Its file clock
    reads 1.875 s. Frame 19 started at 1.800 s and is still displayed. The
    next frame has not started. Open **View Top-K** for the comparison.
-3. Change **Max branches** or **Min score**, then restore **Show all branches**.
+3. Change **Max branches** or **Min score**, then choose **Reset filters**.
    Switch sessions and check that the earlier playhead returns. These actions
    leave the source JSON files unchanged.
 

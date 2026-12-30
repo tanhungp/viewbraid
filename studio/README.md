@@ -75,10 +75,11 @@ npm --prefix studio ci --ignore-scripts
 npm --prefix studio run viewer
 uv sync --frozen
 npm --prefix studio run portable
-npm --prefix studio run example -- ../.local/ViewBraid.html ../.local/example
+npm --prefix studio run example
 ```
 
-Open `.local/ViewBraid-Viewer.html` or `.local/ViewBraid.html`. Output names
+Open `.local/ViewBraid-Viewer.html` or `.local/ViewBraid.html`. The example
+folder in a source checkout is `.local/example`. Output names
 are relative to `studio/` and must be new. To serve the generated workspace
 during development, build once and run the local server.
 

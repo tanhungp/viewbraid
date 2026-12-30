@@ -1,15 +1,25 @@
 /** Convert the bundled generated UTC depot to a portable elapsed-time archive.
  * No script from the input HTML is run. All output names are generated here.
  * For another synthetic producer start at elapsedIndex and supply your own rows. */
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { manifest, parseMeasurements } from "./dist/archive.js";
 import { parseSearch } from "./dist/search.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const input = resolve(root, process.argv[2] ?? "../ViewBraid-Studio.html");
-const output = resolve(root, process.argv[3] ?? "../example");
+const checkout = existsSync(join(root, "portable.mjs"));
+const input = resolve(
+  root,
+  process.argv[2] ?? (checkout ? "../.local/ViewBraid.html" : "../ViewBraid-Studio.html"),
+);
+const output = resolve(root, process.argv[3] ?? (checkout ? "../.local/example" : "../example"));
+if (!existsSync(input))
+  throw Error(
+    checkout
+      ? "Generate the synthetic demo with npm --prefix studio run portable first."
+      : "Run the example beside the generated ViewBraid-Studio.html from the kit.",
+  );
 
 function elapsedIndex(archive) {
   return {

@@ -53,7 +53,7 @@ export function displayControls(
  ${ws.data?.full025 && ws.current?.method === "association" ? `<button class="text" data-do="preset">${displayFloor.toFixed(2)} preset</button>` : ""}
  <label class="inline" title="Skip reports without visible branches when navigating. Every second remains available below."><input type="checkbox" id="hide-empty" ${ws.hideEmpty ? "checked" : ""}>Hide empty reports</label>
  <span class="small" id="skipped" ${ws.hideEmpty ? "" : "hidden"}>${nav.empty.size} skipped by arrows</span>
- <button class="text" data-do="show-every">Show all branches</button></div></div>`;
+ <button class="text" data-do="show-every" title="Show all cameras, remove the minimum and reset the limit to five">${ws.data?.analysis ? "Reset filters" : "Show all branches"}</button></div></div>`;
 }
 
 export function wireFilters(ws: Workspace, root: HTMLElement, redraw = ws.refresh) {
