@@ -6,7 +6,11 @@ import { fileURLToPath } from "node:url";
 import { offlineShell } from "./offline.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../.local");
-if (process.argv.length !== 3) throw Error("Specify one .local/ folder from studio.chirla");
+if (![3, 4].includes(process.argv.length))
+  throw Error("Specify one .local/ folder from studio.chirla and an optional new HTML filename");
+const name = process.argv[3] ?? "ViewBraid-local.html";
+if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.html$/.test(name))
+  throw Error("Use a simple .html filename without a directory");
 const dir = realpathSync(process.argv[2]);
 if (!dir.startsWith(root + sep)) throw Error("Keep the private replay under .local/");
 function localFile(name) {
@@ -131,7 +135,11 @@ if (full025 && existsSync(join(dir, "session-026"))) {
   audit026 = coverage(session026);
   for (const s of session026.segments) localFile(join("session-026", s.path));
 }
-const output = join(dir, "ViewBraid-local.html");
+const output = join(dir, name);
+if (existsSync(output))
+  throw Error(
+    "Viewer exists. Supply a new filename such as ViewBraid-updated.html after the folder. The old viewer will stay intact.",
+  );
 writeFileSync(
   output,
   await offlineShell({ archive, search, alternate, audit, session026, audit026 }, true),

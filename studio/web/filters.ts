@@ -28,7 +28,7 @@ export function filters(ws: Workspace) {
     <label class="constraint">Max branches<select id="limit" aria-label="Maximum branches">${[1, 2, 3, 4, 5].map((i) => option(String(i), String(i), ws.k === i)).join("")}</select></label>
     <label class="constraint">Min score<input id="floor" type="number" step="any" aria-label="Minimum rank score" aria-describedby="rank-explainer" placeholder="Any" value="${ws.floor ?? ""}"></label>`;
 }
-export function filterSummary(ws: Workspace, r: Report) {
+export function filterSummary(ws: Workspace, r: Pick<Report, "suggestions">) {
   const h = hiddenCounts(r, ws.visible, ws.k, ws.floor);
   const reasons = [
     h.score ? `${h.score} below min` : "",
@@ -39,19 +39,23 @@ export function filterSummary(ws: Workspace, r: Report) {
     .join(" · ");
   return `<span class="filter-count" role="status"><b>${h.total} hidden</b>${reasons ? " · " + reasons : ""}</span>`;
 }
-export function displayControls(ws: Workspace, r?: Report, nav = ws.reportNavigation) {
+export function displayControls(
+  ws: Workspace,
+  r?: Report,
+  nav: { empty: Set<number> } = ws.reportNavigation,
+) {
   return `<div class="panel filter-bar row wrap between">
  <div class="row wrap"><span id="rank-explainer">${icon("sliders", 15)} Display only · Rank scores are uncalibrated.</span>${r ? filterSummary(ws, r) : ""}</div>
  <div class="row wrap">
  ${ws.data?.full025 && ws.current?.method === "association" ? `<button class="text" data-do="preset">${displayFloor.toFixed(2)} preset</button>` : ""}
  <label class="inline" title="Skip reports without visible branches when navigating. Every second remains available below."><input type="checkbox" id="hide-empty" ${ws.hideEmpty ? "checked" : ""}>Hide empty reports</label>
- ${ws.hideEmpty ? `<span class="small">${nav.empty.size} skipped by arrows</span>` : ""}
+ <span class="small" id="skipped" ${ws.hideEmpty ? "" : "hidden"}>${nav.empty.size} skipped by arrows</span>
  <button class="text" data-do="show-every">Show all branches</button></div></div>`;
 }
 
-export function wireFilters(ws: Workspace, root: HTMLElement) {
+export function wireFilters(ws: Workspace, root: HTMLElement, redraw = ws.refresh) {
   const focusRefresh = (sel: string) => {
-    ws.refresh();
+    redraw();
     root.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
   };
   wireReferences(ws, root);
@@ -75,16 +79,18 @@ export function wireFilters(ws: Workspace, root: HTMLElement) {
       ws.hideEmpty = hide.checked;
       focusRefresh("#hide-empty");
     };
-  on("show-every", () => {
+  function reset() {
+    const groupsChanged = ws.visible.size !== ws.plan.cameras.length;
     ws.showEveryBranch();
-    focusRefresh("[data-do=show-every]");
-  });
+    if (groupsChanged) {
+      ws.refresh();
+      root.querySelector<HTMLElement>("[data-do=show-every]")?.focus({ preventScroll: true });
+    } else focusRefresh("[data-do=show-every]");
+  }
+  on("show-every", reset);
   on("preset", () => {
     ws.floor = displayFloor;
     focusRefresh("[data-do=preset]");
   });
-  on("unfilter", () => {
-    ws.showEveryBranch();
-    focusRefresh("[data-do=show-every]");
-  });
+  on("unfilter", reset);
 }

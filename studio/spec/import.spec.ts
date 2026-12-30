@@ -1,4 +1,5 @@
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
@@ -345,4 +346,113 @@ test("a declared tail beyond the decoder duration stays blank and is reversible"
   await expect(tile.locator("video")).toHaveCSS("visibility", "hidden");
   await page.locator("#seek").press("Home");
   await expect(tile).toHaveAttribute("data-signal", "ready");
+});
+
+test("time-coded Top-K plays native frames across rank changes, cuts and a gap", async ({
+  page,
+}, info) => {
+  test.setTimeout(60_000);
+  const path = info.outputPath("Two camera test");
+  execFileSync(
+    "uv",
+    [
+      "run",
+      "--frozen",
+      "--with",
+      "imageio-ffmpeg==0.8.2",
+      "python",
+      "-m",
+      "studio.spec.timecode",
+      "--out",
+      path,
+    ],
+    { cwd: "..", timeout: 30000 },
+  );
+  await choose(page, path);
+  await expect(page.locator("tbody tr")).toHaveCount(4);
+  const act = (id: string) => page.locator(`[data-do="${id}"]`).first().click();
+  await page.locator('[data-page="playback"][data-do="nav"]').click();
+  await page.locator("#seek").fill("1450");
+  await act("evidence");
+  await act("show-every");
+  const cards = page.locator(".measured-card");
+  const slider = page.locator("#report-seek");
+  const tick = page.locator("#evidence-second");
+  const leader = page.locator('.measured-card[data-rank="1"]');
+  await expect(tick).toHaveValue("1");
+  await expect(leader).toHaveAttribute("data-camera", "1");
+  await expect(cards.locator('[data-signal="ready"]')).toHaveCount(2);
+  await expect(cards.locator(".overlay:not([hidden])")).toHaveCount(0);
+  const node = await cards.locator("video").first().elementHandle();
+  if (!node) throw Error("Missing video element");
+  await node.evaluate((element) => {
+    const v = element as HTMLVideoElement;
+    expectMuted();
+    function expectMuted() {
+      if (!v.muted) throw Error("Unexpected audio");
+    }
+    v.dataset.frames = "0";
+    v.dataset.seeks = "0";
+    v.addEventListener("seeking", () => (v.dataset.seeks = String(Number(v.dataset.seeks) + 1)));
+    const observe: VideoFrameRequestCallback = (_, info) => {
+      if (!v.isConnected) return;
+      expectMuted();
+      if (!v.paused) {
+        v.dataset.frames = String(Number(v.dataset.frames) + 1);
+        v.dataset.pts = String(info.mediaTime);
+      }
+      v.requestVideoFrameCallback(observe);
+    };
+    v.requestVideoFrameCallback(observe);
+  });
+  await act("play-reports");
+  await expect(leader).toHaveAttribute("data-camera", "2");
+  await act("play-reports");
+  await expect(tick).toHaveValue("4");
+  // An actual decoder must survive the rank swap. Leave room for slow test hosts.
+  const count = await node.evaluate((el) => ({
+    connected: el.isConnected,
+    frames: (el as HTMLElement).dataset.frames,
+    pts: (el as HTMLElement).dataset.pts,
+    seeks: (el as HTMLElement).dataset.seeks,
+  }));
+  expect(count.connected).toBe(true);
+  expect(Number(count.frames)).toBeGreaterThan(35);
+  expect(Number(count.pts)).toBeGreaterThan(3.6);
+  expect(Number(count.seeks)).toBeLessThanOrEqual(1); // pause may align
+  await slider.fill("3999");
+  await expect(leader).toHaveAttribute("data-camera", "1");
+  await expect(tick).toHaveValue("3");
+  await expect(cards.locator(".overlay:not([hidden])")).toHaveCount(0);
+  await slider.fill("4000");
+  await expect(leader).toHaveAttribute("data-camera", "2");
+  await expect(cards.locator(".overlay:not([hidden]) rect")).toHaveCount(2);
+  await slider.fill("5070");
+  const first = page.locator('.measured-card[data-camera="1"] video');
+  await expect
+    .poll(() => first.evaluate((v) => (v as HTMLVideoElement).currentTime))
+    .toBeCloseTo(0.07, 2);
+  await page.locator("#floor").fill("1.01");
+  await page.locator("#floor").press("Enter");
+  await expect(cards).toHaveCount(0);
+  await expect(page.locator(".filter-count")).toContainText("2 hidden");
+  await act("show-every");
+  await expect(cards).toHaveCount(2);
+  await slider.fill("7000");
+  await expect(cards).toHaveCount(1);
+  await act("wall");
+  await expect(page.locator('[data-tile="2"]')).toHaveAttribute("data-signal", "gap");
+  await page.locator("#seek").fill("8000");
+  await expect(page.locator('[data-tile="2"]')).toHaveAttribute("data-signal", "ready");
+  await act("toggle");
+  await act("evidence");
+  await expect
+    .poll(() => slider.evaluate((s) => (s as HTMLInputElement).valueAsNumber))
+    .toBeGreaterThan(8200);
+  await act("wall");
+  await expect
+    .poll(() => page.locator("#seek").evaluate((s) => (s as HTMLInputElement).valueAsNumber))
+    .toBeGreaterThan(8600);
+  await act("toggle");
+  await expect(page.locator(".tile")).toHaveCount(2);
 });

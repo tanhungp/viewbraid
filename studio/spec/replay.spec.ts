@@ -448,11 +448,23 @@ if (!videoOnly && isFull)
     await expect(stamp).toHaveText("+00:01:27.000");
     await expect(cards).toHaveCount(selected.length);
     expect(await cards.locator("h2").allTextContents()).toEqual(sources(selected));
-    await expect(cards.first().locator(".rank-tag [title]")).toHaveText(String(selected[0].score));
+    await expect(cards.first().locator(".rank-tag [title]")).toHaveAttribute(
+      "title",
+      String(selected[0].score),
+    );
     await frames(".measured-card video", 87, selected.length);
     if (checkDecodedFrames)
       await expect(cards.locator('video[data-presented-frame="2611"]')).toHaveCount(selected.length);
     await auditEvidence();
+    const playhead = page.locator("#report-seek");
+    await playhead.fill("87999");
+    await expect(page.locator("#evidence-second")).toHaveValue("87");
+    await expect(page.locator("#sequence-time")).toHaveText("+00:01:27.999");
+    await expect(stamp).toHaveText("+00:01:27.000");
+    await frames(".measured-card video", 87.999, selected.length);
+    await expect(cards.locator(".overlay:not([hidden]) rect")).toHaveCount(0);
+    await act("snap");
+    await frames(".measured-card video", 87, selected.length);
     await expect(cards.locator(".overlay:not([hidden]) rect")).toHaveCount(selected.length);
     await act("clip");
     await expect(cards.first().locator(".overlay:not([hidden]) rect")).toHaveCount(0);
@@ -494,7 +506,7 @@ if (!videoOnly && isFull)
     expect(
       await cards
         .locator(".rank-tag [title]")
-        .evaluateAll((els) => els.map((v) => Number(v.textContent))),
+        .evaluateAll((els) => els.map((v) => Number(v.getAttribute("title")))),
     ).toEqual(raw(100));
     expect(await cards.locator("h2").allTextContents()).toEqual(sources(suggestions(rows[100])));
     await act("preset");
@@ -516,6 +528,10 @@ if (!videoOnly && isFull)
     await expect(tick).toHaveValue(String(next));
     await act("play-reports");
     await expect(clock).toContainText(new Date(next * 1000).toISOString().slice(11, 20));
+    const paused = Number(await page.locator("#report-seek").inputValue()) / 1000;
+    expect(Math.floor(paused)).toBe(next);
+    await frames(".measured-card video", paused, visible(rows[next]).length);
+    await act("snap");
     await frames(".measured-card video", next, visible(rows[next]).length);
     await page.locator("#report-direction").selectOption("-1");
     await act("play-reports");

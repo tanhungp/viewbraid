@@ -4,7 +4,7 @@ import { editor } from "./editor.js";
 import { library, folder } from "./library.js";
 import { playback } from "./playback.js";
 import { review } from "./review.js";
-import { btn, one, on, errorText, icon, modal, toast, type Icon } from "./ui.js";
+import { btn, one, on, e, errorText, icon, modal, toast, type Icon } from "./ui.js";
 import { Workspace, type Page, type Dispose } from "./workspace.js";
 
 const ws = new Workspace();
@@ -20,22 +20,24 @@ const pages: Record<
 };
 let cleanup: void | Dispose;
 function help() {
+  const build = document.querySelector<HTMLMetaElement>('meta[name="viewbraid-build"]')?.content;
   modal(
     "Using ViewBraid",
     `
+    <p class="small">Studio · Continuous playback · ${build ? "Offline build " + e(build) : "Local server"}</p>
     <p>Local research workspace for generated or explicitly consented benchmark recordings. No live camera service is enabled.</p>
     ${
       ws.data?.historical
         ? `<h3>Archived playback</h3><p>Camera wall keeps the same camera order. Outside a control, use Space to play or pause. The arrows step one second, or 100 ms with Shift. The shared clock follows source timestamps. A camera that ends early goes blank.</p>
     ${
       ws.current
-        ? `<h3>Top-K evidence</h3><p>Play reports moves forward or backward through the existing one-second snapshots. The shared clock moves between reports. Each card stays at its own labelled source instant until the next report. Play clip pauses the sequence and hides the box during movement. Inspect opens that rank in Review.</p>
+        ? `<h3>Top-K evidence</h3><p>Play video keeps cards on the same clock as the wall. Each second uses the saved ranking at its start. Select Show measured frame to see exact boxes. Backward steps between reports. Play clip previews one camera with the shared clock paused. Inspect opens that rank in Review.</p>
     <h3>Saved references</h3><p>Each query has one recorded reference. Multiple boxes are alternatives. Choose a saved reference in the menu or pause on its exact frame and select its dashed outline. No new search runs. Notes stay separate by query and method. Export each Review log before reloading or replacing an archive.</p>
-    <h3>Display filters</h3><p>Rank scores order candidates. Min score changes only which cards are visible. Hide empty reports affects the navigation arrows. Direct jumps and Play reports keep every second.</p>`
+    <h3>Display filters</h3><p>Rank scores order candidates. Min score changes only which cards are visible. Hide empty reports affects the navigation arrows. Direct jumps and Play video keep every second.</p>`
         : "<h3>Playback only</h3><p>This recording has no prepared reports. Studio displays the recorded frames without running a search.</p>"
     }
     <h3>Camera layout</h3><p>Room connections come from the paper. The separate counts use existing aggregate labels. Neither establishes camera overlap.</p>`
-        : `<h3>Playback</h3><p>Use Space to play or pause. Arrow keys move one second, or 100 ms with Shift. Select a camera to bring its page into view. The clock is shared, with best-effort browser synchronization. After pausing between seconds, use the crosshair next to the time to snap to the nearest report second. Recorded boxes shows stored samples at those instants.</p>
+        : `<h3>Playback</h3><p>Use Space to play or pause. Arrow keys move one second, or 100 ms with Shift. Select a camera to bring its page into view. The clock is shared, with best-effort browser synchronization. After pausing between seconds, use the crosshair next to the time to snap to the start of the current second. Recorded boxes shows stored samples at those instants.</p>
     <h3>Review</h3><p>${ws.data?.demo ? "Start with the demo’s orange cart. Pause on a whole second and choose a dashed cart box to open its previously measured example." : "The selected search supplies the reference and ranked reports. Outside excerpt means the recording was not included for that second."} A branch compares one measured box with the reference. Min score filters the displayed ranking. Hide empty reports skips them with the arrows, while the timeline retains every second. Play a short snippet and record your own decision. Use Review log to save it.</p>
     <h3>Floor plan</h3><p>Drag cameras or edit their coordinates. The diagram supports navigation. No route proves an identity.</p>`
     }

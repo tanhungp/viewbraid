@@ -15,6 +15,7 @@ export async function offlineShell(data, replay = false) {
       ? ""
       : `<script id="${id}" type="application/json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>`;
   const { outputFiles } = await build({
+    absWorkingDir: root,
     entryPoints: [join(root, "web/app.ts")],
     bundle: true,
     format: "iife",
@@ -35,7 +36,14 @@ export async function offlineShell(data, replay = false) {
     .map((name) => utf8(join(root, "..", name)))
     .join("\n");
   if (notices.includes("--")) throw new Error("Invalid HTML comment in release notices");
+  const buildId = createHash("sha256")
+    .update(js)
+    .update(css)
+    .update(template)
+    .digest("hex")
+    .slice(0, 12);
   const html = template
+    .replace("<head>", `<head><meta name="viewbraid-build" content="${buildId}">`)
     .replace("</head>", () => `<!--\n${notices}-->\n  </head>`)
     .replace(
       '<meta charset="utf-8" />',

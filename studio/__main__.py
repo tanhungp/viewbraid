@@ -49,12 +49,17 @@ def files(sample: Path | None) -> dict[str, Path]:
         "/style.css": web / "style.css",
         "/mark.svg": ROOT.parent / "assets" / "brand" / "mark-light.svg",
     }
-    if not (ROOT / "dist" / "app.js").is_file():
-        raise FileNotFoundError("Build first with npm --prefix studio run build")
     for source in web.glob("*.ts"):
         path = ROOT / "dist" / source.with_suffix(".js").name
-        if path.is_file() and not path.is_symlink():
-            result[f"/{path.name}"] = path
+        if (
+            not path.is_file()
+            or path.is_symlink()
+            or path.stat().st_mtime_ns < source.stat().st_mtime_ns
+        ):
+            raise FileNotFoundError(
+                f"Missing or stale {path.name}. Rebuild with npm --prefix studio run build"
+            )
+        result[f"/{path.name}"] = path
     if sample:
         from .demo import WINDOWS
 
@@ -167,12 +172,23 @@ def main() -> None:
     parser.add_argument("--empty", action="store_true", help="Omit the synthetic depot")
     args = parser.parse_args()
     os.umask(0o077)
-    demo = None
+    try:
+        routes = files(None)
+    except FileNotFoundError as exc:
+        parser.error(str(exc))
     if not args.empty:
         from .demo import sample
 
-        demo = sample(ROOT.parent / ".local" / "studio")
-    with LocalServer((HOST, args.port), handler(files(demo))) as server:
+        routes = files(sample(ROOT.parent / ".local" / "studio"))
+    if not 0 <= args.port <= 65535:
+        parser.error("Use a port from 0 through 65535")
+    try:
+        listener = LocalServer((HOST, args.port), handler(routes))
+    except OSError as exc:
+        parser.error(
+            f"Cannot start Studio on {HOST}:{args.port} ({exc}). Try --port 0 for a free port."
+        )
+    with listener as server:
         print(
             f"ViewBraid is ready at http://{HOST}:{server.server_port}/   •   Ctrl+C to stop",
             flush=True,

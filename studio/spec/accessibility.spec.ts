@@ -57,8 +57,8 @@ test("keyboard control works outside dialogs and group controls restore focus", 
   await expect(page.locator("#stamp")).toContainText("09:42:04");
   await page.keyboard.press("Shift+ArrowLeft");
   await expect(page.locator("#stamp")).toContainText("09:42:03.900");
-  await page.getByRole("button", { name: "Snap to nearest second" }).click();
-  await expect(page.locator("#stamp")).toContainText("09:42:04.000");
+  await page.getByRole("button", { name: "Snap to current report second" }).click();
+  await expect(page.locator("#stamp")).toContainText("09:42:03.000");
   await page.locator("#main").focus();
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();

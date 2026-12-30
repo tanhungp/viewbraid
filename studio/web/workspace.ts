@@ -31,7 +31,6 @@ export class Workspace {
       zoom: this.zoom,
       wallMarks: this.wallMarks,
       reportDirection: this.reportDirection,
-      reportSpeed: this.reportSpeed,
     };
   }
   switchSession(id: string) {
@@ -59,7 +58,6 @@ export class Workspace {
       this.rank = 1;
       this.wallMarks = true;
       this.reportDirection = "1";
-      this.reportSpeed = "1";
       if (target.queries[0]) this.setQuery(target.queries[0], 0);
     }
     this.go(this.page === "review" && !this.current ? "playback" : this.page);
@@ -70,7 +68,6 @@ export class Workspace {
   visible = new Set<string>();
   time = 0;
   speed = 1;
-  reportSpeed = "1";
   reportDirection = "1";
   zoom = 1;
   focus = false;
@@ -81,6 +78,7 @@ export class Workspace {
   k = 3;
   hideEmpty = false;
   evidence = false;
+  resumePlayback = false;
   graph = false;
   wallMarks = true;
   private preferences = new Map<
@@ -174,6 +172,7 @@ export class Workspace {
     this.reviews.clear();
     this.preferences.clear();
     this.evidence = false;
+    this.resumePlayback = false;
     this.graph = false;
     this.wallMarks = true;
     this.hideEmpty = false;
@@ -184,10 +183,12 @@ export class Workspace {
     this.plan = plan;
     this.time = a ? a.from : 0;
     this.focus = false;
+    this.floor = null;
+    this.cursor = 0;
+    this.rank = 1;
     this.showMeasurements = !!a?.measurements && !a.queries.length;
     this.zoom = 1;
     this.speed = 1;
-    this.reportSpeed = "1";
     this.reportDirection = "1";
     this.k = 3;
     this.selected = keys[0] ?? plan.cameras[0]?.id ?? "";
@@ -349,7 +350,7 @@ export function groupControls(ws: Workspace) {
     </div>
   </div>`;
 }
-export function wireGroups(ws: Workspace): Dispose {
+export function wireGroups(ws: Workspace, beforeChange?: () => void): Dispose {
   const pop = one("#groups");
   const anchor = one("[data-do=groups]");
   const show = (open: boolean) => {
@@ -376,6 +377,7 @@ export function wireGroups(ws: Workspace): Dispose {
       : focus?.dataset.group
         ? `input[data-group="${focus.dataset.group}"]`
         : "[data-do=finish-groups]";
+    beforeChange?.();
     ws.refresh();
     one("#groups").hidden = !open;
     one("[data-do=groups]").setAttribute("aria-expanded", String(open));

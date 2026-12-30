@@ -19,6 +19,7 @@ export class Player {
   private failed = false;
   private time = 0;
   private running = false;
+  private starting = true;
   private speed = 1;
   private target?: { boxes: Box[]; size: { width: number; height: number }; at: number };
   private pending = false;
@@ -101,7 +102,8 @@ export class Player {
     this.paint();
   }
   show(time: number, running = false, speed = 1) {
-    if (running || this.time !== time) this.overlay.setAttribute("hidden", "");
+    if ((running || this.time !== time) && !this.overlay.hasAttribute("hidden"))
+      this.overlay.setAttribute("hidden", "");
     this.time = time;
     this.running = running;
     this.speed = speed;
@@ -125,6 +127,7 @@ export class Player {
       this.clear();
       this.failed = false;
       this.segment = s;
+      this.starting = true;
       this.status("Loading…");
       if (typeof s.media === "string") this.video.src = s.media;
       else {
@@ -148,7 +151,9 @@ export class Player {
       this.status("File ended before declared end", "gap");
       return;
     }
-    if (!v.seeking && Math.abs(v.currentTime - wanted) > (this.running ? 0.12 : 0.0005)) {
+    const tolerance = this.running && !this.starting ? 0.12 : 0.0005;
+    this.starting = false;
+    if (!v.seeking && Math.abs(v.currentTime - wanted) > tolerance) {
       if (!this.running) {
         const attempts = this.pausedSeek?.time === this.time ? this.pausedSeek.attempts + 1 : 1;
         if (attempts > 3) {
@@ -160,7 +165,7 @@ export class Player {
       }
       v.currentTime = wanted;
     }
-    v.playbackRate = this.speed;
+    if (v.playbackRate !== this.speed) v.playbackRate = this.speed;
     if (this.running && v.paused && !v.ended && !this.pending) {
       this.pending = true;
       v.play()

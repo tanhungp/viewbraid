@@ -52,7 +52,7 @@ function rail(ws: Workspace) {
 function bar(ws: Workspace, a: Archive, ids: string[]) {
   return `<section class="panel timeline" aria-label="Shared playback timeline">
     <div class="transport">
-      <div class="row"><span class="stamp" id="stamp"></span><span class="unit">${ws.clockType}</span>${btn("align", "Snap to nearest second", "crosshair", "plain", true, "hidden")}</div>
+      <div class="row"><span class="stamp" id="stamp"></span><span class="unit">${ws.clockType}</span>${btn("align", "Snap to current report second", "crosshair", "plain", true, "hidden")}</div>
       <div class="row controls">
         ${btn("back", "Back one second", "stepBack", "plain", true)}
         ${btn("toggle", "Play", "play", "play", true)}
@@ -145,7 +145,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
     on("archive", () => ws.go("archive"));
     return;
   }
-  if (a.full025 && ws.evidence) return evidence(ws, root);
+  if (ws.current && ws.evidence) return evidence(ws, root);
   const prepared = preparedReferences(a);
   const list = ws.active;
   if (list.length && !ws.visible.has(ws.selected)) ws.selected = list[0].id;
@@ -175,7 +175,9 @@ export function playback(ws: Workspace, root: HTMLElement) {
       </div>`
       : a.historical
         ? `<div class="row wrap between playback-tools">${playbackModes(false, false)}<span class="small muted">Playback only · No prepared reports for recording ${e(a.recording)}</span></div>`
-        : "") +
+        : ws.current
+          ? `<div class="row wrap between playback-tools">${playbackModes(false)}<small>Fixed camera order · Switch to Top-K for ranked video.</small></div>`
+          : "") +
     `<div class="monitor ${a.historical ? "archived" : ""}">
       <section class="mosaic count-${ids.length}" aria-label="Camera playback">
       ${cameras
@@ -190,7 +192,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
         .join("")}${
         a.full025
           ? `<div class="panel wall-info"><div class="row wrap between"><h2>Camera wall</h2><span class="badge">0 – 268 s · 1 Hz</span></div>
-        <p id="wall-state"></p><small>Fixed camera order. Paused report frames show the first visible rank per camera. Top-K evidence plays every saved report.</small>
+        <p id="wall-state"></p><small>Fixed camera order. Paused report frames show the first visible rank per camera. Top-K plays video with saved ranks.</small>
         ${prepared.length > 1 ? `<div class="row wrap seed-jumps"><small>Jump to a saved frame</small>${prepared.map((q) => `<button type="button" data-do="seed-frame" data-camera="${q.seed.camera}" data-idx="${a.queries.indexOf(q)}" title="View prepared frame at ${ws.moment(frameTime(a.origin, q.seed.frame), true)}">C${q.seed.camera} · f${q.seed.frame}</button>`).join("")}</div><small>Choose a dashed box to switch saved references.</small>` : ""}</div>`
           : a.historical
             ? `<div class="panel wall-info"><h2>Playback only</h2><p>Seven archived cameras · 30 fps</p><small>No prepared search or measured candidate boxes for this recording. All views retain their individual end times.</small></div>`
@@ -204,7 +206,9 @@ export function playback(ws: Workspace, root: HTMLElement) {
     controls.classList.add("panel", "wall-transport");
     root.insertBefore(controls, one(".monitor", root));
   }
-  const dispose = wireGroups(ws);
+  const dispose = wireGroups(ws, () => {
+    ws.resumePlayback = transport.playing;
+  });
   wireReferences(ws, root);
   const players = cameras.map((c) => new Player(one(`[data-tile="${c.id}"]`), a, c.id));
   const transport = new Transport((elapsed) => {
@@ -225,15 +229,14 @@ export function playback(ws: Workspace, root: HTMLElement) {
   };
   const footers = all(".tile-footer", root);
   const align = one<HTMLButtonElement>('[data-do="align"]');
-  const nearest = () => {
+  const currentTick = () => {
     const first = Math.ceil((a.from - a.origin) / 1000),
-      last = a.full025 ? ws.current!.reports.length - 1 : Math.floor((a.to - 1 - a.origin) / 1000);
-    return first > last
-      ? undefined
-      : a.origin + clamp(Math.round((ws.time - a.origin) / 1000), first, last) * 1000;
+      n = reportSecond(a.origin, ws.time);
+    if (n < first || (ws.current && !ws.current.reports[n])) return undefined;
+    return a.origin + n * 1000;
   };
   const setLabels = () => {
-    const target = nearest();
+    const target = currentTick();
     align.hidden =
       transport.playing ||
       (!a.measurements && !ws.current) ||
@@ -407,7 +410,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
       pause();
     };
   on("align", () => {
-    const target = nearest();
+    const target = currentTick();
     if (target !== undefined) seek(target);
   });
   on("toggle", play);
@@ -481,6 +484,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
   });
   on("evidence", () => {
     if (!ws.current) return;
+    ws.resumePlayback = transport.playing;
     ws.evidence = true;
     ws.refresh();
   });
@@ -549,7 +553,10 @@ export function playback(ws: Workspace, root: HTMLElement) {
   };
   document.addEventListener("keydown", key);
   document.addEventListener("visibilitychange", blur);
-  pause();
+  if (ws.resumePlayback) {
+    ws.resumePlayback = false;
+    play();
+  } else pause();
   return () => {
     dispose();
     transport.pause();

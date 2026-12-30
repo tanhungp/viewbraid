@@ -146,7 +146,12 @@ export function parseSearch(input: unknown): Query[] {
 }
 
 /** Filter the supplied order without reassigning engine rank, state or probabilities. */
-export function branches(report: Report, visible: Set<string>, k: number, floor: number | null) {
+export function branches(
+  report: Pick<Report, "suggestions">,
+  visible: Set<string>,
+  k: number,
+  floor: number | null,
+) {
   int(k, "K", 1, 5);
   if (floor !== null) num(floor, "score floor");
   return report.suggestions
@@ -230,7 +235,12 @@ export function navigation(
   return { empty, prev: step(-1), next: step(1), change: nextChange(q, at, include) };
 }
 
-export function hiddenCounts(r: Report, visible: Set<string>, k: number, floor: number | null) {
+export function hiddenCounts(
+  r: Pick<Report, "suggestions">,
+  visible: Set<string>,
+  k: number,
+  floor: number | null,
+) {
   let camera = 0,
     score = 0;
   for (const v of r.suggestions) {

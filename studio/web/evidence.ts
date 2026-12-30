@@ -1,5 +1,6 @@
 import { findSegment } from "./archive.js";
-import { reportSecond } from "./clock.js";
+import { reportSecond, sameInstant } from "./clock.js";
+import { branches, type Suggestion } from "./search.js";
 import { Player, screen, Transport } from "./media.js";
 import {
   filters,
@@ -18,206 +19,340 @@ export function playbackModes(evidence: boolean, available = true) {
  <button data-do="evidence" ${available ? "" : 'disabled title="No prepared reports"'} aria-pressed="${evidence}">${icon("branch", 16)}Top-K evidence</button></div>`;
 }
 
-/** Discrete recorded snapshots follow the source timeline. Each clip is independent.
- * A held report always decodes its own measured instant, never a moving-frame overlay. */
-function reportCards(ws: Workspace, root: HTMLElement, pauseSequence: () => void) {
-  const a = ws.data!,
-    q = ws.current!,
-    r = q.reports[ws.cursor],
-    items = ws.displayed,
-    at = ws.reportTime;
-  const state = r.state === "unknown" ? "Unknown · Engine abstained" : reportStatus(r, items);
-  root.innerHTML = `<div class="row wrap evidence-title">
- <h2>${items.length} of ${r.suggestions.length} candidates</h2><span class="badge ${r.state === "unknown" ? "amber" : ""}">${state}</span>
- <span class="small">Measured at <b class="mono" id="stamp">${ws.moment(at, true)}</b> · f${r.frame}</span>${filterSummary(ws, r)}</div>
- <section class="evidence-grid cards-${items.length}" aria-label="Recorded candidate clips">
- ${items
-   .map(
-     (b, i) => `<article class="panel measured-card" data-rank="${b.rank}">
- <div class="row between wrap"><h2>${e(ws.name(b.camera))}</h2><span class="rank-tag">Rank ${b.rank} · score <span class="mono" title="${b.score}">${b.score}</span></span></div>
- <div id="measured-${i}">${screen}</div>
- <div class="row wrap between"><span class="mono" id="clip-stamp-${i}">${ws.moment(at, true)}</span>
- <div class="row">${btn("clip", "Play clip", "play", "", false, `data-index="${i}" disabled`)}${btn("inspect-card", "Inspect", "right", "plain", false, `data-index="${i}" aria-label="Inspect rank ${b.rank}"`)}</div></div></article>`,
-   )
-   .join("")}
- ${items.length ? "" : `<div class="panel room-panel"><h2>${r.suggestions.length ? "No visible branches" : "No branches"}</h2><p>${reason(r, 0)}</p>${r.suggestions.length ? btn("unfilter", "Clear filters", "sliders") : ""}</div>`}
- </section>`;
-  const stops: (() => void)[] = [];
-  const clips = items.map((b, i) => {
-    const el = one("#measured-" + i),
-      clock = one("#clip-stamp-" + i),
-      button = one<HTMLButtonElement>(`[data-do=clip][data-index="${i}"]`);
-    const p = new Player(el, a, b.camera),
-      segment = findSegment(a.lanes.get(b.camera), at);
-    p.mark(b, q, at);
-    p.show(at);
-    const observer = new MutationObserver(() => {
-      button.disabled = !segment || (!transport.playing && el.dataset.signal !== "ready");
-    });
-    observer.observe(el, { attributes: true, attributeFilter: ["data-signal"] });
-    let time = at;
-    const transport = new Transport((dt) => {
-      time += dt;
-      if (!segment || time >= Math.min(at + 1000, segment.end) || document.hidden) {
-        reset();
-        return false;
-      }
-      p.show(time, true);
-      clock.textContent = ws.moment(time, true);
-      return true;
-    });
-    function reset() {
-      transport.pause();
-      button.innerHTML = icon("play") + "Play clip";
-      p.show(at);
-      clock.textContent = ws.moment(at, true);
-    }
-    button.onclick = () => {
-      if (!segment) return;
-      pauseSequence();
-      if (transport.playing) {
-        reset();
-        return;
-      }
-      time = Math.max(at - 1000, segment.start);
-      button.innerHTML = icon("pause") + "Back to frame";
-      transport.play();
-    };
-    stops.push(() => {
-      if (transport.playing) reset();
-    });
-    return () => {
-      observer.disconnect();
-      transport.pause();
-      p.destroy();
-    };
-  });
+/** Keep the same decoder for a camera that remains in the ranking. Two
+ * candidates on one camera get distinct clips and a separate measured box. */
+function card(ws: Workspace, grid: HTMLElement, camera: string) {
+  const a = ws.data!;
+  const element = document.createElement("article");
+  element.className = "panel measured-card";
+  element.dataset.camera = camera;
+  element.innerHTML = `<div class="row between wrap"><h2>${e(ws.name(camera))}</h2><span class="rank-tag"></span></div>
+    <div class="candidate-video">${screen}</div>
+    <div class="row between wrap card-actions"><span class="mono clip-stamp"></span>
+    <div class="row">${btn("clip", "Play clip", "play", "", false, "disabled")}${btn("inspect-card", "Inspect", "right", "plain")}</div></div>`;
+  grid.append(element);
+  const host = one(".candidate-video", element);
+  const player = new Player(host, a, camera);
+  const stamp = one(".clip-stamp", element);
+  const clip = one<HTMLButtonElement>("[data-do=clip]", element);
+  const inspect = one<HTMLButtonElement>("[data-do=inspect-card]", element);
+  let rank = 0,
+    at = 0,
+    preview: Transport | undefined;
 
-  on(
-    "inspect-card",
-    (el) => {
-      ws.rank = items[Number(el.dataset.index)].rank;
-      ws.go("review");
+  function label(time: number) {
+    stamp.textContent = ws.moment(time, true);
+  }
+  function updateClip() {
+    clip.disabled =
+      !preview && (!findSegment(a.lanes.get(camera), at) || host.dataset.signal !== "ready");
+  }
+  const observer = new MutationObserver(updateClip);
+  observer.observe(host, { attributes: true, attributeFilter: ["data-signal"] });
+  function stop() {
+    if (!preview) return;
+    preview.pause();
+    preview = undefined;
+    clip.innerHTML = icon("play") + "Play clip";
+    updateClip();
+  }
+  return {
+    element,
+    bind(item: Suggestion, order: number, time: number, pause: () => void, snap: () => void) {
+      at = time;
+      rank = item.rank;
+      element.dataset.rank = String(rank);
+      element.style.order = String(order);
+      one(".rank-tag", element).innerHTML =
+        `Rank ${rank} · score <span class="mono" title="${item.score}">${item.score.toFixed(3)}</span>`;
+      inspect.setAttribute("aria-label", "Inspect rank " + rank);
+      inspect.onclick = () => {
+        pause();
+        ws.rank = rank;
+        ws.go("review");
+      };
+      player.mark(item, ws.current, at);
+      updateClip();
+      clip.onclick = () => {
+        if (preview) {
+          snap();
+          return;
+        }
+        const seg = findSegment(a.lanes.get(camera), at);
+        if (!seg) return;
+        pause();
+        let time = Math.max(seg.start, at - 1000);
+        clip.innerHTML = icon("pause") + "Back to frame";
+        preview = new Transport((dt) => {
+          time += dt;
+          if (time >= Math.min(at + 1000, seg.end) || document.hidden) {
+            snap();
+            return false;
+          }
+          player.show(time, true);
+          label(time);
+          return true;
+        });
+        preview.play();
+      };
     },
-    root,
-  );
-  on(
-    "unfilter",
-    () => {
-      ws.showEveryBranch();
-      ws.refresh();
+    sync(moving: boolean, speed: number) {
+      player.show(ws.time, moving, speed);
+      label(ws.time);
     },
-    root,
-  );
-  return { stop: () => stops.forEach((s) => s()), dispose: () => clips.forEach((drop) => drop()) };
+    stop,
+    dispose() {
+      observer.disconnect();
+      stop();
+      player.destroy();
+      element.remove();
+    },
+  };
 }
 
+/** A report is effective on [t, t+1s). Its video follows the exact archive
+ * playhead, including fractional seeks. Boxes require a paused measurement. */
 export function evidence(ws: Workspace, root: HTMLElement) {
   const a = ws.data!,
     q = ws.current!,
-    last = q.reports.length - 1;
+    rows = q.reports;
+  const first = Math.max(0, Math.ceil((a.from - a.origin) / 1000));
+  const last = Math.min(rows.length - 1, reportSecond(a.origin, a.to - 1));
+  const empty = new Set<number>();
+  const rescan = () => {
+    empty.clear();
+    if (ws.hideEmpty)
+      for (const r of rows) {
+        if (r.second >= first && r.second <= last && !branches(r, ws.visible, ws.k, ws.floor).length)
+          empty.add(r.second);
+      }
+  };
+  rescan();
   root.innerHTML =
     heading(ws, "Archived playback", filters(ws)) +
     `<div class="row between wrap playback-tools">
- ${playbackModes(true)}
- <div class="row wrap">
- ${btn("prev", "Previous report", "left", "", true)}
- <label class="row small">Report <input aria-label="Jump to report second" type="number" id="evidence-second" min="0" max="${last}" value="${ws.cursor}"></label>
- ${btn("next", "Next report", "right", "", true)}
- </div>${btn("review", "Review branches", "branch", "primary")}</div>
- <section class="panel sequence" aria-label="Recorded report timeline">
- <div class="row wrap between">
- <div class="row wrap">
- ${btn("play-reports", "Play reports", "play", "primary")}
- <select aria-label="Report direction" id="report-direction"><option value="1">Forward</option><option value="-1">Backward</option></select>
- <select aria-label="Report playback speed" id="report-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
- </div>
- <span class="row"><span class="stamp" id="sequence-time"></span><small>/ ${ws.moment(a.to, true)}</small></span>
- <small>1 Hz snapshots · Boxes appear only on measured frames.</small>
- </div>
- <input type="range" id="report-seek" aria-label="Seek saved evidence" min="0" max="${a.to - a.from - 1}" step="1">
- </section>` +
-    displayControls(ws) +
-    `<div id="report-cards"></div>`;
-  const dispose = wireGroups(ws);
-  wireFilters(ws, root);
-  const target = one("#report-cards"),
-    jump = one<HTMLInputElement>("#evidence-second"),
+    ${playbackModes(true)}
+    <div class="row wrap">
+      ${btn("prev", "Previous report", "left", "", true)}
+      <label class="row small">Report <input aria-label="Jump to report second" type="number" id="evidence-second" min="${first}" max="${last}" required></label>
+      ${btn("next", "Next report", "right", "", true)}
+      ${btn("snap", "Show measured frame", "crosshair", "plain")}
+    </div>${btn("review", "Review branches", "branch", "primary")}</div>
+    <section class="panel sequence" aria-label="Recorded report timeline">
+      <div class="row wrap between">
+        <div class="row wrap">
+          ${btn("play-reports", "Play video", "play", "primary")}
+          <select aria-label="Report direction" id="report-direction"><option value="1">Forward · video</option><option value="-1">Backward · report steps</option></select>
+          <select aria-label="Report playback speed" id="report-speed"><option value="0.25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
+        </div>
+        <span class="row"><span class="stamp" id="sequence-time"></span><small>/ ${ws.moment(a.to, true)} ${ws.clockType}</small></span>
+        <small id="sequence-hint"></small>
+      </div>
+      <input type="range" id="report-seek" aria-label="Seek saved evidence" min="0" max="${a.to - a.from - 1}" step="1">
+    </section>` +
+    displayControls(ws, undefined, { empty }) +
+    `<div id="report-cards">
+     <div class="row wrap evidence-title"></div>
+     <section class="evidence-grid" aria-label="Recorded candidate clips"></section>
+     <div class="panel room-panel" id="empty-evidence" hidden></div>
+    </div>`;
+  const dispose = wireGroups(ws, () => {
+    ws.resumePlayback = transport.playing && direction.value === "1";
+  });
+  const jump = one<HTMLInputElement>("#evidence-second"),
     toggle = one<HTMLButtonElement>("[data-do=play-reports]"),
     clock = one("#sequence-time"),
-    slider = one<HTMLInputElement>("#report-seek");
-  const direction = one<HTMLSelectElement>("#report-direction"),
-    rate = one<HTMLSelectElement>("#report-speed");
-  direction.value = ws.reportDirection;
-  rate.value = ws.reportSpeed;
-  direction.onchange = () => {
-    ws.reportDirection = direction.value;
-  };
-  rate.onchange = () => {
-    ws.reportSpeed = rate.value;
-  };
-  const prev = one<HTMLButtonElement>("[data-do=prev]"),
+    slider = one<HTMLInputElement>("#report-seek"),
+    direction = one<HTMLSelectElement>("#report-direction"),
+    rate = one<HTMLSelectElement>("#report-speed"),
+    prev = one<HTMLButtonElement>("[data-do=prev]"),
     next = one<HTMLButtonElement>("[data-do=next]"),
-    review = one<HTMLButtonElement>("[data-do=review]");
-  let displayed = -1,
-    content: ReturnType<typeof reportCards> | undefined;
-  const transport = new Transport((dt) => {
-    const raw = ws.time + Number(direction.value) * Number(rate.value) * dt;
-    ws.seek(raw);
-    draw();
-    if (
-      document.hidden ||
-      document.querySelector("dialog[open]") ||
-      (direction.value === "1" ? raw >= a.to : raw <= a.from)
-    ) {
-      pause();
-      return false;
-    }
-    return true;
-  });
-  function pause() {
-    transport.pause();
-    toggle.innerHTML = icon("play") + "Play reports";
+    review = one<HTMLButtonElement>("[data-do=review]"),
+    snap = one<HTMLButtonElement>("[data-do=snap]"),
+    title = one(".evidence-title"),
+    grid = one(".evidence-grid"),
+    blank = one("#empty-evidence");
+  const cards = new Map<string, ReturnType<typeof card>>();
+  let displayed = NaN,
+    back = 0;
+  direction.value = ws.reportDirection;
+  rate.value = ws.speed === 0.5 ? ".5" : String(ws.speed);
+
+  function adjacent(step: 1 | -1) {
+    for (
+      let n = step > 0 ? Math.max(first, displayed + 1) : Math.min(last, displayed - 1);
+      n >= first && n <= last;
+      n += step
+    )
+      if (!empty.has(n)) return n;
+    return undefined;
   }
+  function bind(sec: number) {
+    const tail = sec > last,
+      valid = sec >= first && !tail;
+    if (ws.cursor !== sec) ws.rank = 1;
+    ws.cursor = Math.max(0, Math.min(rows.length - 1, sec));
+    jump.value = valid ? String(sec) : "";
+    prev.disabled = adjacent(-1) === undefined;
+    next.disabled = adjacent(1) === undefined;
+    review.disabled = snap.disabled = !valid;
+    const row = valid ? rows[sec] : undefined;
+    const items = row ? branches(row, ws.visible, ws.k, ws.floor) : [];
+    const at = a.origin + sec * 1000;
+    title.hidden = !row;
+    if (row) {
+      const state = row.state === "unknown" ? "Unknown · Engine abstained" : reportStatus(row, items);
+      title.innerHTML = `<h2>${items.length} of ${row.suggestions.length} candidates</h2>
+      <span class="badge ${row.state === "unknown" ? "amber" : ""}">${state}</span>
+      <span class="small">Ranked at <b class="mono" id="stamp">${ws.moment(at, true)}</b> · f${row.frame}</span>
+      ${filterSummary(ws, row)}`;
+    } else title.replaceChildren();
+    blank.hidden = !!items.length;
+    if (!items.length) {
+      blank.innerHTML = row
+        ? `<h2>${row.suggestions.length ? "No visible branches" : "No branches"}</h2><p>${reason(row, 0)}</p>${row.suggestions.length ? btn("unfilter", "Clear filters", "sliders") : ""}`
+        : `<h2>${tail ? "End of saved reports" : "Before saved reports"}</h2><p>No ranking at this time. Switch to Camera wall to see available footage.</p>`;
+      on("unfilter", () => one<HTMLButtonElement>("[data-do=show-every]").click(), blank);
+    }
+    grid.className = "evidence-grid cards-" + items.length;
+    const used = new Set<string>();
+    const counts = new Map<string, number>();
+    items.forEach((item, i) => {
+      const count = counts.get(item.camera) ?? 0;
+      counts.set(item.camera, count + 1);
+      const key = item.camera + "/" + count;
+      used.add(key);
+      const c = cards.get(key) ?? card(ws, grid, item.camera);
+      cards.set(key, c);
+      c.bind(item, i, at, pause, () => go(sec));
+    });
+    for (const [key, c] of cards)
+      if (!used.has(key)) {
+        if (c.element.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+        c.dispose();
+        cards.delete(key);
+      }
+  }
+
   function draw() {
     const sec = reportSecond(a.origin, ws.time);
     clock.textContent = ws.moment(ws.time, true);
     slider.value = String(Math.floor(ws.time - a.from));
     slider.setAttribute("aria-valuetext", clock.textContent);
-    if (sec === displayed) return;
-    content?.dispose();
-    content = undefined;
-    displayed = sec;
-    const tail = sec > last;
-    if (ws.cursor !== sec) ws.rank = 1;
-    ws.cursor = Math.min(sec, last);
-    jump.value = tail ? "" : String(sec);
-    const nav = ws.reportNavigation;
-    prev.disabled = tail ? nav.empty.has(last) && nav.prev === undefined : nav.prev === undefined;
-    next.disabled = tail || nav.next === undefined;
-    review.disabled = tail;
-    if (tail) {
-      target.innerHTML = `<div class="panel room-panel"><h2>End of saved reports</h2><p>The last report was at ${last} s. The recording continues to ${a.to / 1000} s. Switch to Camera wall to see the remaining video.</p></div>`;
-    } else content = reportCards(ws, target, pause);
+    if (displayed !== sec) {
+      displayed = sec;
+      bind(sec);
+    }
+    const moving = transport.playing && direction.value === "1";
+    for (const c of cards.values()) c.sync(moving, ws.speed);
+    const measured = !moving && sameInstant(ws.time, a.origin + sec * 1000) && !snap.disabled;
+    grid.dataset.phase = measured ? "sample" : "video";
+  }
+  const transport = new Transport((dt) => {
+    if (document.hidden || document.querySelector("dialog[open]")) {
+      pause();
+      return false;
+    }
+    if (direction.value === "-1") {
+      // Browser video does not portably play in reverse. Step explicitly between
+      // recorded reports, never seek a moving decoder on every animation tick.
+      back += dt * ws.speed;
+      if (back < 1000) return true;
+      back %= 1000;
+      const n = Math.min(last, displayed - 1);
+      if (n < first) {
+        pause();
+        return false;
+      }
+      ws.seek(a.origin + n * 1000);
+      draw();
+      if (n === first) {
+        pause();
+        return false;
+      }
+      return true;
+    }
+    const t = ws.time + ws.speed * dt;
+    ws.seek(t);
+    if (t >= a.to) {
+      pause();
+      return false;
+    }
+    draw();
+    return true;
+  });
+  function controls() {
+    const reverse = direction.value === "-1";
+    toggle.innerHTML = transport.playing
+      ? icon("pause") + "Pause"
+      : icon("play") + (reverse ? "Step back" : "Play video");
+    one("#sequence-hint").textContent = reverse
+      ? "Backward steps through saved reports · no reverse video"
+      : "Continuous video · ranks at 1 Hz · boxes on measured frames only";
+  }
+  function pause() {
+    transport.pause();
+    for (const c of cards.values()) c.stop();
+    controls();
+    draw();
+  }
+  function seek(t: number) {
+    ws.seek(t);
+    pause();
   }
   function go(n?: number) {
-    if (n === undefined || !q.reports[n]) return;
-    pause();
-    content?.stop();
-    ws.seek(a.origin + 1000 * n);
-    draw();
+    if (n !== undefined && n >= first && n <= last) seek(a.origin + 1000 * n);
   }
   function play() {
     if (transport.playing) {
       pause();
       return;
     }
-    content?.stop();
+    for (const c of cards.values()) c.stop();
+    back = 0;
     if (direction.value === "1" && ws.time >= a.to - 1) ws.seek(a.from);
-    else if (direction.value === "-1" && ws.time <= a.from) ws.seek(a.to - 1);
-    toggle.innerHTML = icon("pause") + "Pause reports";
+    else if (direction.value === "-1" && ws.time <= a.origin + first * 1000) ws.seek(a.to - 1);
     transport.play();
+    controls();
   }
+  function redraw() {
+    rescan();
+    const n = one("#skipped");
+    n.hidden = !ws.hideEmpty;
+    n.textContent = empty.size + " skipped by arrows";
+    one<HTMLInputElement>("#floor").value = String(ws.floor ?? "");
+    one<HTMLSelectElement>("#limit").value = String(ws.k);
+    one<HTMLInputElement>("#hide-empty").checked = ws.hideEmpty;
+    for (const c of cards.values()) c.stop();
+    displayed = NaN;
+    draw();
+  }
+  wireFilters(ws, root, redraw);
+  rate.onchange = () => {
+    ws.speed = Number(rate.value);
+    draw();
+  };
+  direction.onchange = () => {
+    ws.reportDirection = direction.value;
+    pause();
+  };
+  on("play-reports", play);
+  on("prev", () => go(adjacent(-1)));
+  on("next", () => go(adjacent(1)));
+  on("snap", () => go(displayed));
+  on("wall", () => {
+    ws.resumePlayback = transport.playing && direction.value === "1";
+    ws.evidence = false;
+    ws.focus = false;
+    ws.refresh();
+  });
+  on("review", () => ws.go("review"));
+  jump.onfocus = pause;
+  jump.onchange = () => {
+    if (jump.checkValidity()) go(jump.valueAsNumber);
+    else jump.value = snap.disabled ? "" : String(displayed);
+  };
+  slider.oninput = () => seek(a.from + slider.valueAsNumber);
   const onKey = (ev: KeyboardEvent) => {
     if (
       (ev.target as Element).closest("button,input,textarea,dialog,select") ||
@@ -233,44 +368,26 @@ export function evidence(ws: Workspace, root: HTMLElement) {
     }
     if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
       ev.preventDefault();
-      (ev.key === "ArrowLeft" ? prev : next).click();
+      const sign = ev.key === "ArrowLeft" ? -1 : 1;
+      if (ev.shiftKey) seek(ws.time + 100 * sign);
+      else go(adjacent(sign));
     }
   };
   const blur = () => {
-    if (document.hidden) {
-      pause();
-      content?.stop();
-    }
+    if (document.hidden) pause();
   };
   document.addEventListener("visibilitychange", blur);
   document.addEventListener("keydown", onKey);
-  on("play-reports", play);
-  on("prev", () =>
-    go(displayed > last && !ws.reportNavigation.empty.has(last) ? last : ws.reportNavigation.prev),
-  );
-  on("next", () => go(ws.reportNavigation.next));
-  jump.onfocus = pause;
-  jump.onchange = () => {
-    if (jump.checkValidity()) go(jump.valueAsNumber);
-  };
-  slider.oninput = () => {
-    pause();
-    content?.stop();
-    ws.seek(a.from + slider.valueAsNumber);
-    draw();
-  };
-  on("wall", () => {
-    ws.evidence = false;
-    ws.focus = false;
-    ws.refresh();
-  });
-  on("review", () => ws.go("review"));
-  draw();
+  if (ws.resumePlayback) {
+    ws.resumePlayback = false;
+    direction.value = ws.reportDirection = "1";
+    play();
+  } else pause();
   return () => {
     document.removeEventListener("visibilitychange", blur);
     document.removeEventListener("keydown", onKey);
     dispose();
     transport.pause();
-    content?.dispose();
+    for (const c of cards.values()) c.dispose();
   };
 }
