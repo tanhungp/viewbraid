@@ -5,6 +5,11 @@ kit can be used without the original research repository or a data download.
 
 ## What changed
 
+- The full checkout adds `studio.reference` for comparing an existing
+  measured region across an authorized local session. The browser kit can
+  open the resulting archive and save a selection for the CLI. The
+  [walkthrough](https://github.com/tanhungp/viewbraid/blob/main/docs/local-reference.md)
+  uses two generated parcel clips without weights.
 - **Top-K evidence** now plays video at the source cadence. Rankings
   update independently on the shared clock. Backward playback explicitly
   steps through reports. The guide identifies standalone builds so old

@@ -10,6 +10,7 @@ results. The optional Python command runs the analysis locally.
 | Play aligned MP4s right away | [Empty viewer](#open-the-viewer) · Node only |
 | Test the whole workflow without a dataset | [Two camera example](#try-two-cameras) |
 | Set offsets, convert clips or measure activity | [Prepare a collection](#prepare-a-collection) |
+| Pick a box and save a comparison across cameras | [Reference walkthrough](local-reference.md) |
 | Run a CPU detector on authorized samples | [Detector setup](#optional-cpu-detector) |
 | Reproduce the CHIRLA study | [Authorized playback](chirla.md) or [benchmark setup](chirla-inference.md) |
 
@@ -42,7 +43,8 @@ upload. This viewer blocks network connections.
   relationships cannot establish synchronization.
 
 Direct video import supplies playback. For Top-K, open a prepared archive
-from the next steps. Everything stays muted. No floor plan is required.
+from the next steps. To compare measured regions and enable Review, follow
+[the saved reference example](local-reference.md). Everything stays muted. No floor plan is required.
 
 ## Try two cameras
 

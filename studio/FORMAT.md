@@ -147,7 +147,7 @@ have at most 1,000,000 frames.
   the archive origin. `resolution` is the displayed proxy [width, height].
   Local preparation also records source and proxy SHA-256 values to verify
   completed clips on resume. The browser checks schema, dimensions and
-  timing without hashing large video files.
+  timing. The optional comparison reader below also checks media hashes.
 - Each `samples` row records a whole source `second`, one-based `frame`
   within the file, integer file-relative `ptsUs` and `boxes`. Each box
   contains `xyxy` in pixels and a finite `score` from 0 to 1. At a report
@@ -164,3 +164,58 @@ have at most 1,000,000 frames.
   saved search. At most five cards are visible. The file reader accepts
   up to 100,000 samples, 256 boxes per sample, 16 MiB per JSON file and
   64 MiB total measurement JSON per session.
+
+## 6. Saved region comparisons
+
+The [walkthrough](https://github.com/tanhungp/viewbraid/blob/main/docs/local-reference.md)
+uses the full repository CLI. Open a completed `studio.collection` archive
+with original `archive.json`, silent proxies, observations and checkpoints.
+A file named `NAME.viewbraid-query.json` in its root adds a saved comparison.
+Move query files aside to inspect raw inputs if a check fails.
+
+- The browser selection contains `version: 1`, `recording`, `camera`,
+  `second`, `xyxy`, `frame`, `ptsUs` and `videoSha256`. Seconds refer to the
+  recording origin. File ordinals and presentation times refer to the
+  selected segment. Only a measured, unambiguous rectangle can be selected.
+- Query fields include `version: 1`, `name`, `recording`, `inputs`, `method`,
+  `seed` and `ticks`. The input fingerprint is SHA-256 over concatenated
+  lowercase ASCII SHA-256 hex strings. Hash `archive.json` first, then each
+  observations file followed by its video, in segment order. Checksums
+  detect mismatches. They do not authenticate who produced a result.
+- One tick per whole second covers the archive. The reference tick contains
+  `second` and `seed: true`. Every other tick records `second`,
+  `state: "unknown"`, `compared` and up to five `suggestions`. Seed and
+  suggestion coordinates must match existing observations. A suggestion
+  adds a finite cosine `score`. Ties follow segment and box order.
+  Measurement scores, manual rulings and similarity scores remain separate.
+- `color_cosine` uses the four-stripe histogram from `mtmc.vision` on
+  an RGB crop from a 544 × 320 decode. `object_cosine` compares supplied
+  object descriptors. Both use `mtmc.appearance.dot` and `mtmc.scoring.top`.
+  There is no cross-frame assignment or calibrated return threshold.
+- A session supports 8 queries, 64 clips, 1,800 seconds from origin and
+  20,000 boxes. Each video is limited to 256 MiB, the collection to 1 GiB
+  of video and each saved query to 4 MiB. Studio verifies the inputs on open.
+
+### Supply object descriptors
+
+From the source checkout, request a private input file for the exact
+measurements. Keep it outside the viewer folder.
+
+```sh
+uv run --frozen --with imageio-ffmpeg==0.8.2 python -m studio.reference .local/parcels --template .local/example.viewbraid-features.json
+```
+
+Fill only `regions[i].vector` with an array of 2–1,024 finite numbers in a
+common feature space. Use one dimension count throughout. Keep order, IDs,
+timestamps and boxes unchanged. Leave unavailable descriptors as `null`.
+The reference needs a nonzero vector. The CLI normalizes each vector and
+compares it independently with the reference, including negative similarities.
+Use an input JSON of at most 16 MiB. Missing vectors produce no alternatives.
+Run the following after filling the file with your authorized features.
+
+```sh
+uv run --frozen --with imageio-ffmpeg==0.8.2 python -m studio.reference .local/parcels --camera A --second 3 --features .local/example.viewbraid-features.json --name supplied
+```
+
+The query file excludes vectors. It still contains sensitive local evidence.
+Use private storage and follow the terms of any third-party models or data.

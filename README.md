@@ -25,6 +25,10 @@ multi-minute wrong-person runs. This remains a research comparison.
   a local folder picker or an offline converter. Try continuous Top-K video,
   explicit camera offsets and saved pixel changes or detector measurements.
 
+- **[Create and review a new local reference](docs/local-reference.md)** from
+  two generated videos or your own measured regions. Compare saved results
+  in both time directions, with optional object descriptors.
+
 - **[Play CHIRLA recordings 025 and 026](docs/chirla.md)** in a seven-camera
   wall. The guide covers authorized access, file verification and local
   playback with no query, detector or prepared results.

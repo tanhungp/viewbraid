@@ -7,7 +7,10 @@ performs a new search.
 
 **Bringing your own authorized recordings?** [Open a folder or prepare a collection](https://github.com/tanhungp/viewbraid/blob/main/docs/local-recordings.md).
 The viewer can open aligned MP4 files directly. The full source checkout
-also converts clips and saves independent measurements.
+also converts clips, saves independent measurements and
+[compares a selected region](https://github.com/tanhungp/viewbraid/blob/main/docs/local-reference.md).
+The browser opens those saved comparisons. Running the Python command
+requires the full repository.
 
 **Have authorized CHIRLA videos?** Use the [seven-camera quickstart](https://github.com/tanhungp/viewbraid/blob/main/docs/chirla.md)
 in the source repository. The browser kit alone cannot convert original AVIs.

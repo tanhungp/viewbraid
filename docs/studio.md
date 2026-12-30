@@ -9,6 +9,8 @@ sees ranked evidence, uncertainty and missing coverage separately.
 - **[Open authorized local recordings](local-recordings.md)** for direct
   playback, UTC and elapsed imports, variable-rate clips, saved pixel changes
   and optional single-frame detector measurements.
+- **[Create a reference from measured boxes](local-reference.md)** to rank
+  local regions, inspect the original file times and review alternatives.
 - **[Watch CHIRLA 025 or 026](chirla.md)** from seven original AVIs per
   session. The playback-only path requires no saved query.
 - [Quick start and private kit](../studio/README.md) for a ready-to-open

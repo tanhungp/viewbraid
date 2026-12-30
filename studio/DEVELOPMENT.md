@@ -38,6 +38,7 @@ Paths below start at `studio/`.
 | --- | --- | --- |
 | Import | `web/archive.ts`, `data.ts`, `clock.ts` | Validate relative names and clock metadata, index camera intervals, expose gaps and parse sparse boxes. |
 | Local analysis | `collection.py`, `mediafiles.py`, `analysis.py`, `web/analysis.ts` | Full checkout only for conversion. The viewer validates file presentation times and ranks saved local measurements without a reference. |
+| Saved local comparisons | `reference.py`, `web/reference.ts` | Full checkout CLI and browser reader for one measured region, per-file times and uncalibrated rankings. See [the walkthrough](https://github.com/tanhungp/viewbraid/blob/main/docs/local-reference.md). |
 | Results | `web/search.ts`, `filters.ts` | Normalize existing methods, keep original ranks and state, bind annotations to a result, calculate display counts. |
 | App state | `web/app.ts`, `workspace.ts` | Select the active view and query, dispose the previous page, preserve per-query decisions. |
 | Media | `web/media.ts`, `playback.ts`, `compare.ts` | Own one disposable decoder per view. Synchronize the wall and compare clips by relative offsets. |
