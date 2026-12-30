@@ -34,6 +34,33 @@ def frames(w):
         yield im
 
 
+def parcels(camera: int):
+    """Two silent views for the local CLI. No annotations, descriptors or report files."""
+    background = Image.new("RGB", (768, 432), "#132d38")
+    draw = ImageDraw.Draw(background)
+    draw.text((38, 36), f"STATION  {'A' if camera == 1 else 'B'}", font_size=22, fill="#e8f4f4")
+    draw.text((38, 362), "SYNTHETIC   /   PARCEL SORTING", font_size=15, fill="#9eb9c1")
+    draw.rounded_rectangle((-10, 118, 780, 316), 12, fill="#254451")
+    for margin in (116, 316):
+        draw.rectangle((0, margin, 768, margin + 4), fill="#51727c")
+    for i in range(0, 768, 38):
+        draw.rectangle((i, 133, i + 19, 135), fill="#50717c")
+        draw.rectangle((i, 297, i + 19, 299), fill="#50717c")
+    for i in range(300):
+        image = background.copy()
+        paint = ImageDraw.Draw(image)
+        step = round(1.9 * i)
+        x = 36 + step if camera == 1 else 608 - step
+        orange = (camera == 1) == (i < 120 or i >= 180)
+        color, light = ("#f46c29", "#ffa666") if orange else ("#3861cb", "#749cf8")
+        paint.rounded_rectangle((x + 5, 168, x + 129, 275), 9, fill="#132b35")
+        paint.rounded_rectangle((x, 161, x + 124, 268), 8, fill=color)
+        paint.rounded_rectangle((x, 161, x + 124, 178), 6, fill=light)
+        paint.rectangle((x + 56, 161, x + 68, 268), fill=light)
+        paint.rounded_rectangle((x + 9, 193, x + 35, 207), 2, fill="#fcf1df")
+        yield image
+
+
 def sources(root: Path) -> None:
     """An ordinary folder and an optional manifest with a known offset, no saved analysis."""
     encode(frames(Window(1, 0, 5)), root / "Main view.mp4")
@@ -87,7 +114,13 @@ if __name__ == "__main__":
         help="New folder for silent test files and measured cart ranks",
     )
     os.umask(0o077)
-    parser.add_argument(
+    kind = parser.add_mutually_exclusive_group()
+    kind.add_argument(
+        "--parcels",
+        action="store_true",
+        help="Create two silent 10 second parcel videos with no precomputed results",
+    )
+    kind.add_argument(
         "--sources",
         action="store_true",
         help="Create ordinary MP4s with different frame cadences for studio.collection",
@@ -97,6 +130,11 @@ if __name__ == "__main__":
     if p.exists() or p.is_symlink():
         parser.error("Choose a new --out folder")
     p.mkdir(parents=True)
+    if args.parcels:
+        for i, name in enumerate(("A", "B"), 1):
+            encode(parcels(i), p / (name + ".mp4"))
+        print("Only videos were written. Prepare this folder with studio.collection --aligned.")
+        raise SystemExit
     if args.sources:
         sources(p)
         raise SystemExit

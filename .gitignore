@@ -26,6 +26,10 @@ data/raw/
 *.pkl
 *.parquet
 *.bundle
+*.viewbraid-query.json
+*.viewbraid-features.json
+viewbraid-selection*.json
+review.viewbraid.json
 *.zip
 *.log
 .env
