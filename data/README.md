@@ -12,6 +12,10 @@ ignored cache and individual histories out of Git.
 
 ## CHIRLA
 
+For local viewing, follow the [CHIRLA playback quickstart](../docs/chirla.md).
+Only seven verified videos per selected recording are required. The broader
+manifests below are for research replication.
+
 CHIRLA by Bessie Dominguez-Dager, Felix Escalona, Francisco Gomez-Donoso and
 Miguel Cazorla, University of Alicante. The [release](https://doi.org/10.57760/sciencedb.20543)
 uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

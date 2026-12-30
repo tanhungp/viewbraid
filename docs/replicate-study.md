@@ -1,5 +1,8 @@
 # Replicate the study
 
+**Only want to watch 025 or 026?** Follow the [seven-camera playback guide](chirla.md).
+It skips annotation downloads, detector models, indexing and evaluation.
+
 Use a private checkout and the [data terms](../data/README.md). The repository
 contains fitted association parameters, reference manifests and aggregate
 measurements. It contains no footage, reference labels, indexed observations,

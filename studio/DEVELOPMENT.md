@@ -4,8 +4,9 @@ The browser kit is self-contained for **playback and manual review**.
 It includes the frontend, brand mark, developer dependencies lock, generated
 demo, empty viewer, example converter and browser tests. It excludes the
 research engine, Python generators, benchmark archives, model files and Git
-history. An authorized full checkout is needed only to work on those parts
-or render a new depot from scratch.
+history. Use the full source checkout to work on those components or to convert
+authorized CHIRLA video. The [playback guide](https://github.com/tanhungp/viewbraid/blob/main/docs/chirla.md)
+covers the historical adapter and data rights.
 
 ## Browser kit
 

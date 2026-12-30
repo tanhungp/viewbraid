@@ -19,37 +19,37 @@ report measurements with the association model (84.909% versus 77.778%
 for the gallery on the same boxes). A broader start distribution exposed
 multi-minute wrong-person runs. This remains a research comparison.
 
-## Try the local review studio
+## Start here
 
-[Studio](studio/README.md) includes a generated parcel depot, camera graph,
-synchronized video and manual evidence review. The [archive example](studio/FORMAT.md)
-shows how to supply your own generated or consented recordings. Imported
-results remain subject to the research limits above.
+- **[Play CHIRLA recordings 025 and 026](docs/chirla.md)** in a seven-camera
+  wall. The guide covers authorized access, file verification and local
+  playback with no query, detector or prepared results.
+- **[Try Studio with generated video](studio/README.md)** to explore the
+  camera graph, timeline and ranked evidence without downloading research
+  data. See the [archive contract](studio/FORMAT.md) for integrating files.
 
-For the full [research workspace](docs/studio.md), run from this checkout
-with Node 22, Python 3.12 and uv.
+### Run the generated demo
 
-```sh
-uv sync --frozen
-npm --prefix studio ci --ignore-scripts
-npm --prefix studio run build
-uv run --frozen --with imageio-ffmpeg==0.8.2 python -m studio
-```
-
-Open [127.0.0.1:8765](http://127.0.0.1:8765/). For a single offline
-HTML file, use `npm --prefix studio run portable`. See the [design
-review](docs/studio-design.md) for product references and trade-offs.
-The generated demo runs without a dataset.
-
-## Quick start without video
-
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Clone this repository
-and change into that directory (skip the clone if already checked out).
+Use [uv](https://docs.astral.sh/uv/), Python 3.12 and Node 22 with npm.
+Run these commands from a terminal. Skip the first two lines if already
+in a source checkout.
 
 ```sh
 git clone https://github.com/tanhungp/viewbraid.git
 cd viewbraid
+uv sync --frozen --python 3.12
+npm --prefix studio ci --ignore-scripts
+npm --prefix studio run portable
 ```
+
+Open `.local/ViewBraid.html` in a desktop browser with H.264 playback.
+Choose **Review branches** to compare saved color rankings for generated
+parcel carts. The demo runs offline once built. See [Studio workflows](docs/studio.md)
+and [design decisions](docs/studio-design.md).
+
+### Verify the study without video
+
+From the same checkout, only Python 3.12 and uv are needed for these checks.
 
 ```sh
 uv sync --frozen
@@ -101,8 +101,8 @@ with a new output path.
 | `docs/`, `data/` | Research notes, source attribution and input setup |
 | `.local/` | Ignored downloads, features, private runs and outputs |
 
-The repository is publicly readable; no open-source licence has been granted
-for the original project code. Third-party materials retain their own terms. CHIRLA is credited under CC BY 4.0 in the data
+This repository is publicly readable. The original project code has no
+open-source licence. Third-party materials retain their own terms. CHIRLA is credited under CC BY 4.0 in the data
 notes. Review the [component notices](docs/handover/notices.md). Keep
 footage, labels, descriptors, query documents and network downloads private
 and outside version control.

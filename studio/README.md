@@ -5,6 +5,10 @@ demo shows generated parcel carts. Its measurements and color rankings were
 computed from the encoded clips. Nothing in the browser runs a detector or
 performs a new search.
 
+**Have authorized CHIRLA videos?** Use the [seven-camera quickstart](https://github.com/tanhungp/viewbraid/blob/main/docs/chirla.md)
+in the source repository. The browser kit alone cannot convert original AVIs.
+Playback works without saved queries.
+
 ## Try it in two minutes
 
 **With the private kit**, unzip it, then open `ViewBraid-Studio.html` in a

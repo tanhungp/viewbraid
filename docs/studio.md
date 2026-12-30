@@ -6,6 +6,8 @@ sees ranked evidence, uncertainty and missing coverage separately.
 
 ## Choose a starting point
 
+- **[Watch CHIRLA 025 or 026](chirla.md)** from seven original AVIs per
+  session. The playback-only path requires no saved query.
 - [Quick start and private kit](../studio/README.md) for a ready-to-open
   generated demo, an empty viewer, or a full checkout.
 - [Archive contract](../studio/FORMAT.md) for UTC and elapsed clocks, saved
@@ -156,7 +158,10 @@ Reports outside the clip remain inspectable with missing video. No UTC
 date is invented. Keep the attribution in the private index. Do not share
 footage, individual searches, notes or embeddings.
 
-### Full historical recording 025 and optional playback of 026
+### Review an existing 025 result
+
+Use [video-only playback](chirla.md) to watch without a prepared result.
+The following commands are only for an existing research archive.
 
 For a previously evaluated seven-view 025 association result, use a fresh
 private directory. This command reads only the existing pinned files and

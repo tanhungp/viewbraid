@@ -5,6 +5,9 @@ kit can be used without the original research repository or a data download.
 
 ## What changed
 
+- The full source checkout can verify and play CHIRLA 025, 026 or both
+  without prepared results. The video converter requires original AVIs
+  obtained independently from the authors. The browser kit excludes them.
 - The empty viewer opens local files without a server. The runnable example
   converts the generated UTC depot to a valid elapsed-time archive, including
   its measured boxes and an existing ranking. The bundled demo remains a
