@@ -674,7 +674,7 @@ if (!videoOnly && isFull)
       await expect(stamp).toHaveText("+00:04:29.799");
       await nav("archive");
     }
-    await page.getByLabel("Recording session").selectOption("choose");
+    await page.getByLabel("Recording session").selectOption(":choose");
     await expect(page.getByRole("dialog")).toContainText("Open a recording folder");
     await page.keyboard.press("Escape");
     await nav("plan");

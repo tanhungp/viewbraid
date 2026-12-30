@@ -21,7 +21,14 @@ export class Player {
   private running = false;
   private starting = true;
   private speed = 1;
-  private target?: { boxes: Box[]; size: { width: number; height: number }; at: number };
+  private target?: {
+    boxes: Box[];
+    size: { width: number; height: number; ptsUs?: number };
+    at: number;
+    inspect?: (index: number) => void;
+  };
+  private presentedUs?: number;
+  private frameRequest?: number;
   private pending = false;
   private pausedSeek?: { time: number; attempts: number };
   private retry?: number;
@@ -67,7 +74,20 @@ export class Player {
     this.overlay.setAttribute("hidden", "");
     this.signal.innerHTML = `${icon(state === "gap" ? "camera" : state === "error" ? "alert" : "clock", 22)}<span>${message}</span>`;
   }
+  private watchPresentation(s: Segment) {
+    if (!this.archive.analysis || !this.video.requestVideoFrameCallback) return;
+    const onFrame: VideoFrameRequestCallback = (_, frame) => {
+      if (this.segment !== s) return;
+      this.presentedUs = Math.round(frame.mediaTime * 1e6);
+      if (!this.running && this.target) this.paint();
+      this.frameRequest = this.video.requestVideoFrameCallback(onFrame);
+    };
+    this.frameRequest = this.video.requestVideoFrameCallback(onFrame);
+  }
   private clear() {
+    if (this.frameRequest !== undefined) this.video.cancelVideoFrameCallback(this.frameRequest);
+    this.frameRequest = undefined;
+    this.presentedUs = undefined;
     this.segment = undefined;
     clearTimeout(this.retry);
     this.retry = undefined;
@@ -97,8 +117,13 @@ export class Player {
   mark(observation: Observation | undefined, query?: Query, at = 0) {
     this.markBoxes(observation ? [observation.box] : undefined, query, at);
   }
-  markBoxes(boxes: Box[] | undefined, size: { width: number; height: number } | undefined, at: number) {
-    this.target = boxes && size ? { boxes, size, at } : undefined;
+  markBoxes(
+    boxes: Box[] | undefined,
+    size: { width: number; height: number; ptsUs?: number } | undefined,
+    at: number,
+    inspect?: (index: number) => void,
+  ) {
+    this.target = boxes?.length && size ? { boxes, size, at, inspect } : undefined;
     this.paint();
   }
   show(time: number, running = false, speed = 1) {
@@ -127,6 +152,7 @@ export class Player {
       this.clear();
       this.failed = false;
       this.segment = s;
+      this.watchPresentation(s);
       this.starting = true;
       this.status("Loading…");
       if (typeof s.media === "string") this.video.src = s.media;
@@ -219,6 +245,24 @@ export class Player {
       this.signal.hidden = false;
       return;
     }
+    // A file with a different frame rate can have the same dimensions, duration
+    // and currentTime. Use the frame actually presented before drawing local boxes.
+    if (
+      mark.size.ptsUs !== undefined &&
+      (this.presentedUs === undefined || Math.abs(mark.size.ptsUs - this.presentedUs) > 2)
+    ) {
+      this.overlay.setAttribute("hidden", "");
+      this.root.dataset.signal = "unverified";
+      this.signal.innerHTML =
+        this.presentedUs === undefined
+          ? typeof v.requestVideoFrameCallback === "function"
+            ? "<span>Box hidden · waiting for frame timing</span>"
+            : "<span>Box hidden · frame timing unavailable</span>"
+          : "<span>Box hidden · presentation timestamp differs</span>";
+      this.signal.hidden = false;
+      return;
+    }
+    this.overlay.setAttribute("aria-hidden", String(!mark.inspect));
     this.overlay.setAttribute("viewBox", `0 0 ${width} ${height}`);
     this.overlay.removeAttribute("hidden");
     this.overlay.innerHTML = mark.boxes
@@ -227,6 +271,21 @@ export class Player {
           `<rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" vector-effect="non-scaling-stroke" fill="none" stroke="#adfff4" stroke-width="2" rx="3" />`,
       )
       .join("");
+    if (mark.inspect) {
+      this.overlay.querySelectorAll("rect").forEach((rect, i) => {
+        rect.setAttribute("role", "button");
+        rect.setAttribute("tabindex", "0");
+        rect.setAttribute("aria-label", `Inspect measurement ${i + 1} on camera ${this.camera}`);
+        rect.onclick = () => mark.inspect?.(i);
+        rect.onkeydown = (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            mark.inspect?.(i);
+          }
+        };
+      });
+    }
   }
 }
 

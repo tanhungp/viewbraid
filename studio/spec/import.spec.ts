@@ -1,11 +1,13 @@
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
+import { accessChecks } from "./access.js";
 import { execFileSync } from "node:child_process";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
-async function choose(page: Page, directory: string) {
+async function choose(page: Page, directory: string, aligned = false) {
   await page.getByRole("button", { name: "Open folder", exact: true }).first().click();
   await page.locator("input[webkitdirectory]").setInputFiles(directory);
+  if (aligned) await page.getByLabel(/Aligned files/).check();
   await page.getByRole("checkbox", { name: /synthetic or consented/ }).check();
   await page.getByRole("button", { name: "Index recordings" }).click();
 }
@@ -455,4 +457,132 @@ test("time-coded Top-K plays native frames across rank changes, cuts and a gap",
     .toBeGreaterThan(8600);
   await act("toggle");
   await expect(page.locator(".tile")).toHaveCount(2);
+});
+
+test("authorized folder to local measurements, source PTS, independent sessions and direct playback", async ({
+  page,
+}, info) => {
+  test.setTimeout(70000);
+  const raw = info.outputPath("Raw sources");
+  const parent = info.outputPath("Private sessions");
+  const first = join(parent, "01 Aligned");
+  const offset = join(parent, "02 Offsets");
+  const run = (entry: string, ...args: string[]) =>
+    execFileSync(
+      "uv",
+      ["run", "--frozen", "--with", "imageio-ffmpeg==0.8.2", "python", "-m", "studio." + entry, ...args],
+      { cwd: "..", timeout: 30000, encoding: "utf-8" },
+    );
+  run("spec.timecode", "--sources", "--out", raw);
+  expect(run("collection", raw, "--aligned", "--check")).toContain("65 frames");
+  run("collection", raw, "--aligned", "--recording", "first", "--out", first);
+  run("collection", join(raw, "offsets.json"), "--out", offset);
+  const sideFile = join(offset, "clip-00002", "observations.json");
+  const before = await readFile(sideFile, "utf8");
+  const saved = JSON.parse(before);
+  expect(saved.samples[1]).toMatchObject({ second: 2, frame: 19, ptsUs: 1800000 });
+  const urls: string[] = [];
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url()) && !r.url().endsWith("/mark.svg")) urls.push(r.url());
+  });
+  const act = (id: string) => page.locator(`[data-do="${id}"]`).first().click();
+  const nav = (pageName: string) => page.locator(`[data-do=nav][data-page="${pageName}"]`).click();
+  const session = page.locator("#session");
+  const check = await accessChecks(page);
+  await choose(page, raw);
+  await expect(page.locator("dialog .problem")).toContainText("No recording clock");
+  await page.keyboard.press("Escape");
+  await choose(page, raw, true);
+  await expect(page.locator("tbody tr")).toHaveCount(2);
+  await expect(page.locator(".recordings")).toContainText("confirmed a shared start");
+  await nav("playback");
+  await expect(page.locator(".tile[data-signal=ready]")).toHaveCount(2);
+  await expect(page.locator("[data-do=evidence]")).toHaveCount(0);
+  await nav("archive");
+  await choose(page, parent);
+  await expect(session).toHaveValue("first");
+  await expect(page.locator(".source-info").first()).toContainText("Pixel change");
+  expect(await check()).toEqual([]);
+  await act("ranked");
+  await expect(page.locator("#report-seek")).toHaveValue("1000");
+  await page.locator("#report-seek").fill("3000");
+  await expect(page.locator(".measured-card .overlay:not([hidden]) rect")).toHaveCount(2);
+  await session.selectOption("offset");
+  await expect(page.locator('[data-tile="Side"]')).toHaveAttribute("data-signal", "gap");
+  await page.locator("#seek").fill("2000");
+  const tile = page.locator('[data-tile="Side"]');
+  await expect(tile).toHaveAttribute("data-signal", "ready");
+  await expect(tile).toContainText("f19");
+  await expect
+    .poll(() => tile.locator("video").evaluate((v) => (v as HTMLVideoElement).currentTime))
+    .toBeCloseTo(1.875, 3);
+  expect(await check()).toEqual([]);
+  await tile.getByRole("button", { name: /Inspect measurement/ }).press("Enter");
+  await expect(page.locator("dialog")).toContainText("19 · 1.800000 s");
+  await page.locator("dialog button[type=submit]").click();
+  await expect(page.locator(".sample-meta").filter({ hasText: "File frame 19" })).toContainText(
+    "1.800000 s",
+  );
+  await expect(page.locator(".measured-card .overlay:not([hidden]) rect")).toHaveCount(2);
+  expect(await check()).toEqual([]);
+  await page.locator("#report-seek").fill("2001");
+  await expect(page.locator(".measured-card .overlay:not([hidden]) rect")).toHaveCount(0);
+  await act("snap");
+  await expect(page.locator(".measured-card .overlay:not([hidden]) rect")).toHaveCount(2);
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    expect
+      .soft(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+        "Top-K " + width,
+      )
+      .toBeLessThanOrEqual(1);
+    if (width === 390) {
+      expect((await page.locator(".measured-card .screen").first().boundingBox())!.y).toBeLessThan(650);
+      await act("filter-panel");
+      await expect(page.locator("#floor")).toBeVisible();
+      await act("filter-panel");
+    }
+  }
+  await session.selectOption("first");
+  await expect(page.locator("#seek")).toHaveValue("3000");
+  await act("graph");
+  await act("groups");
+  const dlg = page.locator("dialog");
+  const submit = () => dlg.locator("button[type=submit]").click();
+  await dlg.getByLabel("New group").fill("Second room");
+  await submit();
+  await page.locator("#graph-camera").selectOption("Side-view");
+  await act("edit-node");
+  await dlg.locator("select[name=group]").selectOption({ label: "Second room" });
+  await expect(dlg.locator("input[name=x]")).toHaveCount(0);
+  await submit();
+  await page.locator('[data-do=node][data-camera="Main-view"]').click();
+  await page.locator('[data-do=node][data-camera="Side-view"]').click();
+  await expect(dlg.locator("select[name=coverage]")).toHaveValue("unknown");
+  await expect(dlg.locator("input[name=seconds]")).toHaveValue("");
+  await expect(dlg.locator("img")).toHaveCount(0);
+  await submit();
+  await expect(page.locator("#network [data-edge]")).toHaveCount(1);
+  await session.selectOption("offset");
+  await expect(page.locator("#network")).toHaveCount(0);
+  await session.selectOption("first");
+  await expect(page.locator("#network [data-edge]")).toHaveCount(1);
+  await nav("playback");
+  await expect(page.locator(".mini-map")).toContainText("Place cameras on plan");
+  await page.getByRole("button", { name: "Second room" }).click();
+  await expect(page.locator(".tile")).toHaveCount(1);
+  await expect(page.locator(".tile")).toHaveAttribute("data-tile", "Side-view");
+  expect(await readFile(sideFile, "utf8")).toBe(before);
+  // Source metadata can be plausible but disagree with the actual video frame.
+  saved.samples[1].ptsUs = 1700000;
+  await writeFile(sideFile, JSON.stringify(saved));
+  await nav("archive");
+  await choose(page, offset);
+  await nav("playback");
+  await page.locator("#seek").fill("2000");
+  await expect(tile).toHaveAttribute("data-signal", "unverified");
+  await expect(tile).toContainText("timestamp differs");
+  await expect(tile.locator(".overlay:not([hidden])")).toHaveCount(0);
+  expect(urls).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { change } from "./analysis.js";
 import { type Report, type Suggestion, hiddenCounts } from "./search.js";
 import { one, on, option, icon, toast } from "./ui.js";
 import { type Workspace, groupControls, references, wireReferences, displayFloor } from "./workspace.js";
@@ -23,10 +24,12 @@ export function reportStatus(r: Report, items: Suggestion[]) {
     ? "Returned · rank 1 hidden"
     : statuses[r.state];
 }
-export function filters(ws: Workspace) {
-  return `${references(ws)}${groupControls(ws)}
+export function filters(ws: Workspace, compact = false) {
+  const controls = `${groupControls(ws)}
     <label class="constraint">Max branches<select id="limit" aria-label="Maximum branches">${[1, 2, 3, 4, 5].map((i) => option(String(i), String(i), ws.k === i)).join("")}</select></label>
     <label class="constraint">Min score<input id="floor" type="number" step="any" aria-label="Minimum rank score" aria-describedby="rank-explainer" placeholder="Any" value="${ws.floor ?? ""}"></label>`;
+  if (!compact) return references(ws) + controls;
+  return `${references(ws)}<button type="button" class="btn filter-toggle" data-do="filter-panel" aria-expanded="false" aria-controls="display-inputs display-settings">${icon("sliders", 15)}Filters<span id="active-filters"></span></button><div id="display-inputs" class="row wrap">${controls}</div>`;
 }
 export function filterSummary(ws: Workspace, r: Pick<Report, "suggestions">) {
   const h = hiddenCounts(r, ws.visible, ws.k, ws.floor);
@@ -44,8 +47,8 @@ export function displayControls(
   r?: Report,
   nav: { empty: Set<number> } = ws.reportNavigation,
 ) {
-  return `<div class="panel filter-bar row wrap between">
- <div class="row wrap"><span id="rank-explainer">${icon("sliders", 15)} Display only · Rank scores are uncalibrated.</span>${r ? filterSummary(ws, r) : ""}</div>
+  return `<div id="display-settings" class="panel filter-bar row wrap between">
+ <div class="row wrap"><span id="rank-explainer">${icon("sliders", 15)} Display only · ${ws.data?.analysis?.method === change ? "Min score is the changed pixel fraction (0–1)." : ws.data?.analysis ? "Detector scores are uncalibrated." : "Rank scores are uncalibrated."}</span>${r ? filterSummary(ws, r) : ""}</div>
  <div class="row wrap">
  ${ws.data?.full025 && ws.current?.method === "association" ? `<button class="text" data-do="preset">${displayFloor.toFixed(2)} preset</button>` : ""}
  <label class="inline" title="Skip reports without visible branches when navigating. Every second remains available below."><input type="checkbox" id="hide-empty" ${ws.hideEmpty ? "checked" : ""}>Hide empty reports</label>
@@ -59,6 +62,9 @@ export function wireFilters(ws: Workspace, root: HTMLElement, redraw = ws.refres
     root.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
   };
   wireReferences(ws, root);
+  on("filter-panel", (button) =>
+    button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true")),
+  );
   one<HTMLSelectElement>("#limit").onchange = (ev) => {
     ws.k = Number((ev.target as HTMLSelectElement).value);
     focusRefresh("#limit");

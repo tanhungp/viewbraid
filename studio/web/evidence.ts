@@ -1,3 +1,4 @@
+import { change, measurementState, type LocalSample } from "./analysis.js";
 import { findSegment } from "./archive.js";
 import { reportSecond, sameInstant } from "./clock.js";
 import { branches, type Suggestion } from "./search.js";
@@ -27,6 +28,7 @@ function card(ws: Workspace, grid: HTMLElement, camera: string) {
   element.className = "panel measured-card";
   element.dataset.camera = camera;
   element.innerHTML = `<div class="row between wrap"><h2>${e(ws.name(camera))}</h2><span class="rank-tag"></span></div>
+    <small class="sample-meta" hidden></small>
     <div class="candidate-video">${screen}</div>
     <div class="row between wrap card-actions"><span class="mono clip-stamp"></span>
     <div class="row">${btn("clip", "Play clip", "play", "", false, "disabled")}${btn("inspect-card", "Inspect", "right", "plain")}</div></div>`;
@@ -34,6 +36,7 @@ function card(ws: Workspace, grid: HTMLElement, camera: string) {
   const host = one(".candidate-video", element);
   const player = new Player(host, a, camera);
   const stamp = one(".clip-stamp", element);
+  const meta = one(".sample-meta", element);
   const clip = one<HTMLButtonElement>("[data-do=clip]", element);
   const inspect = one<HTMLButtonElement>("[data-do=inspect-card]", element);
   let rank = 0,
@@ -58,20 +61,42 @@ function card(ws: Workspace, grid: HTMLElement, camera: string) {
   }
   return {
     element,
-    bind(item: Suggestion, order: number, time: number, pause: () => void, snap: () => void) {
+    bind(
+      item: Suggestion,
+      order: number,
+      time: number,
+      pause: () => void,
+      snap: () => void,
+      sample?: LocalSample,
+    ) {
       at = time;
       rank = item.rank;
       element.dataset.rank = String(rank);
       element.style.order = String(order);
+      const motion = a.analysis?.method === change;
+      const scoreName = motion ? "changed" : sample ? "detector" : "score";
+      const score = motion ? (100 * item.score).toFixed(2) + "%" : item.score.toFixed(3);
       one(".rank-tag", element).innerHTML =
-        `Rank ${rank} · score <span class="mono" title="${item.score}">${item.score.toFixed(3)}</span>`;
+        `Rank ${rank} · ${scoreName} <span class="mono" title="${item.score}">${score}</span>`;
+      if (sample) {
+        meta.hidden = false;
+        meta.textContent = `File frame ${sample.frame} · PTS ${(sample.ptsUs / 1e6).toFixed(6)} s`;
+        meta.title = sample.path;
+        player.markBoxes([item.box], sample, at);
+      } else player.mark(item, ws.current, at);
       inspect.setAttribute("aria-label", "Inspect rank " + rank);
       inspect.onclick = () => {
         pause();
         ws.rank = rank;
-        ws.go("review");
+        if (sample) {
+          ws.selected = camera;
+          ws.focus = true;
+          ws.showMeasurements = true;
+          ws.evidence = false;
+          ws.seek(at);
+          ws.refresh();
+        } else ws.go("review");
       };
-      player.mark(item, ws.current, at);
       updateClip();
       clip.onclick = () => {
         if (preview) {
@@ -114,8 +139,8 @@ function card(ws: Workspace, grid: HTMLElement, camera: string) {
  * playhead, including fractional seeks. Boxes require a paused measurement. */
 export function evidence(ws: Workspace, root: HTMLElement) {
   const a = ws.data!,
-    q = ws.current!,
-    rows = q.reports;
+    analysis = a.analysis,
+    rows = ws.current?.reports ?? analysis!.reports;
   const first = Math.max(0, Math.ceil((a.from - a.origin) / 1000));
   const last = Math.min(rows.length - 1, reportSecond(a.origin, a.to - 1));
   const empty = new Set<number>();
@@ -129,20 +154,20 @@ export function evidence(ws: Workspace, root: HTMLElement) {
   };
   rescan();
   root.innerHTML =
-    heading(ws, "Archived playback", filters(ws)) +
+    heading(ws, "Archived playback", filters(ws, true)) +
     `<div class="row between wrap playback-tools">
     ${playbackModes(true)}
-    <div class="row wrap">
+    <div class="row wrap report-jump">
       ${btn("prev", "Previous report", "left", "", true)}
       <label class="row small">Report <input aria-label="Jump to report second" type="number" id="evidence-second" min="${first}" max="${last}" required></label>
       ${btn("next", "Next report", "right", "", true)}
-      ${btn("snap", "Show measured frame", "crosshair", "plain")}
-    </div>${btn("review", "Review branches", "branch", "primary")}</div>
+      <button type="button" data-do="snap" class="btn plain" aria-label="Show measured frame" title="Show measured frame">${icon("crosshair", 17)}<span class="snap-text">Show measured frame</span><span class="short-snap">Frame</span></button>
+    </div>${analysis ? `<span class="badge analysis-label">${analysis.method === change ? "Pixel change" : "Detector boxes"} · No identity query</span>` : btn("review", "Review branches", "branch", "primary")}</div>
     <section class="panel sequence" aria-label="Recorded report timeline">
       <div class="row wrap between">
         <div class="row wrap">
           ${btn("play-reports", "Play video", "play", "primary")}
-          <select aria-label="Report direction" id="report-direction"><option value="1">Forward · video</option><option value="-1">Backward · report steps</option></select>
+          <select aria-label="Report direction" id="report-direction"><option value="1">Forward</option><option value="-1">Back · steps</option></select>
           <select aria-label="Report playback speed" id="report-speed"><option value="0.25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
         </div>
         <span class="row"><span class="stamp" id="sequence-time"></span><small>/ ${ws.moment(a.to, true)} ${ws.clockType}</small></span>
@@ -167,7 +192,7 @@ export function evidence(ws: Workspace, root: HTMLElement) {
     rate = one<HTMLSelectElement>("#report-speed"),
     prev = one<HTMLButtonElement>("[data-do=prev]"),
     next = one<HTMLButtonElement>("[data-do=next]"),
-    review = one<HTMLButtonElement>("[data-do=review]"),
+    review = root.querySelector<HTMLButtonElement>("[data-do=review]"),
     snap = one<HTMLButtonElement>("[data-do=snap]"),
     title = one(".evidence-title"),
     grid = one(".evidence-grid"),
@@ -188,6 +213,7 @@ export function evidence(ws: Workspace, root: HTMLElement) {
     return undefined;
   }
   function bind(sec: number) {
+    one("#active-filters").textContent = `K ${ws.k}${ws.floor === null ? "" : " · min " + ws.floor}`;
     const tail = sec > last,
       valid = sec >= first && !tail;
     if (ws.cursor !== sec) ws.rank = 1;
@@ -195,12 +221,18 @@ export function evidence(ws: Workspace, root: HTMLElement) {
     jump.value = valid ? String(sec) : "";
     prev.disabled = adjacent(-1) === undefined;
     next.disabled = adjacent(1) === undefined;
-    review.disabled = snap.disabled = !valid;
+    snap.disabled = !valid;
+    if (review) review.disabled = !valid;
     const row = valid ? rows[sec] : undefined;
     const items = row ? branches(row, ws.visible, ws.k, ws.floor) : [];
     const at = a.origin + sec * 1000;
     title.hidden = !row;
-    if (row) {
+    if (row && "samples" in row) {
+      title.innerHTML = `<h2>${items.length} of ${row.suggestions.length} results</h2>
+      <span class="badge">${measurementState(row, analysis!.method)}</span>
+      <span class="small">Sampled at <b class="mono" id="stamp">${ws.moment(at, true)}</b> · ${row.samples.size} of ${a.lanes.size} cameras</span>
+      ${filterSummary(ws, row)}`;
+    } else if (row) {
       const state = row.state === "unknown" ? "Unknown · Engine abstained" : reportStatus(row, items);
       title.innerHTML = `<h2>${items.length} of ${row.suggestions.length} candidates</h2>
       <span class="badge ${row.state === "unknown" ? "amber" : ""}">${state}</span>
@@ -210,11 +242,11 @@ export function evidence(ws: Workspace, root: HTMLElement) {
     blank.hidden = !!items.length;
     if (!items.length) {
       blank.innerHTML = row
-        ? `<h2>${row.suggestions.length ? "No visible branches" : "No branches"}</h2><p>${reason(row, 0)}</p>${row.suggestions.length ? btn("unfilter", "Clear filters", "sliders") : ""}`
+        ? `<h2>${analysis ? (row.suggestions.length ? "All results filtered" : "No result at this sample") : row.suggestions.length ? "No visible branches" : "No branches"}</h2><p>${"samples" in row ? (row.suggestions.length ? "The current display filters hide every result." : row.samples.size ? "Use the arrows to examine other samples, or play all footage in Camera wall." : "No recorded measurement at this second. Check the camera wall for video coverage.") : reason(row, 0)}</p>${row.suggestions.length ? btn("unfilter", "Clear filters", "sliders") : ""}`
         : `<h2>${tail ? "End of saved reports" : "Before saved reports"}</h2><p>No ranking at this time. Switch to Camera wall to see available footage.</p>`;
       on("unfilter", () => one<HTMLButtonElement>("[data-do=show-every]").click(), blank);
     }
-    grid.className = "evidence-grid cards-" + items.length;
+    grid.className = "evidence-grid cards-" + items.length + (a.historical ? " historic-ratio" : "");
     const used = new Set<string>();
     const counts = new Map<string, number>();
     items.forEach((item, i) => {
@@ -224,7 +256,7 @@ export function evidence(ws: Workspace, root: HTMLElement) {
       used.add(key);
       const c = cards.get(key) ?? card(ws, grid, item.camera);
       cards.set(key, c);
-      c.bind(item, i, at, pause, () => go(sec));
+      c.bind(item, i, at, pause, () => go(sec), analysis?.reports[sec]?.samples.get(item.camera));
     });
     for (const [key, c] of cards)
       if (!used.has(key)) {
@@ -288,7 +320,7 @@ export function evidence(ws: Workspace, root: HTMLElement) {
       : icon("play") + (reverse ? "Step back" : "Play video");
     one("#sequence-hint").textContent = reverse
       ? "Backward steps through saved reports · no reverse video"
-      : "Continuous video · ranks at 1 Hz · boxes on measured frames only";
+      : "Continuous video · 1 Hz ranks · boxes on samples only";
   }
   function pause() {
     transport.pause();

@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  newAnalysis,
+  readSamples,
+  rankSamples,
+  measurementState,
+  change,
+  detector,
+} from "../dist/analysis.js";
+import {
   openFolder,
   parsePartition,
   parseMeasurements,
@@ -544,4 +552,67 @@ test("video-only folder loading ignores unlisted reports and switches to the ind
     () => openFolder(inputs.filter((f) => !f.webkitRelativePath.endsWith("session-026/view-7.mp4"))),
     /Missing session-026/,
   );
+});
+
+test("unseeded analysis validates real file intervals, preserves original order and separates gaps", () => {
+  const a = manifest({ ...doc, segments: [{ ...clip, durationMs: 3000, frameCount: 72 }] }, resolve);
+  const desc = { version: 1, method: detector, files: ["clip.json"] };
+  const box = (score) => ({ score, xyxy: [10, 20, 30, 40] });
+  const first = { frame: 1, ptsUs: 0, second: 0, boxes: [box(0.4), box(0.9), box(0.7)] };
+  const second = { frame: 25, ptsUs: 1000000, second: 1, boxes: [] };
+  const record = {
+    ...desc,
+    camera: clip.camera,
+    path: clip.path,
+    recording: a.recording,
+    offsetMs: 0,
+    durationMs: 3000,
+    frameCount: 72,
+    resolution: [100, 100],
+    samples: [first, second],
+  };
+  function parse(patch = {}, type = detector) {
+    const analysis = newAnalysis(a, { ...desc, method: type });
+    readSamples(analysis, a, a.segments[0], { ...record, method: type, ...patch });
+    return rankSamples(analysis);
+  }
+  const result = parse();
+
+  assert.equal(result.count, 2);
+  assert.equal(a.queries.length, 0);
+  assert.deepEqual(
+    result.reports[0].suggestions.map((s) => s.score),
+    [0.9, 0.7, 0.4],
+  );
+  assert.deepEqual(
+    first.boxes.map((b) => b.score),
+    [0.4, 0.9, 0.7],
+  );
+  const visible = branches(result.reports[0], new Set(["1"]), 3, 0.6);
+  assert.deepEqual(
+    visible.map((s) => s.rank),
+    [1, 2],
+  );
+  assert.match(measurementState(result.reports[1], detector), /No detections/);
+  assert.match(measurementState(result.reports[2], detector), /No sample/);
+  for (const key of ["path", "camera", "recording", "durationMs", "frameCount", "offsetMs"]) {
+    assert.throws(() => parse({ [key]: "mismatch" }), /does not match/);
+  }
+  for (const patch of [
+    { ptsUs: 1000001 },
+    { frame: 73 },
+    { frame: 1 },
+    { second: 3 },
+    { boxes: [box(1.02)] },
+    { baseline: true },
+  ]) {
+    assert.throws(() => parse({ samples: [first, { ...second, ...patch }] }));
+  }
+  assert.throws(() => parse({ samples: [second, second] }), /duplicate/);
+  assert.throws(() => parse({ samples: [second] }, change), /preceding/);
+  assert.throws(() => newAnalysis(a, { ...desc, method: "something-else" }), /Unsupported/);
+  const motion = parse({ samples: [{ ...first, boxes: [], baseline: true }, second] }, change);
+  assert.match(measurementState(motion.reports[0], change), /Baseline/);
+  assert.match(measurementState(motion.reports[1], change), /No change/);
+  assert.throws(() => newAnalysis({ ...a, measurements: {} }, desc), /separately/);
 });

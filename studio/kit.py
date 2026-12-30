@@ -11,7 +11,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-WEB = """app archive benchmark clock compare connections data drawing editor evidence
+WEB = """analysis app archive benchmark clock compare connections data drawing editor evidence
 filters fixtures graph layout library media plan playback review rooms search ui workspace""".split()
 FILES = [
     "LICENSE",

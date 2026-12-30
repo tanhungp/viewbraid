@@ -19,6 +19,11 @@ export class Workspace {
   private position() {
     return {
       time: this.time,
+      plan: this.plan,
+      history: this.history,
+      prior: this.prior,
+      showMeasurements: this.showMeasurements,
+      graph: this.graph,
       selected: this.selected,
       visible: new Set(this.visible),
       current: this.current,
@@ -38,8 +43,13 @@ export class Workspace {
     if (!target || target === this.data || !this.data) return;
     this.saved.set(this.data.recording, this.position());
     this.data = target;
-    const keys = [...target.lanes.keys()];
-    this.plan = groupRooms(blank(keys), target.recording);
+    const keys = [...target.lanes.keys()].sort((x, y) => x.localeCompare(y, "en", { numeric: true }));
+    this.plan = target.historical ? groupRooms(blank(keys), target.recording) : blank(keys);
+    if (!target.historical) this.plan.name = ("Recording " + target.recording).slice(0, 48);
+    this.history = [];
+    this.prior = [];
+    this.graph = false;
+    this.showMeasurements = !!target.analysis || (!!target.measurements && !target.queries.length);
     this.evidence = false;
     this.focus = false;
     const pos = this.saved.get(id);
@@ -166,7 +176,11 @@ export class Workspace {
       plan.name = a.recording === "local" ? "Local archive" : `Recording ${a.recording}`.slice(0, 48);
     // Validate the prospective archive and plan before releasing the active review.
     this.data = a;
-    this.sessions = a?.historical ? [a, ...(a.secondSession ? [a.secondSession] : [])] : [];
+    this.sessions = a?.historical
+      ? [a, ...(a.secondSession ? [a.secondSession] : [])]
+      : a?.otherSessions?.length
+        ? [a, ...a.otherSessions]
+        : [];
     this.saved.clear();
     this.current = undefined;
     this.reviews.clear();
@@ -186,7 +200,7 @@ export class Workspace {
     this.floor = null;
     this.cursor = 0;
     this.rank = 1;
-    this.showMeasurements = !!a?.measurements && !a.queries.length;
+    this.showMeasurements = !!a?.analysis || (!!a?.measurements && !a.queries.length);
     this.zoom = 1;
     this.speed = 1;
     this.reportDirection = "1";
@@ -221,11 +235,12 @@ export class Workspace {
   }
   reportAtPlayhead() {
     if (!this.data?.segments.length || !this.current) return;
-    const sec = sameInstant(this.time, this.seedTime)
-      ? this.current.seed.second
-      : reportSecond(this.data.origin, this.time);
+    const sec =
+      !this.evidence && sameInstant(this.time, this.seedTime)
+        ? this.current.seed.second
+        : reportSecond(this.data.origin, this.time);
     // Opening a demo at its initial reference goes to the first useful comparison.
-    if (!this.data.full025 && sameInstant(this.time, this.seedTime)) return;
+    if (!this.evidence && !this.data.full025 && sameInstant(this.time, this.seedTime)) return;
     if (!this.current.reports[sec]) {
       this.cursor = sec < 0 ? 0 : this.current.reports.length - 1;
       this.rank = 1;
@@ -318,7 +333,7 @@ export class Workspace {
 }
 
 function sessionSelect(ws: Workspace) {
-  return `<label class="row small session-select">Session<select id="session" aria-label="Recording session">${ws.sessions.map((s) => option(s.recording, s.recording + (s.full025 ? " · Review" : " · Video only"), s === ws.data)).join("")}${ws.sessions.length === 1 && ws.data?.recording === "025" ? '<option disabled value="026">026 · Not included</option>' : ""}${ws.page === "archive" ? '<option value="choose">Open another archive…</option>' : ""}</select></label>`;
+  return `<label class="row small session-select">Session<select id="session" aria-label="Recording session">${ws.sessions.map((s) => option(s.recording, s.recording + (s.queries.length ? " · Review" : s.analysis ? " · Measurements" : " · Video only"), s === ws.data)).join("")}${ws.sessions.length === 1 && ws.data?.recording === "025" ? '<option disabled value="026">026 · Not included</option>' : ""}${ws.page === "archive" ? '<option value=":choose">Open another archive…</option>' : ""}</select></label>`;
 }
 export function heading(ws: Workspace, title: string, actions: string) {
   return `<div class="page-heading">

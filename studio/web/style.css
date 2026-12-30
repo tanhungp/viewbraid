@@ -3139,3 +3139,148 @@ dialog:has(.connection-fields) {
 .cart-shortcut rect:focus-visible {
   opacity: 1;
 }
+
+.overlay rect[role="button"] {
+  pointer-events: all;
+  cursor: pointer;
+}
+.overlay rect[role="button"]:focus-visible,
+.overlay rect[role="button"]:hover {
+  fill: #46ffdf22;
+  stroke: white;
+  stroke-width: 3;
+}
+.sample-meta {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.measured-card .card-actions {
+  gap: 6px;
+}
+#report-cards .candidate-video {
+  min-width: 0;
+}
+#sequence-hint {
+  color: var(--muted);
+}
+.dialog-body summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Keep the moving evidence visible, including when the ranking changes size. */
+.filter-toggle,
+.short-snap {
+  display: none;
+}
+#active-filters {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+}
+.sequence {
+  position: sticky;
+  top: 6px;
+  z-index: 3;
+}
+#sequence-hint,
+.sample-meta {
+  color: var(--sub);
+}
+.evidence-grid:not(.historic-ratio) .screen {
+  aspect-ratio: 16 / 9;
+}
+.measured-card .screen {
+  max-height: max(210px, calc(100svh - 535px));
+}
+main:has(.sequence) .page-heading {
+  padding-block: 16px 13px;
+}
+main:has(.sequence) .playback-tools {
+  margin-bottom: 10px;
+}
+main:has(.sequence) .filter-bar {
+  padding: 8px 14px;
+  margin-bottom: 10px;
+}
+.evidence-title {
+  margin: 10px 0;
+}
+#report-cards .measured-card {
+  gap: 8px;
+}
+.evidence-title .badge {
+  white-space: normal;
+}
+.measured-card h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  main:has(.sequence) .page-heading {
+    padding-block: 10px;
+    gap: 7px;
+  }
+  main:has(.sequence) .heading-text h1 {
+    font-size: 18px;
+  }
+  main:has(.sequence) .heading-text .badge,
+  .analysis-label,
+  .snap-text {
+    display: none;
+  }
+  main:has(.sequence) .actions {
+    width: 100%;
+    gap: 6px;
+  }
+  .filter-toggle {
+    display: inline-flex;
+  }
+  #display-inputs {
+    width: 100%;
+  }
+  main:has(.filter-toggle[aria-expanded="false"]) :is(#display-inputs, #display-settings) {
+    display: none;
+  }
+  .short-snap {
+    display: inline;
+  }
+  main:has(.sequence) .playback-tools {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  #evidence-second {
+    width: 60px;
+  }
+  .report-jump {
+    gap: 5px;
+  }
+  .report-jump .btn {
+    padding-inline: 6px;
+  }
+  .sequence {
+    margin-block: 6px;
+    padding: 8px 10px 4px;
+  }
+  #sequence-hint {
+    font-size: 11px;
+  }
+  #report-speed,
+  #report-direction {
+    padding: 5px 17px 5px 5px;
+    font-size: 12px;
+  }
+  .evidence-title {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .evidence-title h2 {
+    font-size: 14px;
+  }
+  .evidence-title .badge {
+    font-size: 11px;
+  }
+  main:has(.sequence) .site-name {
+    overflow-wrap: anywhere;
+  }
+}

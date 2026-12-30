@@ -7,6 +7,7 @@ import {
   openFolder,
   searchOnly,
 } from "./archive.js";
+import { change } from "./analysis.js";
 import { check, day, duration, readJson, utc } from "./data.js";
 import { openSample } from "./fixtures.js";
 import { btn, download, e, empty, icon, modal, on, one, option } from "./ui.js";
@@ -24,18 +25,23 @@ export function folder(ws: Workspace) {
   modal(
     "Open a recording folder",
     `
-    <p>Select the folder containing <code>archive.json</code> or the year folders. Files stay in this browser tab. The browser may call the file picker an upload. Select only the recording folder.</p>
-    <code class="sample-path">2026/05/14/1/20260514T094200.000Z_24000ms.mp4</code>
+    <p>Select a Studio archive, a parent folder of sessions, or UTC year folders. Files stay on this device even if the browser calls this an upload.</p>
+    <label class="inline"><input type="checkbox" name="aligned">Aligned files · one MP4 or WebM per camera, all starting together at zero</label>
+    <details><summary>My files need conversion, offsets or analysis</summary>
+    <p>From the ViewBraid checkout, run the following for a synchronized folder. Then select the new output here. Omit <code>--aligned</code> for a manifest or UTC partitions.</p>
+    <code class="sample-path">uv run --frozen --with imageio-ffmpeg==0.8.2 python -m studio.collection "My videos" --aligned --out .local/review</code>
+    <p>The default measures changed pixels. Use <code>--analysis none</code> for playback only or see docs/local-recordings.md for detector setup. A partition filename looks like this.</p>
+    <code class="sample-path">2026/05/14/1/20260514T094200.000Z_24000ms.mp4</code></details>
     <label>Archive root<input name="files" type="file" webkitdirectory multiple required></label>
     ${hasPlan ? `<label class="inline"><input type="checkbox" name="plan" ${ws.data?.demo || ws.data?.historical ? "" : "checked"}>Reuse the current site plan by camera ID</label>` : ""}
-    <label class="inline"><input type="checkbox" required>I selected synthetic or consented benchmark footage.</label>
+    <label class="inline"><input type="checkbox" required>I selected synthetic or consented recordings that I am authorized to review.</label>
     ${replaceWarning(ws)}`,
     "Index recordings",
     async (data, active) => {
       const files = data
         .getAll("files")
         .filter((file): file is File => file instanceof File && !!file.name);
-      const a = await openFolder(files);
+      const a = await openFolder(files, data.has("aligned"), active);
       if (!active()) return;
       ws.open(a, data.has("plan") ? ws.plan : undefined);
       ws.go("archive");
@@ -102,6 +108,16 @@ function info() {
 
 function results(ws: Workspace, a: Archive) {
   const q = ws.current;
+  if (a.analysis) {
+    const motion = a.analysis.method === change;
+    const r = a.analysis.reports;
+    const first = r.find((row) => row.suggestions.length);
+    return `<h2>${motion ? "Pixel change" : "Detector results"}</h2>
+    <p>${motion ? "Each outline spans pixels that changed between successive one-second samples. The first sample of each file is a baseline." : "Independent boxes from Intel retail detector 0013 at a raw cutoff of 0.20. No target or identity is assigned."}</p>
+    <dl><dt>Samples</dt><dd>${a.analysis.count}</dd><dt>Seconds with results</dt><dd>${r.filter((row) => row.suggestions.length).length}</dd></dl>
+    <p>Choose a box at a paused sample to inspect the source frame. Top-K orders ${motion ? "views by changed pixel fraction" : "boxes by detector score"}.</p>
+    ${btn("ranked", first ? "First result · " + ws.moment(a.origin + first.second * 1000) : "View sample timeline", "branch", "primary")}`;
+  }
   if (!q && a.historical)
     return `<h2>Playback only</h2><p>There is no prepared search for this recording. Ranked evidence, reference selection and decisions are unavailable.</p>${btn("watch", "Open camera wall", "grid", "primary")}`;
   if (!q)
@@ -134,6 +150,7 @@ function recordings(ws: Workspace, a: Archive) {
     <div class="stats">
       <div><b>${a.lanes.size}</b>Cameras</div><div><b>${count}</b>Files</div><div><b>${a.historical ? `${a.to / 1000} s` : duration(a.to - a.from)}</b>Time span</div><div><b>${gapCount}</b>${a.historical ? "Earlier ends" : "Gaps"}</div>
     </div>
+    ${a.alignment ? `<p class="recording-note">${a.alignment === "aligned" ? "Aligned files · you confirmed a shared start at 0 s." : a.alignment === "single" ? "One file · elapsed clock starts at 0 s." : a.alignment === "partition" ? "UTC clock from folder names." : "Offsets supplied by the source manifest."} Check synchronization against a known event.</p>` : ""}
     ${a.historical ? `<p class="recording-note">${a.full025 ? "All 269 reports have video in every view." : "Only recorded footage is available."} Source frame 1 starts at 0 s. Each 30 fps file ends independently. Times are rounded to milliseconds.</p>` : ""}
     <div class="row wrap table-controls">
       <select aria-label="Filter recordings by camera" id="camera-filter">${option("", "All cameras", true)}${[...a.lanes.keys()].map((id) => option(id, ws.name(id), false)).join("")}</select>
@@ -168,7 +185,7 @@ function table(ws: Workspace, a: Archive) {
         .map(
           (s, i) => `<tr><td><b>${e(ws.name(s.camera))}</b></td>
       <td class="mono">${a.absolute ? day(s.start) + "<br>" : ""}${ws.moment(s.start, true)}</td><td>${a.historical ? `${ws.moment(s.end, true)} · ${s.frameCount}` : duration(s.end - s.start)}</td>
-      <td class="path" title="${e(s.path)}">${e(s.path.split("/").at(-1))}</td><td>${btn("open-file", `Open ${ws.name(s.camera)} at ${ws.moment(s.start)}`, "play", "", true, `data-index="${i}"`)}</td></tr>`,
+      <td class="path" title="${e(s.path)}">${e(a.alignment && s.frameCount ? s.path : s.path.split("/").at(-1))}</td><td>${btn("open-file", `Open ${ws.name(s.camera)} at ${ws.moment(s.start)}`, "play", "", true, `data-index="${i}"`)}</td></tr>`,
         )
         .join("") || '<tr><td colspan="5">No files match this filter.</td></tr>';
     one("#range").textContent = rows.length
@@ -209,24 +226,34 @@ export function library(ws: Workspace, root: HTMLElement) {
   const a = ws.data;
   const replay = !!document.getElementById("private-replay");
   const sources = `<div class="panel source-info"><div class="row between"><h2>Sources</h2>${icon("lock", 18)}</div>
-    <dl><dt>Recording folder</dt><dd>Local files</dd><dt>Measurements</dt><dd>${a?.full025 ? "Ranked boxes only" : a?.measurements ? `${a.measurements.samples.size} samples · ${e(a.measurements.method)}` : "None"}</dd><dt>RTSP recording</dt><dd>${location.protocol === "file:" ? "Unavailable" : "Loopback CLI only"}</dd><dt>Live inference</dt><dd>Unavailable</dd></dl>
+    <dl><dt>Recording folder</dt><dd>Local files</dd><dt>Measurements</dt><dd>${a?.analysis ? e(a.analysis.method) : a?.full025 ? "Ranked boxes only" : a?.measurements ? `${a.measurements.samples.size} samples · ${e(a.measurements.method)}` : "None"}</dd><dt>RTSP recording</dt><dd>${location.protocol === "file:" ? "Unavailable" : "Loopback CLI only"}</dd><dt>Live inference</dt><dd>Unavailable</dd></dl>
     ${a?.credit ? `<p class="small" style="overflow-wrap:anywhere">${e(a.credit)}</p>` : ""}
     ${btn("info", location.protocol === "file:" ? "File formats" : "Formats & test source", "info", "plain")}</div>`;
   root.innerHTML =
     heading(
       ws,
       "Archive",
-      (a?.historical ? btn("watch", "Camera wall", "grid") : btn("import", "Load results", "upload")) +
-        btn("folder", "Open folder", "folder", "primary"),
+      (a?.historical || a?.analysis
+        ? btn("watch", "Camera wall", "grid")
+        : btn("import", "Load results", "upload")) + btn("folder", "Open folder", "folder", "primary"),
     ) +
-    `<div class="archive-layout">${a ? recordings(ws, a) : empty("Open local recordings", "Choose a folder with archive.json or UTC year folders. Use generated or consented benchmark footage. Files stay on this device.", btn("folder", "Choose folder", "folder", "primary"))}
+    `<div class="archive-layout">${a ? recordings(ws, a) : empty("Open local recordings", "Open aligned videos, UTC folders, or a Studio archive. Use authorized recordings only. Files stay on this device.", btn("folder", "Choose folder", "folder", "primary"))}
     <div class="stack">${a ? `<div class="panel source-info">${results(ws, a)}</div>` : ""}${sources}
     <div class="row wrap">
       ${a ? btn("close", "Close session", "close", "plain") : ""}${ws.sampleAvailable && !a?.demo ? btn("sample", replay ? "Reopen private replay" : "Open demo", "play") : ""}
     </div></div></div>`;
   if (a?.segments.length) table(ws, a);
   wireReferences(ws, root);
-  on("watch", () => ws.go("playback"));
+  on("watch", () => {
+    ws.evidence = false;
+    ws.go("playback");
+  });
+  on("ranked", () => {
+    const first = a?.analysis?.reports.find((row) => row.suggestions.length);
+    if (a && first) ws.seek(a.origin + first.second * 1000);
+    ws.evidence = true;
+    ws.go("playback");
+  });
   on("folder", () => folder(ws));
   on("import", () => search(ws));
   on("review", () => ws.go("review"));

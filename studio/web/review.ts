@@ -275,6 +275,20 @@ function referenceHistory(ws: Workspace, q: Query) {
 export function review(ws: Workspace, root: HTMLElement) {
   const q = ws.current,
     a = ws.data;
+  if (a?.analysis) {
+    root.innerHTML =
+      heading(ws, "Review", "") +
+      empty(
+        "Local measurements",
+        "Inspect the measured boxes and source times in Top-K. This archive has no reference query or identity decisions.",
+        btn("measured", "View measurements", "branch", "primary"),
+      );
+    on("measured", () => {
+      ws.evidence = true;
+      ws.go("playback");
+    });
+    return;
+  }
   if (!q || !a) {
     root.innerHTML =
       heading(ws, "Review", "") +

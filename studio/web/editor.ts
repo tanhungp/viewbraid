@@ -52,8 +52,8 @@ function editCamera(ws: Workspace, existing?: Camera) {
     }
     ${field("Camera name", "name", cam.name, 0, 36)}
     <label>Group<select name="group">${groupOptions(plan, cam.group)}</select></label>
-    <div class="pair">${field("X position", "x", cam.x, 0, WIDTH)}${field("Y position", "y", cam.y, 0, HEIGHT)}</div>
-    ${existing ? btn("remove-camera", connected ? "Remove from map" : "Delete camera", "trash", "danger") : "<small>Adjust the position by dragging the camera or editing X and Y.</small>"}`,
+    ${ws.graph ? "<small>Groups organize the wall. Edit the map separately to place cameras.</small>" : `<div class="pair">${field("X position", "x", cam.x, 0, WIDTH)}${field("Y position", "y", cam.y, 0, HEIGHT)}</div>`}
+    ${existing && (!connected || !ws.graph) ? btn("remove-camera", connected ? "Remove from map" : "Delete camera", "trash", "danger") : ""}`,
     existing ? "Save camera" : "Add camera",
     (data) => {
       const key = id(data.get("id") ?? cam.id),
@@ -63,9 +63,9 @@ function editCamera(ws: Workspace, existing?: Camera) {
         id: key,
         name: label(data.get("name"), 36),
         group: id(data.get("group")),
-        x: Number(data.get("x")),
-        y: Number(data.get("y")),
-        placed: true,
+        x: ws.graph ? cam.x : Number(data.get("x")),
+        y: ws.graph ? cam.y : Number(data.get("y")),
+        placed: ws.graph ? cam.placed : true,
       };
       if (existing) next.cameras[next.cameras.findIndex((c) => c.id === key)] = result;
       else next.cameras.push(result);
@@ -296,9 +296,7 @@ export function editor(ws: Workspace, root: HTMLElement): void | (() => void) {
   root.innerHTML = heading(
     ws,
     ws.graph ? "Camera graph" : "Floor plan",
-    (ws.data?.demo || !ws.data
-      ? btn("graph", ws.graph ? "Map editor" : "Camera graph", ws.graph ? "plan" : "branch")
-      : "") +
+    btn("graph", ws.graph ? "Map editor" : "Camera graph", ws.graph ? "plan" : "branch") +
       btn("manage", "Plan & import", "image") +
       btn("export", "Export plan", "download") +
       btn("add", "Add camera", "plus", "primary"),

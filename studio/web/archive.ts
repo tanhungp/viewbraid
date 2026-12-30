@@ -1,4 +1,5 @@
 import { check, id, int, list, record, utc, readJson, resolution } from "./data.js";
+import { newAnalysis, readSamples, rankSamples, type Analysis } from "./analysis.js";
 import { addHandoff, applyBenchmarkProfile } from "./benchmark.js";
 import { parseSearch, parseBox, type Box, type Query } from "./search.js";
 
@@ -27,6 +28,9 @@ export type Archive = {
   lanes: Map<string, Segment[]>;
   queries: Query[];
   measurements?: Measurements;
+  analysis?: Analysis;
+  alignment?: "aligned" | "single" | "manifest" | "partition";
+  otherSessions?: Archive[];
   seeds?: Map<string, Query>;
   demo: boolean;
   scenes?: Map<string, string>;
@@ -241,6 +245,19 @@ export function manifest(
     );
     a.credit = doc.credit;
   }
+  if (doc.alignment !== undefined) {
+    const x = doc.alignment;
+    check(
+      x === "aligned" || x === "single" || x === "manifest" || x === "partition",
+      "Unknown alignment",
+    );
+    check(
+      (x !== "aligned" && x !== "single") || (elapsed && segments.every((s) => s.start === 0)),
+      "Aligned views must start at elapsed zero",
+    );
+    check(x !== "partition" || !elapsed, "Partition clocks require UTC");
+    a.alignment = x;
+  }
   applyBenchmarkProfile(a, doc);
   return a;
 }
@@ -276,6 +293,10 @@ export function exportIndex(a: Archive) {
   return {
     version: 1,
     recording: a.recording,
+    ...(a.alignment ? { alignment: a.alignment } : {}),
+    ...(a.analysis
+      ? { analysis: { version: 1, method: a.analysis.method, files: a.analysis.files } }
+      : {}),
     ...(a.credit !== undefined ? { credit: a.credit } : {}),
     ...(!a.absolute
       ? { clock: "elapsed" }
@@ -292,13 +313,41 @@ export function exportIndex(a: Archive) {
   };
 }
 
-export async function openFolder(files: File[]) {
+export async function openFolder(files: File[], aligned = false, active = () => true) {
   const items = new Map<string, File>();
   for (const file of files) {
     const path = file.webkitRelativePath.split("/").slice(1).join("/") || file.name;
     check(!items.has(path), "Duplicate file paths");
     items.set(path, file);
   }
+  if (aligned) return alignedFolder(items, active);
+  if (!items.has("archive.json")) {
+    const folders = [...items.keys()].filter((p) => /^[^/]+\/archive\.json$/.test(p)).sort();
+    if (folders.length) {
+      check(folders.length <= 16, "Select at most 16 recording folders together");
+      const sessions: Archive[] = [];
+      for (const name of folders) {
+        check(active(), "Cancelled");
+        const prefix = name.slice(0, -"archive.json".length);
+        const subset = new Map(
+          [...items].filter(([p]) => p.startsWith(prefix)).map(([p, f]) => [p.slice(prefix.length), f]),
+        );
+        const session = await openOne(subset, active);
+        check(!session.historical, "Open a CHIRLA archive by its own recording folder");
+        check(
+          !sessions.some((s) => s.recording === session.recording),
+          "Session IDs must differ. Prepare each folder with a unique --recording ID.",
+        );
+        sessions.push(session);
+      }
+      sessions[0].otherSessions = sessions.slice(1);
+      return sessions[0];
+    }
+  }
+  return openOne(items, active);
+}
+
+async function openOne(items: Map<string, File>, active: () => boolean) {
   function get(path: string): File {
     const file = items.get(path);
     check(file, `Missing ${path}`);
@@ -320,12 +369,32 @@ export async function openFolder(files: File[]) {
     }
     if (doc.measurements !== undefined)
       archive.measurements = parseMeasurements(await readJson(get(pathOf(doc.measurements))), archive);
+    if (doc.analysis !== undefined) {
+      const result = newAnalysis(archive, doc.analysis);
+      let total = 0;
+      for (const [i, name] of result.files.entries()) {
+        check(active(), "Cancelled");
+        const json = get(pathOf(name));
+        total += json.size;
+        check(total <= 64 * 1024 ** 2, "Split analysis larger than 64 MiB into smaller sessions");
+        readSamples(result, archive, archive.segments[i], await readJson(json));
+      }
+      archive.analysis = rankSamples(result);
+    }
     return archive;
   }
   const media = [...items].filter(([p]) => /\.(mp4|m4v|webm)$/i.test(p));
   check(
+    ![...items.keys()].some((name) => /\.(mov|avi|mkv)$/i.test(name)),
+    "For MOV, AVI or MKV, use studio.collection to create a silent archive first.",
+  );
+  check(
     media.length > 0 && media.length <= 50000,
     "Choose a folder with 1–50,000 recordings or archive.json",
+  );
+  check(
+    media.every(([path]) => partition.test(path)),
+    "No recording clock. For one synchronized file per camera choose Aligned files. Otherwise use archive.json or YYYY/MM/DD/camera/YYYYMMDDTHHMMSS.sssZ_12000ms.mp4.",
   );
   const segments = media.map(([path, file]) => ({ ...parsePartition(path), media: file }));
   return index(segments, "local", Math.min(...segments.map((s) => s.start)), [], false);
@@ -336,4 +405,71 @@ export function searchOnly(input: unknown) {
   const a = index([], queries[0].recording, 0, queries, false);
   a.source = "Results only";
   return a;
+}
+
+/** Direct, playback-only import. A user must explicitly confirm a shared start. */
+async function alignedFolder(items: Map<string, File>, active: () => boolean) {
+  const media = [...items].filter(([path]) => /\.(webm|m4v|mp4|mov|mkv|avi)$/i.test(path));
+  check(media.length > 0 && media.length <= 128, "Choose one local video per camera (up to 128)");
+  check(
+    ![...items.keys()].some((p) => /(^|\/)archive\.json$/.test(p) || partition.test(p)),
+    "This folder has its own clock. Uncheck Aligned files to open it.",
+  );
+  const segments: Segment[] = [];
+  for (const [path, file] of media) {
+    check(active(), "Cancelled");
+    check(
+      /\.(webm|m4v|mp4)$/i.test(path),
+      "Use the studio.collection command to convert MOV, MKV or AVI.",
+    );
+    const camera = id(
+      file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^A-Za-z0-9_-]+/g, "-")
+        .replace(/^[-_]+|[-_]+$/g, ""),
+    );
+    check(
+      !segments.some((s) => s.camera === camera),
+      "Duplicate camera filename. Use an archive.json with camera IDs and offsets.",
+    );
+    const end = await durationOf(file);
+    segments.push({ path: pathOf(path), camera, start: 0, end, media: file });
+  }
+  const a = index(segments, "local", 0);
+  a.absolute = false;
+  a.alignment = "aligned";
+  return a;
+}
+
+function durationOf(file: File): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const stop = () => {
+      clearTimeout(timeout);
+      video.onerror = video.onloadedmetadata = null;
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(url);
+    };
+    const fail = () => {
+      stop();
+      reject(
+        new Error(
+          `Cannot read ${file.name}. Use studio.collection for a silent playback copy. Clips must fit one day.`,
+        ),
+      );
+    };
+    const timeout = window.setTimeout(fail, 10000);
+    video.preload = "metadata";
+    video.muted = true;
+    video.onerror = fail;
+    video.onloadedmetadata = () => {
+      const value = Math.round(video.duration * 1000);
+      if (!Number.isFinite(value) || value < 1 || value > 86400000 || !video.videoWidth) return fail();
+      stop();
+      resolve(value);
+    };
+    video.src = url;
+  });
 }

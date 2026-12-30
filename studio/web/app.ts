@@ -83,7 +83,7 @@ ws.refresh = () => {
   const session = root.querySelector<HTMLSelectElement>("#session");
   if (session)
     session.onchange = () => {
-      if (session.value === "choose") {
+      if (session.value === ":choose") {
         session.value = ws.data!.recording;
         folder(ws);
       } else ws.switchSession(session.value);

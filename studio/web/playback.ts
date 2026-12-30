@@ -1,3 +1,4 @@
+import { change } from "./analysis.js";
 import { type Archive, findSegment } from "./archive.js";
 import { frameTime, reportSecond, sameInstant } from "./clock.js";
 import { check, utc, day, clock, clamp, dateLabel, duration } from "./data.js";
@@ -19,7 +20,7 @@ import {
 
 function rail(ws: Workspace) {
   return `<aside class="play-rail panel">
-    <div class="row between"><h2>${ws.data?.historical ? "Room connections" : "Floor plan"}</h2>${ws.data?.demo ? btn("graph", "Camera graph", "branch", "plain", true) : ""}${ws.data?.historical ? btn("map", "Open camera layout", "expand", "plain", true) : btn("map", "Edit floor plan", "edit", "plain", true)}</div>
+    <div class="row between"><h2>${ws.data?.historical ? "Room connections" : "Floor plan"}</h2>${!ws.data?.historical ? btn("graph", "Camera graph", "branch", "plain", true) : ""}${ws.data?.historical ? btn("map", "Open camera layout", "expand", "plain", true) : btn("map", "Edit floor plan", "edit", "plain", true)}</div>
     <div class="mini-map">${
       ws.data?.historical
         ? `<button class="room-mini" data-do="map" aria-label="Explore room connections">${diagram(ws.selected, true)}</button>`
@@ -145,7 +146,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
     on("archive", () => ws.go("archive"));
     return;
   }
-  if (ws.current && ws.evidence) return evidence(ws, root);
+  if ((ws.current || a.analysis) && ws.evidence) return evidence(ws, root);
   const prepared = preparedReferences(a);
   const list = ws.active;
   if (list.length && !ws.visible.has(ws.selected)) ws.selected = list[0].id;
@@ -164,8 +165,8 @@ export function playback(ws: Workspace, root: HTMLElement) {
     heading(
       ws,
       a.historical ? "Archived playback" : ws.plan.name,
-      `<button class="row date text" data-do="time" aria-label="Jump to ${a.absolute ? "UTC" : "elapsed"} time">${icon("calendar")}<span id="play-date"></span></button>${pagination}${a.measurements ? `<label class="inline evidence-switch" title="Show recorded measurements at paused whole seconds instead of ranked results"><input type="checkbox" id="recorded" ${ws.showMeasurements ? "checked" : ""}>Recorded boxes</label>` : ""}${groupControls(ws)}
-    ${ws.current ? btn("review", "Review branches", "branch", "primary") : a.historical ? btn("archive", "Archive details", "archive") : btn("archive", "Load results", "upload")}`,
+      `<button class="row date text" data-do="time" aria-label="Jump to ${a.absolute ? "UTC" : "elapsed"} time">${icon("calendar")}<span id="play-date"></span></button>${pagination}${a.measurements || a.analysis ? `<label class="inline evidence-switch" title="Show recorded measurements at paused whole seconds instead of ranked results"><input type="checkbox" id="recorded" ${ws.showMeasurements ? "checked" : ""}>Recorded boxes</label>` : ""}${groupControls(ws)}
+    ${ws.current ? btn("review", "Review branches", "branch", "primary") : a.historical || a.analysis ? btn("archive", "Archive details", "archive") : btn("archive", "Load results", "upload")}`,
     ) +
     (a.full025
       ? `<div class="row wrap between playback-tools">
@@ -175,8 +176,8 @@ export function playback(ws: Workspace, root: HTMLElement) {
       </div>`
       : a.historical
         ? `<div class="row wrap between playback-tools">${playbackModes(false, false)}<span class="small muted">Playback only · No prepared reports for recording ${e(a.recording)}</span></div>`
-        : ws.current
-          ? `<div class="row wrap between playback-tools">${playbackModes(false)}<small>Fixed camera order · Switch to Top-K for ranked video.</small></div>`
+        : ws.current || a.analysis
+          ? `<div class="row wrap between playback-tools">${playbackModes(false)}<small>${a.analysis ? "Pause at a whole second. Choose a measured box for details. No identity search." : "Fixed camera order · Switch to Top-K for ranked video."}</small></div>`
           : "") +
     `<div class="monitor ${a.historical ? "archived" : ""}">
       <section class="mosaic count-${ids.length}" aria-label="Camera playback">
@@ -239,7 +240,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
     const target = currentTick();
     align.hidden =
       transport.playing ||
-      (!a.measurements && !ws.current) ||
+      (!a.measurements && !a.analysis && !ws.current) ||
       target === undefined ||
       sameInstant(ws.time, target);
     if (!align.hidden) align.title = `Snap to ${ws.moment(target!)} · ${ws.clockType}`;
@@ -284,6 +285,47 @@ export function playback(ws: Workspace, root: HTMLElement) {
       if (transport.playing) {
         footers[i].innerHTML = "";
         player.mark(undefined);
+        return;
+      }
+      if (a.analysis) {
+        const row = ws.showMeasurements && exact ? a.analysis.reports[sec] : undefined;
+        const sample = row?.samples.get(key);
+        const items = row?.suggestions.filter((v) => v.camera === key) ?? [];
+        const isChange = a.analysis.method === change;
+        const label = !sample
+          ? "No sample"
+          : sample.baseline
+            ? "Baseline"
+            : isChange
+              ? items.length
+                ? (items[0].score * 100).toFixed(2) + "% changed"
+                : "No change above threshold"
+              : items.length + " detections";
+        footers[i].innerHTML =
+          row && findSegment(a.lanes.get(key), ws.time)
+            ? `<span class="marker-label">${icon("crosshair", 14)}${label}${sample ? " · f" + sample.frame : ""}</span>`
+            : "";
+        player.markBoxes(
+          items.map((v) => v.box),
+          sample,
+          ws.time,
+          (index) => {
+            const item = items[index];
+            if (!sample || !item || tile.dataset.signal !== "ready") return;
+            modal(
+              isChange ? "Measured pixel change" : "Detector measurement",
+              `<p>${e(ws.name(key))} · ${ws.moment(ws.time, true)} ${ws.clockType}</p>
+            <dl><dt>Source</dt><dd>${e(sample.path)}</dd><dt>File frame</dt><dd>${sample.frame} · ${(sample.ptsUs / 1e6).toFixed(6)} s</dd><dt>Box (pixels)</dt><dd>${item.box.join(", ")}</dd><dt>${isChange ? "Fraction changed" : "Detector score"}</dt><dd>${item.score}</dd><dt>Unfiltered rank</dt><dd>${item.rank}</dd></dl>
+            <p>${isChange ? "The rectangle encloses differences between two samples, including background changes." : "One model output on this frame. No identity or trajectory is assigned."} Top-K respects your current display filters.</p>`,
+              "View Top-K",
+              () => {
+                ws.evidence = true;
+                ws.focus = false;
+                ws.refresh();
+              },
+            );
+          },
+        );
         return;
       }
       const showBoxes = ws.showMeasurements && a.measurements;
@@ -483,7 +525,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
     ws.refresh();
   });
   on("evidence", () => {
-    if (!ws.current) return;
+    if (!ws.current && !a.analysis) return;
     ws.resumePlayback = transport.playing;
     ws.evidence = true;
     ws.refresh();
