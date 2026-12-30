@@ -1710,15 +1710,15 @@ class Memo:
         self.start(
             "17   /   Reproduction",
             "Reproduce and audit the findings",
-            "The private Git bundle contains the code, parameter manifests, fitted association models, "
+            "The public repository contains the code, parameter manifests, fitted association models, "
             "tests, report source and aggregate tables. Raw videos and downloaded weights stay outside Git.",
         )
-        self.section(160, "Offline audit after installing the pinned dependencies")
+        self.section(160, "Install once, then verify the published study offline")
         self.box(L, 175, WIDTH, 104, PALE)
         lines = [
-            "git clone MTMC-Research.bundle multi_camera_tracking",
-            "cd multi_camera_tracking",
-            "uv sync --frozen",
+            "git clone https://github.com/tanhungp/viewbraid.git",
+            "cd viewbraid",
+            "uv sync --frozen --python 3.12",
             "uv run --frozen python -m benchmarks.archive verify",
             "uv run --frozen python -m benchmarks.freeze verify",
             "uv run --frozen pytest -q",
@@ -1727,10 +1727,10 @@ class Memo:
             self.text(L + 13, 192 + i * 14.5, s, 9.1, MONO, INK, limit=WIDTH - 27)
         self.para(
             303,
-            "Read data/README.md and docs/replicate-study.md before retrieving the research inputs. "
-            "The short primary replay needs 14 videos, the label inventory and the original Intel files. "
-            "The full run also uses FFmpeg and ffprobe 7.1.6 and separate optional detector and encoder "
-            "dependencies. See docs/search.md for the timed rectangle and optional review interface.",
+            "Start with docs/chirla-inference.md and data/README.md. The short CPU comparison needs "
+            "14 videos, the label inventory, the Intel model files, FFmpeg and ffprobe 7.1.6. Follow "
+            "docs/replicate-study.md for the full experiment and optional models. To watch 025 or 026 "
+            "without inference, use docs/chirla.md.",
             size=10.3,
             leading=14.3,
             bottom=357,
