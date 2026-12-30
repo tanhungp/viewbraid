@@ -2,13 +2,15 @@
 
 import argparse
 import os
+import subprocess
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 from mtmc.search import private_write
 from studio.demo import measure, observations, query
-from studio.sources import Window, decoded, encode
+from studio.sources import Window, command, decoded, encode
 
 
 def frames(w):
@@ -32,6 +34,50 @@ def frames(w):
         yield im
 
 
+def sources(root: Path) -> None:
+    """An ordinary folder and an optional manifest with a known offset, no saved analysis."""
+    encode(frames(Window(1, 0, 5)), root / "Main view.mp4")
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "input.mp4"
+        encode(frames(Window(2, 0, 5)), path)
+        subprocess.run(
+            command(
+                "-i",
+                str(path),
+                "-an",
+                "-vf",
+                "select='if(lt(t,2.05),not(mod(n,3)),not(mod(n,2)))'",
+                "-fps_mode",
+                "passthrough",
+                "-enc_time_base",
+                "demux",
+                "-c:v",
+                "libx264",
+                "-threads",
+                "2",
+                "-bf",
+                "2",
+                str(root / "Side view.mp4"),
+            ),
+            check=True,
+        )
+    private_write(
+        root / "offsets.json",
+        {
+            "version": 1,
+            "clock": "elapsed",
+            "recording": "offset",
+            "segments": [
+                {"camera": "Main", "path": "Main view.mp4", "startMs": 0},
+                {"camera": "Side", "path": "Side view.mp4", "startMs": 125},
+            ],
+        },
+    )
+    print(
+        f"Generated silent clips in {root}. Use --aligned for a shared start, or offsets.json for a 125 ms test offset."
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -41,8 +87,19 @@ if __name__ == "__main__":
         help="New folder for silent test files and measured cart ranks",
     )
     os.umask(0o077)
-    p = parser.parse_args().out
+    parser.add_argument(
+        "--sources",
+        action="store_true",
+        help="Create ordinary MP4s with different frame cadences for studio.collection",
+    )
+    args = parser.parse_args()
+    p = args.out
+    if p.exists() or p.is_symlink():
+        parser.error("Choose a new --out folder")
     p.mkdir(parents=True)
+    if args.sources:
+        sources(p)
+        raise SystemExit
     windows = (Window(1, 0, 5), Window(1, 5, 10), Window(2, 0, 7), Window(2, 8, 10))
     rows = []
     segments = []
