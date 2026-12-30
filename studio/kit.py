@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = """analysis app archive benchmark clock compare connections data drawing editor evidence
-filters fixtures graph layout library media plan playback review rooms search ui workspace""".split()
+filters fixtures graph layout library media plan playback reference review rooms search ui workspace""".split()
 FILES = [
     "LICENSE",
     "NOTICE",

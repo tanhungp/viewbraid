@@ -115,7 +115,7 @@ export class Player {
   }
   /** Give a measurement its own wall-clock instant, even for an off-grid seed. */
   mark(observation: Observation | undefined, query?: Query, at = 0) {
-    this.markBoxes(observation ? [observation.box] : undefined, query, at);
+    this.markBoxes(observation ? [observation.box] : undefined, observation?.sample ?? query, at);
   }
   markBoxes(
     boxes: Box[] | undefined,

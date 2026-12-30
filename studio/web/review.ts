@@ -14,21 +14,16 @@ import {
   validateRuling,
   type Ruling,
 } from "./search.js";
-import { btn, one, all, on, e, icon, empty, modal, toast, download } from "./ui.js";
+import { labelScore, btn, one, all, on, e, icon, empty, modal, toast, download } from "./ui.js";
 import { type Workspace, heading, wireGroups } from "./workspace.js";
 import { filters, reason, reportStatus, statuses, displayControls, wireFilters } from "./filters.js";
 
-function labelScore(n: number) {
-  return Number.isInteger(n)
-    ? n.toFixed(3)
-    : n > 0.9995 && n < 1
-      ? ">0.999"
-      : n < 0.0005 && n > 0
-        ? "<0.001"
-        : n.toFixed(3);
-}
-
 function summary(q: Query, report: Report) {
+  if (q.local)
+    return `<details class="evidence"><summary>${icon("info", 16)}How to read this result</summary>
+  <p>${q.method === "color_cosine" ? "Color similarity compares four RGB histograms. Background, shadows or lighting can dominate a region." : "Cosine similarity compares supplied object descriptors. Boxes without descriptors are skipped."} Each measured region is compared with the same reference. No temporal links, calibrated cutoff or identity decision.</p>
+  <p>Scores are separate from the original measurement. Up to five alternatives are saved per second. Min score filters that saved order. The reference second is excluded.</p>
+  <p>Reference file frame ${q.seed.frame} · PTS ${(q.seed.sample!.ptsUs / 1e6).toFixed(6)} s</p></details>`;
   const d = report.decision;
   return `<details class="evidence">
     <summary>${icon("info", 16)}How to read this result</summary>
@@ -67,7 +62,7 @@ function graph(
       <span class="badge ${r.state === "unknown" ? "amber" : r.state === "returned" ? "teal" : ""}">${reportStatus(r, items)}</span>
     </div><span class="row pager">
       ${btn("prev", "Previous report", "left", "", true, nav.prev === undefined ? "disabled" : "")}
-      <span>Report ${r.second} · f${r.frame}</span>
+      <span>Report ${r.second}${r.frame === undefined ? "" : ` · f${r.frame}`}</span>
       ${btn("next", "Next report", "right", "", true, nav.next === undefined ? "disabled" : "")}
     </span></div>
     <div class="branch-labels"><span>Reference</span><span>${items.length} of ${r.suggestions.length} candidates</span></div>
@@ -76,7 +71,8 @@ function graph(
         <div id="seed-screen">${screen}</div>
         <div class="seed-meta"><div class="row between"><b>${e(ws.name(seed.camera))}</b><span class="id-tag">${e(seed.camera)}</span></div>
         <div class="row between"><span class="mono">${ws.moment(ws.seedTime, true)}</span>
-        ${btn("open-seed", "View reference in playback", "play", "plain", true, ws.data!.segments.length ? "" : "disabled")}</div></div>
+        ${btn("open-seed", "View reference in playback", "play", "plain", true, ws.data!.segments.length ? "" : "disabled")}</div>
+        ${seed.sample ? `<small>File frame ${seed.frame} · PTS ${(seed.sample.ptsUs / 1e6).toFixed(6)} s</small>` : ""}</div>
       </div>
       <svg class="wires ${linkStatus}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${paths.join("")}</svg>
       <div class="branches">
@@ -96,7 +92,7 @@ function graph(
           <span class="branch-meta">
             <span class="row between"><small>RANK ${b.rank}</small>${manual?.rank === b.rank ? `<small>${manual.action === "keep" ? "Kept" : "Rejected"}</small>` : ""}</span>
             <b class="ellipsis">${e(ws.name(b.camera))}</b>
-            <span class="score" title="${b.score}">${labelScore(b.score)} <small>score</small></span>
+            <span class="score" title="${b.score}">${labelScore(b.score)} <small>${q.local ? "similarity" : "score"}</small></span>
           </span>
           ${icon("right", 16)}
         </button>`,
@@ -105,8 +101,8 @@ function graph(
       </div>
     </div>
     <div class="branch-footer">
-      <span class="row wrap">${icon("branch", 16)}${q.method === "cart_rgb" ? "Cart color similarity" : e(q.method)} · ${q.mode === "retrospective" ? "Retrospective" : "Prefix replay"}</span>
-      <span>${r.state === "unknown" ? "Engine abstained" : "Scores are not identity probabilities"}</span>
+      <span class="row wrap">${icon("branch", 16)}${q.local ? (q.method === "color_cosine" ? "Color similarity" : "Descriptor similarity") : q.method === "cart_rgb" ? "Cart color similarity" : e(q.method)} · ${q.mode === "retrospective" ? "Retrospective" : "Prefix replay"}</span>
+      <span>${q.local ? "Manual review only" : r.state === "unknown" ? "Engine abstained" : "Scores are not identity probabilities"}</span>
     </div>
   </section>`;
 }
@@ -122,7 +118,7 @@ function inspector(ws: Workspace, q: Query, r: Report, item?: Suggestion) {
   const a = ws.data!;
   const within = a.segments.length && ws.reportTime >= a.from && ws.reportTime < a.to;
   const actionable = r.state === "unknown" || r.state === "returned";
-  const delta = (r.frame - q.seed.frame) / SOURCE_FPS;
+  const delta = r.frame === undefined ? r.second - q.seed.second : (r.frame - q.seed.frame) / SOURCE_FPS;
   const status = item
     ? a.full025
       ? roomRelation(item.camera, q.seed.camera)
@@ -147,6 +143,7 @@ function inspector(ws: Workspace, q: Query, r: Report, item?: Suggestion) {
       <div class="row between small">
         <span class="row" title="Diagram context only">${icon("link", 15)}${e(status)}</span>
         <span class="mono">${delta >= 0 ? "+" : ""}${Number(delta.toFixed(3))} s</span></div>
+        ${item.sample ? `<div class="small sample-meta">File frame ${item.sample.frame} · PTS ${(item.sample.ptsUs / 1e6).toFixed(6)} s · ${q.local?.measurement === "luma-change" ? "Changed fraction" : "Detector score"} ${item.measurementScore!.toFixed(4)}</div>` : ""}
         <div id="media-note" class="small muted" role="status"></div>`
         : `<p class="info-text">${actionable ? "You can leave this report open or mark it unresolved. Neither action changes the recorded result." : "This second is excluded from manual decisions. Select a different report to continue."}</p>`
     }
@@ -275,12 +272,12 @@ function referenceHistory(ws: Workspace, q: Query) {
 export function review(ws: Workspace, root: HTMLElement) {
   const q = ws.current,
     a = ws.data;
-  if (a?.analysis) {
+  if (a?.analysis && !q) {
     root.innerHTML =
       heading(ws, "Review", "") +
       empty(
         "Local measurements",
-        "Inspect the measured boxes and source times in Top-K. This archive has no reference query or identity decisions.",
+        "Select a recorded box on the paused wall to save a reference selection. Run studio.reference locally and reopen the folder to review its comparisons.",
         btn("measured", "View measurements", "branch", "primary"),
       );
     on("measured", () => {

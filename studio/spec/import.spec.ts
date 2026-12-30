@@ -586,3 +586,130 @@ test("authorized folder to local measurements, source PTS, independent sessions 
   await expect(tile.locator(".overlay:not([hidden])")).toHaveCount(0);
   expect(urls).toEqual([]);
 });
+
+test("select a measured region and review the resulting local query in both time directions", async ({
+  page,
+}, info) => {
+  test.setTimeout(120000);
+  const raw = info.outputPath("New videos");
+  const root = info.outputPath("Local archive");
+  const invoke = (entry: string, ...args: string[]) =>
+    execFileSync(
+      "uv",
+      ["run", "--frozen", "--with", "imageio-ffmpeg==0.8.2", "python", "-m", "studio." + entry, ...args],
+      { cwd: "..", encoding: "utf8", timeout: 45000 },
+    );
+  invoke("spec.timecode", "--sources", "--out", raw);
+  invoke("collection", join(raw, "offsets.json"), "--out", root);
+  const act = (id: string) => page.locator(`[data-do="${id}"]`).first().click();
+  const nav = (name: string) => page.locator(`[data-do=nav][data-page="${name}"]`).click();
+  const check = await accessChecks(page);
+  const before = await readFile(join(root, "archive.json"), "utf8");
+  await choose(page, root);
+  await act("watch");
+  await page.locator("#seek").fill("2000");
+  await page.locator('[data-tile="Side"] rect[role="button"]').first().press("Enter");
+  const selection = info.outputPath("My selection.json");
+  const request = page.waitForEvent("download");
+  await act("pick-reference");
+  await (await request).saveAs(selection);
+  const box = JSON.parse(await readFile(selection, "utf8"));
+  expect(box).toMatchObject({ camera: "Side", frame: 19, second: 2, ptsUs: 1800000 });
+  expect(await check()).toEqual([]);
+  await page.keyboard.press("Escape");
+  await nav("archive");
+  invoke("reference", root, "--selection", selection, "--name", "actual");
+  const file = join(root, "actual.viewbraid-query.json");
+  const copy = await readFile(file, "utf8");
+  const saved = JSON.parse(copy);
+  expect(saved.ticks[2]).toEqual({ second: 2, seed: true });
+  expect(saved.ticks[1].suggestions.length).toBeGreaterThan(0);
+  expect(saved.ticks[3].suggestions.length).toBe(2);
+  const side = info.outputPath("Test descriptors.json");
+  invoke("reference", root, "--template", side);
+  const template = JSON.parse(await readFile(side, "utf8"));
+  const seed = template.regions.find(
+    (r: { camera: string; second: number }) => r.camera === "Main" && r.second === 3,
+  );
+  // A controlled sparse input has a reference and zero other descriptors.
+  seed.vector = [1, 0];
+  await writeFile(side, JSON.stringify(template));
+  invoke("reference", root, "--camera", "Main", "--second", "3", "--name", "sparse", "--features", side);
+  await choose(page, root);
+  const refs = page.locator("#reference");
+  await expect(refs).toHaveValue("0");
+  await expect(refs).toContainText("actual");
+  await expect(page.locator(".source-info").first()).toContainText("Color histograms");
+  await act("review");
+  const now = page.locator('.tick[aria-current="true"]');
+  await expect(now).toHaveAttribute("data-index", "3");
+  await expect(page.locator(".branch")).toHaveCount(2);
+  await expect(page.locator('[data-do="keep"]')).toBeEnabled();
+  await expect
+    .poll(() => page.locator("#seed-screen video").evaluate((v) => (v as HTMLVideoElement).currentTime))
+    .toBeCloseTo(1.875, 3);
+  await expect(page.locator(".inspect")).toContainText("PTS");
+  await expect(page.locator(".inspect")).not.toContainText("30 fps");
+  expect(await check()).toEqual([]);
+  await act("compare");
+  await expect(page.locator("#compare-clips .overlay:not([hidden]) rect")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#compare-clips")).toHaveCount(0);
+  await page.locator(".branch").nth(1).click();
+  await act("keep");
+  await expect(page.locator("#saved-ruling")).toContainText("#2");
+  await act("prev");
+  await expect(page.locator(".branch")).toHaveCount(0);
+  await expect(page.locator('[data-do="keep"]')).toHaveCount(0);
+  await act("prev");
+  await expect(now).toHaveAttribute("data-index", "1");
+  await expect(page.locator(".branch")).toHaveCount(1);
+  await refs.selectOption("1");
+  await expect(page.locator(".branch")).toHaveCount(0);
+  await expect(page.locator(".branch-panel")).toContainText("No descriptors");
+  await act("unresolved");
+  await refs.selectOption("0");
+  await expect(page.locator("#saved-ruling")).toHaveCount(0);
+  await page.locator('.tick[data-index="3"]').click();
+  await expect(page.locator("#saved-ruling")).toContainText("#2");
+  await nav("playback");
+  await expect(page.locator("#report-seek")).toHaveValue("3000");
+  await expect(page.locator(".measured-card .overlay:not([hidden]) rect")).toHaveCount(2);
+  await expect(page.locator(".rank-tag").first()).toContainText("similarity");
+  await page.locator("#floor").fill("1.01");
+  await page.locator("#floor").press("Enter");
+  await expect(page.locator(".measured-card")).toHaveCount(0);
+  await act("show-every");
+  await page.locator("#report-seek").fill("3999");
+  await expect(page.locator("#evidence-second")).toHaveValue("3");
+  await expect(page.locator(".overlay:not([hidden]) rect")).toHaveCount(0);
+  await act("snap");
+  await expect(page.locator(".measured-card [data-signal=ready]")).toHaveCount(2);
+  await act("play-reports");
+  await expect(page.locator("#evidence-second")).toHaveValue("4");
+  await expect(page.locator(".overlay:not([hidden]) rect")).toHaveCount(0);
+  expect(
+    await page
+      .locator("video")
+      .evaluateAll(
+        (nodes) =>
+          nodes.length > 0 && nodes.every((v) => v instanceof HTMLVideoElement && v.muted && !v.paused),
+      ),
+  ).toBe(true);
+  await act("play-reports");
+  await refs.selectOption("raw");
+  await expect(page.locator(".analysis-label")).toContainText("Pixel change");
+  await refs.selectOption("0");
+  await act("wall");
+  await act("go-seed");
+  await expect(page.locator("#seek")).toHaveValue("2000");
+  await expect(page.locator('[data-tile="Side"] .overlay:not([hidden]) rect')).toHaveCount(1);
+  expect(await readFile(file, "utf8")).toBe(copy);
+  expect(await readFile(join(root, "archive.json"), "utf8")).toBe(before);
+  await nav("archive");
+  await writeFile(file, JSON.stringify({ ...saved, inputs: "changed" }));
+  await choose(page, root);
+  await expect(page.locator("dialog .problem")).toContainText("different video");
+  await page.keyboard.press("Escape");
+  await expect(refs).toHaveValue("0");
+});

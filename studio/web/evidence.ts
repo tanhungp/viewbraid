@@ -11,7 +11,7 @@ import {
   filterSummary,
   reportStatus,
 } from "./filters.js";
-import { btn, icon, one, on, e } from "./ui.js";
+import { btn, icon, one, on, e, labelScore } from "./ui.js";
 import { type Workspace, heading, wireGroups } from "./workspace.js";
 
 export function playbackModes(evidence: boolean, available = true) {
@@ -73,16 +73,27 @@ function card(ws: Workspace, grid: HTMLElement, camera: string) {
       rank = item.rank;
       element.dataset.rank = String(rank);
       element.style.order = String(order);
-      const motion = a.analysis?.method === change;
-      const scoreName = motion ? "changed" : sample ? "detector" : "score";
-      const score = motion ? (100 * item.score).toFixed(2) + "%" : item.score.toFixed(3);
+      const motion = !ws.current && a.analysis?.method === change;
+      const scoreName = ws.current?.local
+        ? "similarity"
+        : motion
+          ? "changed"
+          : sample
+            ? "detector"
+            : "score";
+      const score = motion
+        ? (100 * item.score).toFixed(2) + "%"
+        : ws.current?.local
+          ? labelScore(item.score)
+          : item.score.toFixed(3);
       one(".rank-tag", element).innerHTML =
         `Rank ${rank} · ${scoreName} <span class="mono" title="${item.score}">${score}</span>`;
-      if (sample) {
+      const file = sample ?? item.sample;
+      if (file) {
         meta.hidden = false;
-        meta.textContent = `File frame ${sample.frame} · PTS ${(sample.ptsUs / 1e6).toFixed(6)} s`;
-        meta.title = sample.path;
-        player.markBoxes([item.box], sample, at);
+        meta.textContent = `File frame ${file.frame} · PTS ${(file.ptsUs / 1e6).toFixed(6)} s`;
+        meta.title = file.path;
+        player.markBoxes([item.box], file, at);
       } else player.mark(item, ws.current, at);
       inspect.setAttribute("aria-label", "Inspect rank " + rank);
       inspect.onclick = () => {
@@ -139,7 +150,7 @@ function card(ws: Workspace, grid: HTMLElement, camera: string) {
  * playhead, including fractional seeks. Boxes require a paused measurement. */
 export function evidence(ws: Workspace, root: HTMLElement) {
   const a = ws.data!,
-    analysis = a.analysis,
+    analysis = ws.current ? undefined : a.analysis,
     rows = ws.current?.reports ?? analysis!.reports;
   const first = Math.max(0, Math.ceil((a.from - a.origin) / 1000));
   const last = Math.min(rows.length - 1, reportSecond(a.origin, a.to - 1));
@@ -233,10 +244,13 @@ export function evidence(ws: Workspace, root: HTMLElement) {
       <span class="small">Sampled at <b class="mono" id="stamp">${ws.moment(at, true)}</b> · ${row.samples.size} of ${a.lanes.size} cameras</span>
       ${filterSummary(ws, row)}`;
     } else if (row) {
-      const state = row.state === "unknown" ? "Unknown · Engine abstained" : reportStatus(row, items);
+      const state =
+        row.state === "unknown" && !row.comparison
+          ? "Unknown · Engine abstained"
+          : reportStatus(row, items);
       title.innerHTML = `<h2>${items.length} of ${row.suggestions.length} candidates</h2>
       <span class="badge ${row.state === "unknown" ? "amber" : ""}">${state}</span>
-      <span class="small">Ranked at <b class="mono" id="stamp">${ws.moment(at, true)}</b> · f${row.frame}</span>
+      <span class="small">Ranked at <b class="mono" id="stamp">${ws.moment(at, true)}</b>${row.frame === undefined ? "" : ` · f${row.frame}`}</span>
       ${filterSummary(ws, row)}`;
     } else title.replaceChildren();
     blank.hidden = !!items.length;

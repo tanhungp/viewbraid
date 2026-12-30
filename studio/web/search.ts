@@ -1,13 +1,15 @@
+import type { LocalSample } from "./analysis.js";
 import { check, id, int, list, num, record, resolution } from "./data.js";
 import { nearestReport, reportFrame, SOURCE_FPS } from "./clock.js";
 
 export type Box = [number, number, number, number];
-export type Observation = { camera: string; box: Box };
+export type Observation = { camera: string; box: Box; sample?: LocalSample; measurementScore?: number };
 export type Suggestion = Observation & { score: number; rank: number };
 export type Decision = { first_correct: number; other_eligible: number; no_eligible: number };
 export type Report = {
   second: number;
-  frame: number;
+  frame?: number;
+  comparison?: { compared: number; total: number; missing?: string };
   state: "returned" | "unknown" | "before_selection" | "reviewed" | "seed";
   suggestions: Suggestion[];
   decision?: Decision;
@@ -20,7 +22,8 @@ export type Query = {
   mode: "prefix_replay" | "retrospective";
   policy: string;
   method: string;
-  cutoff: number;
+  cutoff?: number;
+  local?: { name: string; inputs: string; measurement: string };
   seed: Observation & { second: number; frame: number };
   reports: Report[];
   offered?: number;

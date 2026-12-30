@@ -1,4 +1,5 @@
 import test from "node:test";
+import { parseReference } from "../dist/reference.js";
 import assert from "node:assert/strict";
 import {
   newAnalysis,
@@ -615,4 +616,85 @@ test("unseeded analysis validates real file intervals, preserves original order 
   assert.match(measurementState(motion.reports[0], change), /Baseline/);
   assert.match(measurementState(motion.reports[1], change), /No change/);
   assert.throws(() => newAnalysis({ ...a, measurements: {} }, desc), /separately/);
+});
+
+test("saved region comparison retains original detector scores, local frame times and unknown states", () => {
+  const a = manifest({ ...doc, segments: [{ ...clip, durationMs: 5000, frameCount: 120 }] }, resolve);
+  const spec = { version: 1, method: detector, files: ["boxes.json"] };
+  const region = (x, score) => ({ xyxy: [x, 10, x + 15, 75], score });
+  const boxes = [region(0, 0.9), region(30, 0.25)];
+  const sample = (sec, items) => ({ second: sec, frame: 24 * sec + 1, ptsUs: sec * 1e6, boxes: items });
+  const samples = [sample(0, boxes), sample(1, [boxes[0]]), sample(2, []), sample(4, boxes)];
+  a.analysis = newAnalysis(a, spec);
+  readSamples(a.analysis, a, a.segments[0], {
+    ...spec,
+    recording: a.recording,
+    path: clip.path,
+    camera: clip.camera,
+    offsetMs: 0,
+    durationMs: 5000,
+    frameCount: 120,
+    resolution: [100, 100],
+    samples,
+  });
+  rankSamples(a.analysis);
+  const pick = (s, i, score) => ({
+    camera: clip.camera,
+    second: s.second,
+    frame: s.frame,
+    ptsUs: s.ptsUs,
+    xyxy: s.boxes[i].xyxy,
+    score,
+  });
+  const result = {
+    version: 1,
+    recording: a.recording,
+    inputs: "integrity",
+    name: "probe",
+    method: "object_cosine",
+    seed: pick(samples[1], 0),
+    ticks: [
+      {
+        second: 0,
+        state: "unknown",
+        compared: 2,
+        suggestions: [pick(samples[0], 1, 0.93), pick(samples[0], 0, 0.38)],
+      },
+      { second: 1, seed: true },
+      ...[2, 3, 4].map((second) => ({ second, state: "unknown", compared: 0, suggestions: [] })),
+    ],
+  };
+  const q = parseReference(a, result, "integrity");
+  assert.equal(q.seed.frame, 25);
+  assert.equal(q.reports[0].suggestions[0].score, 0.93);
+  assert.equal(q.reports[0].suggestions[0].measurementScore, 0.25);
+  assert.equal(q.reports[0].suggestions[0].sample.frame, 1);
+  assert.equal(q.reports[0].state, "unknown");
+  assert.equal(q.reports[0].decision, undefined);
+  assert.equal(q.reports[0].frame, undefined);
+  assert.match(q.reports[2].comparison.missing, /No detections/);
+  assert.match(q.reports[3].comparison.missing, /No sample/);
+  assert.match(q.reports[4].comparison.missing, /No descriptors/);
+  for (const change of [
+    (r) => (r.inputs = "other"),
+    (r) => (r.recording = "other"),
+    (r) => (r.method = "association"),
+    (r) => r.seed.frame++,
+    (r) => (r.ticks[0].decision = {}),
+    (r) => (r.ticks[0].state = "returned"),
+    (r) => (r.ticks[1].seed = false),
+    (r) => r.ticks[0].suggestions.reverse(),
+    (r) => r.ticks[0].suggestions[0].xyxy[0]++,
+    (r) => r.ticks[0].suggestions[0].frame++,
+    (r) => r.ticks[0].suggestions[0].ptsUs++,
+    (r) => (r.ticks[0].suggestions[1] = r.ticks[0].suggestions[0]),
+    (r) => (r.ticks[0].suggestions[0].score = 1.1),
+    (r) => (r.ticks[0].compared = 1),
+    (r) => r.ticks.pop(),
+    (r) => (r.method = "color_cosine"),
+  ]) {
+    const bad = structuredClone(result);
+    change(bad);
+    assert.throws(() => parseReference(a, bad, "integrity"));
+  }
 });

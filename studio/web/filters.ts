@@ -14,12 +14,17 @@ export function reason(report: Report, visible: number) {
   if (report.state === "seed") return "The report nearest the reference is never scored.";
   if (report.state === "before_selection") return "This prefix replay begins after the reference.";
   if (report.state === "reviewed") return "The extra selection was withheld from assisted scoring.";
+  if (report.comparison?.missing) return report.comparison.missing;
   if (!report.suggestions.length) return "No measured proposals at this second. Presence is unknown.";
   if (!visible) return "The current filters hide every candidate. Lower Min score or show more cameras.";
   return "";
 }
 
 export function reportStatus(r: Report, items: Suggestion[]) {
+  if (r.comparison)
+    return r.suggestions.length
+      ? `Manual review · ${r.comparison.compared} of ${r.comparison.total} boxes compared`
+      : "No alternatives · unknown";
   return r.state === "returned" && !items.some((i) => i.rank === 1)
     ? "Returned · rank 1 hidden"
     : statuses[r.state];
@@ -48,7 +53,7 @@ export function displayControls(
   nav: { empty: Set<number> } = ws.reportNavigation,
 ) {
   return `<div id="display-settings" class="panel filter-bar row wrap between">
- <div class="row wrap"><span id="rank-explainer">${icon("sliders", 15)} Display only · ${ws.data?.analysis?.method === change ? "Min score is the changed pixel fraction (0–1)." : ws.data?.analysis ? "Detector scores are uncalibrated." : "Rank scores are uncalibrated."}</span>${r ? filterSummary(ws, r) : ""}</div>
+ <div class="row wrap"><span id="rank-explainer">${icon("sliders", 15)} Display only · ${ws.current?.local ? "Region similarity, uncalibrated. No identity decision." : ws.data?.analysis?.method === change ? "Min score is the changed pixel fraction (0–1)." : ws.data?.analysis ? "Detector scores are uncalibrated." : "Rank scores are uncalibrated."}</span>${r ? filterSummary(ws, r) : ""}</div>
  <div class="row wrap">
  ${ws.data?.full025 && ws.current?.method === "association" ? `<button class="text" data-do="preset">${displayFloor.toFixed(2)} preset</button>` : ""}
  <label class="inline" title="Skip reports without visible branches when navigating. Every second remains available below."><input type="checkbox" id="hide-empty" ${ws.hideEmpty ? "checked" : ""}>Hide empty reports</label>

@@ -140,3 +140,13 @@ export function empty(title: string, info: string, action = "", shape: Icon = "a
 export function option(value: string, name: string, selected: boolean) {
   return `<option value="${e(value)}" ${selected ? "selected" : ""}>${e(name)}</option>`;
 }
+
+export function labelScore(n: number) {
+  return Number.isInteger(n)
+    ? n.toFixed(3)
+    : n > 0.9995 && n < 1
+      ? ">0.999"
+      : n < 0.0005 && n > 0
+        ? "<0.001"
+        : n.toFixed(3);
+}

@@ -11,6 +11,7 @@ export type LocalSample = {
   frame: number;
   ptsUs: number;
   baseline: boolean;
+  videoSha256?: string;
   path: string;
 };
 export type LocalRow = {
@@ -100,7 +101,11 @@ export function readSamples(out: Analysis, a: Archive, seg: Segment, input: unkn
       "A change measurement requires a preceding sample from the same clip",
     );
     const boxes = list(row.boxes, "local boxes", baseline ? 0 : out.method === change ? 1 : 256);
-    r.samples.set(seg.camera, { ...size, frame, ptsUs, baseline, path: seg.path });
+    const videoSha256 =
+      typeof doc.videoSha256 === "string" && /^[a-f0-9]{64}$/.test(doc.videoSha256)
+        ? doc.videoSha256
+        : undefined;
+    r.samples.set(seg.camera, { ...size, frame, ptsUs, baseline, path: seg.path, videoSha256 });
     for (const entry of boxes) {
       const box = record(entry, "scored box");
       r.suggestions.push({

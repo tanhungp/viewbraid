@@ -1,4 +1,5 @@
 import { check, id, int, list, record, utc, readJson, resolution } from "./data.js";
+import { openReferences } from "./reference.js";
 import { newAnalysis, readSamples, rankSamples, type Analysis } from "./analysis.js";
 import { addHandoff, applyBenchmarkProfile } from "./benchmark.js";
 import { parseSearch, parseBox, type Box, type Query } from "./search.js";
@@ -380,6 +381,7 @@ async function openOne(items: Map<string, File>, active: () => boolean) {
         readSamples(result, archive, archive.segments[i], await readJson(json));
       }
       archive.analysis = rankSamples(result);
+      await openReferences(archive, items, active);
     }
     return archive;
   }

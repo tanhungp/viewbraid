@@ -49,7 +49,7 @@ export class Workspace {
     this.history = [];
     this.prior = [];
     this.graph = false;
-    this.showMeasurements = !!target.analysis || (!!target.measurements && !target.queries.length);
+    this.showMeasurements = !!(target.analysis || target.measurements) && !target.queries.length;
     this.evidence = false;
     this.focus = false;
     const pos = this.saved.get(id);
@@ -125,7 +125,7 @@ export class Workspace {
     this.drafts.get(q)?.delete(ruling.second);
   }
   setQuery(query: Query, second?: number) {
-    if (this.current && this.current !== query && this.data?.full025) {
+    if (this.current && this.current !== query && (this.data?.full025 || this.current.local)) {
       this.preferences.set(this.current, {
         k: this.k,
         floor: this.floor,
@@ -149,7 +149,7 @@ export class Workspace {
     this.k = 3;
     this.hideEmpty = false;
     this.floor = query.method === "cart_rgb" ? 0.8 : null;
-    if (this.data?.full025) {
+    if (this.data?.full025 || query.local) {
       const previous = this.preferences.get(query);
       this.k = previous?.k ?? 5;
       this.hideEmpty = previous?.hideEmpty ?? false;
@@ -200,7 +200,7 @@ export class Workspace {
     this.floor = null;
     this.cursor = 0;
     this.rank = 1;
-    this.showMeasurements = !!a?.analysis || (!!a?.measurements && !a.queries.length);
+    this.showMeasurements = !!(a?.analysis || a?.measurements) && !a?.queries.length;
     this.zoom = 1;
     this.speed = 1;
     this.reportDirection = "1";
@@ -215,7 +215,7 @@ export class Workspace {
       // The built-in demo opens on a useful crossing. Imported results always use their own report order.
       this.setQuery(a.queries[0], a.demo ? a.queries[0].reports[10]?.second : undefined);
       this.selected = a.queries[0].seed.camera;
-      this.seek(frameTime(a.origin, a.queries[0].seed.frame));
+      this.seek(this.seedTime);
     }
   }
   seek(t: number) {
@@ -271,7 +271,7 @@ export class Workspace {
       this.visible.add(key);
     }
     this.focus = false;
-    this.evidence = !!a.full025;
+    this.evidence = !!(a.full025 || this.current.local);
     this.seek(this.reportTime);
     this.go("playback");
   }
@@ -325,7 +325,10 @@ export class Workspace {
     return this.data?.absolute ? "UTC" : "Elapsed";
   }
   get seedTime() {
-    return frameTime(this.data!.origin, this.current!.seed.frame);
+    const q = this.current!;
+    return q.local
+      ? this.data!.origin + q.seed.second * 1000
+      : frameTime(this.data!.origin, q.seed.frame);
   }
   get reportTime() {
     return this.data!.origin + this.cursor * 1000;
@@ -436,6 +439,16 @@ export function preparedReferences(a: Archive) {
 export function references(ws: Workspace) {
   const q = ws.current,
     a = ws.data;
+  if (a?.analysis && a.queries.length) {
+    const options = a.queries.map((x, i) =>
+      option(
+        String(i),
+        `${x.local!.name} · ${x.seed.camera} · ${ws.moment(a.origin + x.seed.second * 1000, true)} · f${x.seed.frame}`,
+        q === x,
+      ),
+    );
+    return `<label class="row small session-select">Reference<select id="reference" aria-label="Saved reference">${option("raw", "Measurements only", !q)}${options.join("")}</select></label>`;
+  }
   if (!q || !a?.full025) return "";
   const seeds = preparedReferences(a);
   const methods = a.queries.filter((x) => x.seed.camera === q.seed.camera);
@@ -449,8 +462,23 @@ export function references(ws: Workspace) {
 export function wireReferences(ws: Workspace, root: HTMLElement) {
   root.querySelectorAll<HTMLSelectElement>("#reference,#saved-method").forEach((el) => {
     el.onchange = () => {
-      const q = ws.data!.queries[Number(el.value)];
-      ws.setQuery(q, ws.cursor);
+      if (el.value === "raw") {
+        ws.current = undefined;
+        ws.floor = null;
+        ws.k = 3;
+        ws.hideEmpty = false;
+        ws.showMeasurements = true;
+        if (ws.page === "review") {
+          ws.seek(ws.reportTime);
+          ws.evidence = true;
+          ws.go("playback");
+          return;
+        }
+      } else {
+        const q = ws.data!.queries[Number(el.value)];
+        ws.setQuery(q, ws.page === "archive" && q.local ? undefined : ws.cursor);
+        if (q.local) ws.showMeasurements = false;
+      }
       ws.refresh();
       root.querySelector<HTMLElement>("#" + el.id)?.focus({ preventScroll: true });
     };

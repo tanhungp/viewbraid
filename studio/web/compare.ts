@@ -11,7 +11,7 @@ export function compare(ws: Workspace, q: Query, item: Suggestion) {
     {
       box: item,
       time: ws.reportTime,
-      label: `Rank ${item.rank} · ${q.reports[ws.cursor].state === "unknown" ? "Withheld" : "Candidate"}`,
+      label: `Rank ${item.rank} · ${q.local ? "Unresolved" : q.reports[ws.cursor].state === "unknown" ? "Withheld" : "Candidate"}`,
     },
   ];
   const first = -Math.min(2000, ...points.map((p) => Math.floor(p.time - a.from)));
@@ -38,6 +38,7 @@ export function compare(ws: Workspace, q: Query, item: Suggestion) {
  </div>
  <p>Both clips move by the same offset from their own timestamps. Boxes appear at zero.</p>`,
   );
+  const pair = one("#compare-clips", dialog);
   const players = points.map(({ box, time }, i) => {
     const player = new Player(one(`#pair-${i}`, dialog), a, box.camera);
     player.mark(box, q, time);
@@ -98,6 +99,7 @@ export function compare(ws: Workspace, q: Query, item: Suggestion) {
       document.removeEventListener("visibilitychange", blur);
       transport.pause();
       players.forEach((p) => p.destroy());
+      pair.remove();
     },
     { once: true },
   );

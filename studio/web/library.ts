@@ -108,14 +108,23 @@ function info() {
 
 function results(ws: Workspace, a: Archive) {
   const q = ws.current;
+  if (q?.local) {
+    const ranked = q.reports.filter((r) => r.suggestions.length).length;
+    return `<h2>Saved region comparisons</h2>${references(ws)}
+    <dl><dt>Reference</dt><dd>${e(q.seed.camera)} · ${ws.moment(a.origin + q.seed.second * 1000, true)} · file f${q.seed.frame}</dd>
+    <dt>Appearance</dt><dd>${q.method === "color_cosine" ? "Color histograms" : "Supplied descriptors"}</dd>
+    <dt>With alternatives</dt><dd>${ranked} of ${q.reports.length} reports</dd></dl>
+    <p>Scores compare measured regions with the selected reference. No identity or trajectory was inferred. Use Recorded boxes on the camera wall to choose another region.</p>
+    <div class="row wrap">${btn("review", "Review comparisons", "branch", "primary")}${btn("ranked", "Play ranked video", "play")}</div>`;
+  }
   if (a.analysis) {
     const motion = a.analysis.method === change;
     const r = a.analysis.reports;
     const first = r.find((row) => row.suggestions.length);
-    return `<h2>${motion ? "Pixel change" : "Detector results"}</h2>
+    return `<h2>${motion ? "Pixel change" : "Detector results"}</h2>${references(ws)}
     <p>${motion ? "Each outline spans pixels that changed between successive one-second samples. The first sample of each file is a baseline." : "Independent boxes from Intel retail detector 0013 at a raw cutoff of 0.20. No target or identity is assigned."}</p>
     <dl><dt>Samples</dt><dd>${a.analysis.count}</dd><dt>Seconds with results</dt><dd>${r.filter((row) => row.suggestions.length).length}</dd></dl>
-    <p>Choose a box at a paused sample to inspect the source frame. Top-K orders ${motion ? "views by changed pixel fraction" : "boxes by detector score"}.</p>
+    <p>Choose a recorded box on the paused camera wall to inspect its source frame and save a reference selection for the offline CLI. Top-K orders ${motion ? "views by changed pixel fraction" : "boxes by detector score"}.</p>
     ${btn("ranked", first ? "First result · " + ws.moment(a.origin + first.second * 1000) : "View sample timeline", "branch", "primary")}`;
   }
   if (!q && a.historical)
@@ -249,7 +258,7 @@ export function library(ws: Workspace, root: HTMLElement) {
     ws.go("playback");
   });
   on("ranked", () => {
-    const first = a?.analysis?.reports.find((row) => row.suggestions.length);
+    const first = (ws.current?.reports ?? a?.analysis?.reports)?.find((row) => row.suggestions.length);
     if (a && first) ws.seek(a.origin + first.second * 1000);
     ws.evidence = true;
     ws.go("playback");

@@ -7,7 +7,7 @@ import { evidence, playbackModes } from "./evidence.js";
 import { branches } from "./search.js";
 import { colour, draw, pins } from "./drawing.js";
 import { Player, screen, Transport } from "./media.js";
-import { modal, btn, e, empty, one, all, on, icon, option, toast } from "./ui.js";
+import { download, modal, btn, e, empty, one, all, on, icon, option, toast } from "./ui.js";
 import {
   type Workspace,
   heading,
@@ -176,9 +176,11 @@ export function playback(ws: Workspace, root: HTMLElement) {
       </div>`
       : a.historical
         ? `<div class="row wrap between playback-tools">${playbackModes(false, false)}<span class="small muted">Playback only · No prepared reports for recording ${e(a.recording)}</span></div>`
-        : ws.current || a.analysis
-          ? `<div class="row wrap between playback-tools">${playbackModes(false)}<small>${a.analysis ? "Pause at a whole second. Choose a measured box for details. No identity search." : "Fixed camera order · Switch to Top-K for ranked video."}</small></div>`
-          : "") +
+        : a.queries[0]?.local
+          ? `<div class="row wrap between playback-tools">${playbackModes(false)}${references(ws)}${ws.current ? btn("go-seed", "View reference", "crosshair", "plain") : ""}</div>`
+          : ws.current || a.analysis
+            ? `<div class="row wrap between playback-tools">${playbackModes(false)}<small>${a.analysis ? "Pause at a whole second. Choose a measured box for details. No identity search." : "Fixed camera order · Switch to Top-K for ranked video."}</small></div>`
+            : "") +
     `<div class="monitor ${a.historical ? "archived" : ""}">
       <section class="mosaic count-${ids.length}" aria-label="Camera playback">
       ${cameras
@@ -278,7 +280,9 @@ export function playback(ws: Workspace, root: HTMLElement) {
       const current = ws.current?.reports[sec];
       const exact = sameInstant(ws.time, a.origin + sec * 1000);
       const shown =
-        current && a.full025 ? branches(current, ws.visible, ws.k, ws.floor) : current?.suggestions;
+        current && (a.full025 || ws.current?.local)
+          ? branches(current, ws.visible, ws.k, ws.floor)
+          : current?.suggestions;
       const candidate =
         exact && (!a.full025 || ws.wallMarks) ? shown?.find((v) => v.camera === key) : undefined;
       const mark = isSeed ? ws.current?.seed : candidate;
@@ -287,7 +291,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
         player.mark(undefined);
         return;
       }
-      if (a.analysis) {
+      if (a.analysis && (!ws.current || ws.showMeasurements)) {
         const row = ws.showMeasurements && exact ? a.analysis.reports[sec] : undefined;
         const sample = row?.samples.get(key);
         const items = row?.suggestions.filter((v) => v.camera === key) ?? [];
@@ -312,11 +316,21 @@ export function playback(ws: Workspace, root: HTMLElement) {
           (index) => {
             const item = items[index];
             if (!sample || !item || tile.dataset.signal !== "ready") return;
-            modal(
+            const dlg = modal(
               isChange ? "Measured pixel change" : "Detector measurement",
               `<p>${e(ws.name(key))} · ${ws.moment(ws.time, true)} ${ws.clockType}</p>
-            <dl><dt>Source</dt><dd>${e(sample.path)}</dd><dt>File frame</dt><dd>${sample.frame} · ${(sample.ptsUs / 1e6).toFixed(6)} s</dd><dt>Box (pixels)</dt><dd>${item.box.join(", ")}</dd><dt>${isChange ? "Fraction changed" : "Detector score"}</dt><dd>${item.score}</dd><dt>Unfiltered rank</dt><dd>${item.rank}</dd></dl>
-            <p>${isChange ? "The rectangle encloses differences between two samples, including background changes." : "One model output on this frame. No identity or trajectory is assigned."} Top-K respects your current display filters.</p>`,
+            <dl><dt>Source</dt><dd>${e(sample.path)}</dd><dt>File frame</dt><dd>${sample.frame} · ${(sample.ptsUs / 1e6).toFixed(6)} s</dd><dt>Box (pixels)</dt><dd>${item.box.join(", ")}</dd><dt>${isChange ? "Fraction changed" : "Detector score"}</dt><dd title="${item.score}">${item.score.toFixed(4)}</dd><dt>Unfiltered rank</dt><dd>${item.rank}</dd></dl>
+            <p>${isChange ? "The rectangle encloses differences between two samples, including background changes." : "One model output on this frame. No identity or trajectory is assigned."} Top-K respects your current display filters.</p>
+            ${
+              sample.videoSha256
+                ? `<div class="reference-pick">
+            ${btn("pick-reference", "Save reference selection", "download")}
+            <p>Run the comparison in the local checkout, then reopen this collection. Replace FOLDER and the selection path with your private paths.</p>
+            <code class="sample-path">uv run --frozen --with imageio-ffmpeg==0.8.2 python -m studio.reference "FOLDER" --selection "viewbraid-selection.json" --name pick-${sec}-${item.rank}</code>
+            <p class="small" id="selection-hint" role="status">Keep the file private. It contains recording and camera IDs, box, timing and a video checksum.</p>
+            </div>`
+                : ""
+            }`,
               "View Top-K",
               () => {
                 ws.evidence = true;
@@ -324,6 +338,25 @@ export function playback(ws: Workspace, root: HTMLElement) {
                 ws.refresh();
               },
             );
+            if (sample.videoSha256)
+              on(
+                "pick-reference",
+                () => {
+                  download("viewbraid-selection.json", {
+                    version: 1,
+                    recording: a.recording,
+                    camera: key,
+                    second: sec,
+                    xyxy: item.box,
+                    frame: sample.frame,
+                    ptsUs: sample.ptsUs,
+                    videoSha256: sample.videoSha256,
+                  });
+                  one("#selection-hint", dlg).textContent =
+                    "Selection download requested. Keep it private. The CLI creates the ranking.";
+                },
+                dlg,
+              );
           },
         );
         return;
@@ -381,7 +414,7 @@ export function playback(ws: Workspace, root: HTMLElement) {
           }
         };
       }
-      const held = !isSeed && current?.state === "unknown";
+      const held = !ws.current?.local && !isSeed && current?.state === "unknown";
       const tag = showBoxes
         ? exact
           ? boxes
