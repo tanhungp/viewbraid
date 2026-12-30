@@ -30,7 +30,13 @@ export async function offlineShell(data, replay = false) {
     throw new Error("Inline content cannot close the containing tag");
   const template = utf8(join(root, "web/index.html"));
   const icon = "data:image/svg+xml;base64," + base64(join(root, "../assets/brand/mark-light.svg"));
+  // Keep the notices with a standalone HTML copy, outside the executable payload.
+  const notices = ["NOTICE", "LICENSE", "THIRD_PARTY.md"]
+    .map((name) => utf8(join(root, "..", name)))
+    .join("\n");
+  if (notices.includes("--")) throw new Error("Invalid HTML comment in release notices");
   const html = template
+    .replace("</head>", () => `<!--\n${notices}-->\n  </head>`)
     .replace(
       '<meta charset="utf-8" />',
       `<meta charset="utf-8" /><meta http-equiv="Content-Security-Policy" content="${policy}">`,

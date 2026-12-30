@@ -28,6 +28,9 @@ test("build the empty viewer and import a generated elapsed archive entirely off
   run("viewer.mjs", viewer);
   const html = readFileSync(viewer, "utf8");
   expect(html).toContain("connect-src 'none'");
+  for (const name of ["NOTICE", "LICENSE", "THIRD_PARTY.md"]) {
+    expect(html).toContain(readFileSync(new URL(`../../${name}`, import.meta.url), "utf8"));
+  }
   expect(html).not.toMatch(/<script id="(?:depot|private-replay)"|media-src [^;]*file:/);
   expect(() => run("viewer.mjs", viewer)).toThrow(/EEXIST/);
   expect(() => run("example.mjs", viewer, folder)).toThrow(/generated/);

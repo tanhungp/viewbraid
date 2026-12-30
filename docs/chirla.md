@@ -153,5 +153,6 @@ include silent transcoding, elapsed indexing, schematic room grouping
 and display of aggregate coverage. No endorsement is implied. Respect
 the authors’ terms, consent, privacy and applicable law. Use only for
 authorized research. Keep the cache, viewer, clips, screenshots and any
-individual results private and out of Git. No project redistribution
-licence is granted.
+individual results private and out of Git. ViewBraid’s [Apache 2.0 licence](../LICENSE)
+covers its original software. [Separate rights](../THIRD_PARTY.md) apply
+to the recordings, fitted parameters and model files.

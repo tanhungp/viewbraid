@@ -1,0 +1,16 @@
+ViewBraid
+Copyright 2026 Pham Tan Hung
+
+The original ViewBraid software is licensed under the Apache License,
+Version 2.0. See LICENSE for the terms and THIRD_PARTY.md for the scope
+of the code release and separate material.
+
+CHIRLA research uses data by Bessie Domínguez-Dager, Felix Escalona,
+Francisco Gómez-Donoso and Miguel Cazorla, University of Alicante.
+https://doi.org/10.57760/sciencedb.20543 (CC BY 4.0)
+
+The optional synthetic benchmark uses NVIDIA Physical AI Smart Spaces
+2024. https://huggingface.co/datasets/nvidia/PhysicalAI-SmartSpaces
+(CC BY 4.0)
+
+These credits describe research inputs. No endorsement is implied.

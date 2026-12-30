@@ -5,6 +5,8 @@ kit can be used without the original research repository or a data download.
 
 ## What changed
 
+- Original software is available under Apache 2.0. The kit and the
+  single-file HTML builds include the licence and notices.
 - The full source checkout can verify and play CHIRLA 025, 026 or both
   without prepared results. The video converter requires original AVIs
   obtained independently from the authors. The browser kit excludes them.
@@ -55,11 +57,13 @@ kit can be used without the original research repository or a data download.
 
 ## Data and component notices
 
-The project and brand have no redistribution licence in this checkout.
-Confirm permission before reusing or sharing the code, mark or generated
-media outside the authorized private evaluation. Use only synthetic or
-explicitly consented research media. Keep footage, private results, fitted
-artifacts, embeddings and operational credentials outside releases.
+Copyright 2026 Pham Tan Hung. The original software is licensed under
+the Apache License, Version 2.0. See `LICENSE`, `NOTICE` and `THIRD_PARTY.md`
+in the root of the source checkout or extracted kit. The code grant
+excludes branding, media, data and fitted artifacts. Review permissions
+for the mark and generated clips before sharing this kit. Use only
+synthetic or explicitly consented research media. Keep private footage,
+individual results, embeddings and credentials outside releases.
 
 The optional historical layout references CHIRLA by Bessie Dominguez-Dager,
 Felix Escalona, Francisco Gomez-Donoso and Miguel Cazorla, University of

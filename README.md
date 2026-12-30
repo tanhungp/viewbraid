@@ -101,8 +101,15 @@ with a new output path.
 | `docs/`, `data/` | Research notes, source attribution and input setup |
 | `.local/` | Ignored downloads, features, private runs and outputs |
 
-This repository is publicly readable. The original project code has no
-open-source licence. Third-party materials retain their own terms. CHIRLA is credited under CC BY 4.0 in the data
-notes. Review the [component notices](docs/handover/notices.md). Keep
-footage, labels, descriptors, query documents and network downloads private
-and outside version control.
+## Licence
+
+Copyright 2026 Pham Tan Hung. ViewBraid’s original software is licensed
+under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE)
+and [separate materials and attribution](THIRD_PARTY.md) for scope.
+
+Fitted research parameters, data, results, media and brand artwork are
+outside the code grant. Third-party models and dependencies retain their
+own terms. No trademark rights are granted beyond section 6 of the licence.
+The historical import and study plan describe earlier project decisions.
+Read the [data terms](data/README.md) before working with CHIRLA. Keep
+recordings, labels, descriptors and individual results private.

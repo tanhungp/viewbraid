@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = """app archive benchmark clock compare connections data drawing editor evidence
 filters fixtures graph layout library media plan playback review rooms search ui workspace""".split()
 FILES = [
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY.md",
     "assets/brand/mark-light.svg",
     "studio/.prettierrc",
     "studio/package-lock.json",

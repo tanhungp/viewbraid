@@ -124,5 +124,7 @@ refactoring presentation code.
 3. Unzip into a clean folder outside the checkout and run the browser-kit
    commands above. Check both HTML files with HTTP blocked. Record the
    revision, tool versions, ZIP digest, regressions and known limits.
-4. Keep the release private. Get separate approval and resolve project,
-   dependency, media and branding rights before any distribution.
+4. Compare `LICENSE`, `NOTICE` and `THIRD_PARTY.md` with the checkout.
+   The kit and standalone HTML include these notices. Preserve attribution
+   when redistributing code under Apache 2.0. Keep the branded kit private
+   until rights for its media, marks and separate materials are resolved.

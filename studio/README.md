@@ -84,12 +84,14 @@ Open [127.0.0.1:8765](http://127.0.0.1:8765/). Stop with Ctrl+C.
 For the empty server use `uv run --frozen python -m studio --empty`.
 See [development and release](DEVELOPMENT.md) and [changes and limits](RELEASE.md).
 
-## Keep the work private
+## Code licence and private inputs
 
 Use generated or explicitly consented research inputs. Folder selection
 reads files in this tab even if the browser calls it an upload. File imports
 and unsaved decisions are lost on reload. Demo plan edits, including a
 background, can persist in browser storage. Use **Restore demo** to reset
-that plan. Keep plans, indexes and decisions private. This project
-has no redistribution licence. Obtain permission before sharing code or assets
-or incorporating them into another project.
+that plan. Keep plans, indexes and decisions private.
+
+The original Studio software is licensed under Apache 2.0. See the release
+root’s `LICENSE`, `NOTICE` and `THIRD_PARTY.md`. Check [separate rights](RELEASE.md#data-and-component-notices)
+for media, model files and branding before sharing a build.

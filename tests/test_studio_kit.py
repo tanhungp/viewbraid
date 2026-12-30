@@ -15,9 +15,11 @@ def test_kit_includes_all_ui_modules_but_no_private_inputs():
     assert {str(f.relative_to(ROOT)) for f in (ROOT / "studio/web").glob("*.ts")} == {
         key for key in files if key.startswith("studio/web/") and key.endswith(".ts")
     }
+    for name in ("LICENSE", "NOTICE", "THIRD_PARTY.md"):
+        assert files[name] == (ROOT / name).read_bytes()
     assert all(
         Path(key).suffix in {".html", ".ts", ".js", ".css", ".mjs", ".svg", ".md", ".json"}
-        or key == "studio/.prettierrc"
+        or key in {"studio/.prettierrc", "LICENSE", "NOTICE"}
         for key in files
     )
     assert {k for k in files if k.endswith(".json")} == {
@@ -34,6 +36,7 @@ def test_kit_includes_all_ui_modules_but_no_private_inputs():
     assert "portable" not in package["scripts"]
     packages = json.loads(files["studio/package-lock.json"])["packages"]
     root = packages.pop("")
+    assert package["license"] == root["license"] == "Apache-2.0"
     assert package["devDependencies"] == root["devDependencies"]
     for dep in packages.values():
         assert dep["dev"]

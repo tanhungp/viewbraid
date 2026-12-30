@@ -1,7 +1,10 @@
 # Contributing locally
 
-The public repository has no redistribution licence. Use
-only the consented or synthetic benchmark data described in [data/README.md](data/README.md).
+The original software is licensed under [Apache 2.0](LICENSE). Submit
+only code you have the right to contribute. Preserve [NOTICE](NOTICE)
+and identify any [third-party materials](THIRD_PARTY.md) and their terms.
+Use only the consented or synthetic benchmark data described in
+[data/README.md](data/README.md).
 Do not attach images, embeddings, participant keys, individual trajectories,
 private activities or model downloads to a change.
 

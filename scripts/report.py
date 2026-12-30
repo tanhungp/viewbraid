@@ -1813,8 +1813,8 @@ class Memo:
         self.para(
             740,
             "The dataset card excludes nonconsensual monitoring. Keep private recordings and derived "
-            "features in authorized storage. No repository license has been granted. Check component "
-            "licenses separately in docs/handover/notices.md and docs/appearance.md.",
+            "features in authorized storage. Apache 2.0 covers the original software. See THIRD_PARTY.md "
+            "for separate data, fitted artifact and model terms.",
             size=9.5,
             leading=13.0,
             color=SOFT,

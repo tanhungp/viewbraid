@@ -7,6 +7,9 @@ name = "multi-camera-tracking"
 version = "2.1.0"
 description = "Retrospective one-box association on synchronized CHIRLA research streams"
 readme = "README.md"
+authors = [{ name = "Pham Tan Hung" }]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md"]
 requires-python = ">=3.12,<3.13"
 classifiers = ["Private :: Do Not Upload"]
 dependencies = [
@@ -38,7 +41,7 @@ report = [
 packages = ["src/mtmc"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/mtmc", "/README.md", "/pyproject.toml", "/tests"]
+include = ["/src/mtmc", "/README.md", "/pyproject.toml", "/tests", "/LICENSE", "/NOTICE", "/THIRD_PARTY.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
