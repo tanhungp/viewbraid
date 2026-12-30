@@ -5,6 +5,16 @@ kit can be used without the original research repository or a data download.
 
 ## What changed
 
+- **Top-K evidence** now plays video at the source cadence. Rankings
+  update independently on the shared clock. Backward playback explicitly
+  steps through reports. The guide identifies standalone builds so old
+  HTML copies can be distinguished from updated ones.
+- Open aligned MP4s directly or use the full checkout's **studio.collection**
+  command for silent conversion and optional pixel changes or CPU detector
+  measurements. Switch between independently prepared sessions. The camera
+  graph works without a map. Imported video never supplies region-editor
+  stills.
+
 - Original software is available under Apache 2.0. The kit and the
   single-file HTML builds include the licence and notices.
 - The full source checkout can verify and play CHIRLA 025, 026 or both
@@ -35,7 +45,7 @@ kit can be used without the original research repository or a data download.
   has six H.264 files, four views and 72 precomputed cart queries. The
   example folder includes one query. Imported clips do not create queries.
   To switch between CHIRLA recordings, build both sessions together in
-  the full checkout. Timed Top-K evidence also requires saved results.
+  the full checkout. Top-K needs saved reference results or measured local analysis.
   No participant media or results ship.
 - The wall uses a shared playback clock. A snippet moves separately. Compare
   uses one offset from two different timestamps. There are no free-running

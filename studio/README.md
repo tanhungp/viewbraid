@@ -5,6 +5,10 @@ demo shows generated parcel carts. Its measurements and color rankings were
 computed from the encoded clips. Nothing in the browser runs a detector or
 performs a new search.
 
+**Bringing your own authorized recordings?** [Open a folder or prepare a collection](https://github.com/tanhungp/viewbraid/blob/main/docs/local-recordings.md).
+The viewer can open aligned MP4 files directly. The full source checkout
+also converts clips and saves independent measurements.
+
 **Have authorized CHIRLA videos?** Use the [seven-camera quickstart](https://github.com/tanhungp/viewbraid/blob/main/docs/chirla.md)
 in the source repository. The browser kit alone cannot convert original AVIs.
 Playback works without saved queries.
@@ -19,7 +23,10 @@ needed. `ViewBraid-Viewer.html` is the empty version for local imports.
 1. In **Playback**, click outside the controls, press Space to play or pause,
    and use the arrows to step. Shift + arrow moves 100 ms. Camera positions
    stay fixed. A gap clears the picture. The crosshair snaps to a measured
-   second. **Recorded boxes** switches to stored samples.
+   second, always rounding down. **Recorded boxes** switches to stored samples.
+   Choose **Top-K evidence → Play video** to watch the current ranked clips.
+   Ranks change once a second. **Show measured frame** returns to the
+   matching still and box. **Back · steps** visits earlier reports.
 2. From the initial paused reference, choose **Review branches**. Report 10
    shows the three original ranks visible at the default display settings.
    Raise **Min score** to `0.98` to show one. At `1.1` all four are hidden.

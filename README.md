@@ -21,6 +21,10 @@ multi-minute wrong-person runs. This remains a research comparison.
 
 ## Start here
 
+- **[Open your own authorized recordings](docs/local-recordings.md)** with
+  a local folder picker or an offline converter. Try continuous Top-K video,
+  explicit camera offsets and saved pixel changes or detector measurements.
+
 - **[Play CHIRLA recordings 025 and 026](docs/chirla.md)** in a seven-camera
   wall. The guide covers authorized access, file verification and local
   playback with no query, detector or prepared results.
@@ -45,8 +49,9 @@ npm --prefix studio run portable
 ```
 
 Open `.local/ViewBraid.html` in a desktop browser with H.264 playback.
-Choose **Review branches** to compare saved color rankings for generated
-parcel carts. The demo runs offline once built. See [Studio workflows](docs/studio.md)
+Choose **Top-K evidence → Play video** for moving video with saved ranks
+updated once a second. **Show measured frame** pauses on a sample. Choose
+**Review branches** to compare saved color rankings for generated parcel carts. The demo runs offline once built. See [Studio workflows](docs/studio.md)
 and [design decisions](docs/studio-design.md).
 
 ### Verify the study without video

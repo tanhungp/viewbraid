@@ -37,10 +37,11 @@ Paths below start at `studio/`.
 | Area | Start here | Responsibility |
 | --- | --- | --- |
 | Import | `web/archive.ts`, `data.ts`, `clock.ts` | Validate relative names and clock metadata, index camera intervals, expose gaps and parse sparse boxes. |
+| Local analysis | `collection.py`, `mediafiles.py`, `analysis.py`, `web/analysis.ts` | Full checkout only for conversion. The viewer validates file presentation times and ranks saved local measurements without a reference. |
 | Results | `web/search.ts`, `filters.ts` | Normalize existing methods, keep original ranks and state, bind annotations to a result, calculate display counts. |
 | App state | `web/app.ts`, `workspace.ts` | Select the active view and query, dispose the previous page, preserve per-query decisions. |
 | Media | `web/media.ts`, `playback.ts`, `compare.ts` | Own one disposable decoder per view. Synchronize the wall and compare clips by relative offsets. |
-| Review | `web/review.ts`, `evidence.ts` | Render one reference, original alternatives, local decisions and a separate saved-report sequence for the supported historical profile. |
+| Review | `web/review.ts`, `evidence.ts` | Render one reference, original alternatives, local decisions and a continuous video clock with discrete rank changes. |
 | Topology | `web/plan.ts`, `editor.ts`, `drawing.ts`, `graph.ts`, `connections.ts` | Validate and edit a schematic. Static region pairs are confined to the generated depot. |
 | Optional profiles | `web/fixtures.ts`, `benchmark.ts`, `rooms.ts`, `layout.ts` | Isolate generated examples, historical validations and documented rooms from generic imports. |
 | Local builds | `offline.mjs`, `viewer.mjs`, `example.mjs` | Bundle the viewer with a hashed script policy and convert the bundled synthetic example. |
@@ -82,6 +83,13 @@ export function load(index, files, ranking, samples) {
    needs an explicit schema and clock tests before it can be used.
 
 ## Full checkout only
+
+Run the [two-camera example](https://github.com/tanhungp/viewbraid/blob/main/docs/local-recordings.md#try-two-cameras)
+to exercise the real import route without research data. The tests in
+`spec/import.spec.ts` instrument moving frames, seeks and rank swaps on a
+time-coded generator. They also test a variable-rate proxy, a deliberately
+wrong observation timestamp and a session switch with a saved diagram.
+The browser kit excludes Python and any detector weights.
 
 `__main__.py` serves the compiled UI and a fixed list of generated assets
 on IPv4 loopback. `sources.py` finalizes bounded generated segments.

@@ -6,6 +6,9 @@ sees ranked evidence, uncertainty and missing coverage separately.
 
 ## Choose a starting point
 
+- **[Open authorized local recordings](local-recordings.md)** for direct
+  playback, UTC and elapsed imports, variable-rate clips, saved pixel changes
+  and optional single-frame detector measurements.
 - **[Watch CHIRLA 025 or 026](chirla.md)** from seven original AVIs per
   session. The playback-only path requires no saved query.
 - [Quick start and private kit](../studio/README.md) for a ready-to-open
@@ -27,8 +30,8 @@ is optional and never included as media in the generated kit.
    Select a pin or a camera group. Use Space to play, arrows to step a second,
    Shift+arrows for 100 ms. Click outside a control for keyboard shortcuts.
    Scrub the lanes, zoom, or select the date to enter a UTC time. After a
-   fractional pause, the crosshair by the clock snaps to the nearest whole
-   source second. **Recorded boxes** shows stored samples at those instants.
+   fractional pause, the crosshair by the clock returns to the start of the
+   current source second. **Recorded boxes** shows stored samples at those instants.
    Choose a dashed cart box by click or keyboard to open the saved query
    for that exact generated frame. Empty samples and gaps have no shortcut.
 2. **Review branches** opens second 10 from the initial reference. Start
@@ -197,14 +200,15 @@ VIEWBRAID_REPLAY=../.local/025-full npm --prefix studio run e2e
   rank a separate card, including multiple ranks from one camera. Review
   opens playback at the selected report. From the wall, the Top-K view
   keeps the current time, including the unscored tail starting at 269 s.
-- **Play reports** advances the elapsed clock forward or backward at
-  0.5×, 1× or 2×. At each second the cards show the corresponding saved
-  1 Hz snapshots and their source frame numbers. The measurement timestamp
-  and the moving playhead are separate. A card's **Play clip** pauses
-  report playback, plays up to one second either side of the measurement
-  and returns to that frame. Boxes disappear on moving video. Empty,
-  excluded and abstained reports retain their own states. No interpolation,
-  automatic camera switching or new query is performed.
+- **Play video** keeps the visible cards on the shared recording clock.
+  Ranking changes at each integer second. At 87.999 s, for example, the video
+  is at 87.999 s and the ranking is still from 87 s. The next ranking
+  appears at 88 s. Cameras that remain visible keep their decoders.
+  **Show measured frame** returns to that report. Boxes appear only when
+  paused at the measured instant. **Play clip** previews up to one second on
+  each side and returns to the measurement. **Back · steps** moves through
+  saved reports in reverse. Empty and excluded reports stay explicit.
+  These are saved rankings. Playing them never starts another query.
 - **Saved reference** chooses a prepared research output. The primary
   seven-view result uses C6 frame 2393. The optional four-camera handoff
   uses C4 frame 2371 and has six methods, each with one report per second.
@@ -236,7 +240,10 @@ VIEWBRAID_REPLAY=../.local/025-full npm --prefix studio run e2e
 With the JavaScript dependencies installed, the command below creates
 a local HTML viewer next to an existing `studio.chirla` archive. It
 accepts a private directory inside this checkout's `.local/` tree and
-refuses to overwrite a previous viewer.
+refuses to overwrite a previous viewer. To refresh after a source update,
+pass a new filename, for example
+`node studio/replay.mjs .local/private-excerpt Review-updated.html`.
+Look for **Continuous playback** and an offline build ID in **Workspace guide**.
 
 ```sh
 node studio/replay.mjs .local/private-excerpt

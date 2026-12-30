@@ -32,12 +32,13 @@ Omit the two sidecar keys until those files exist.
 | Interval | Start inclusive, end exclusive. Adjacent files may touch. Two files from one camera cannot overlap. Distinct cameras may end at different times. |
 | IDs | Start with an ASCII letter or digit. Up to 48 characters, with underscores and hyphens also allowed. Preserve leading zeroes with strings. Camera and recording IDs must agree across files. |
 | Paths | Relative to the chosen folder. Use simple ASCII names, forward slashes and distinct files. URLs, absolute paths and parent paths are rejected. |
-| Media | H.264 MP4 is tested. M4V and WebM depend on the browser. The decoder checks duration within 100 ms on load. Use constant-rate 30 fps files with matching dimensions for ranked review. |
+| Media | H.264 MP4 is tested. M4V and WebM depend on the browser. The decoder checks duration within 100 ms on load. Use constant-rate 30 fps for native search reports. The separate local measurement adapter accepts variable presentation intervals. |
 | Limits | 128 archive cameras, 50,000 clips, 16 MiB per JSON input by default. These are parser limits. Test actual throughput on your hardware. |
 
 An optional `credit` string of up to 500 characters and a positive integer
-`frameCount` per segment survive **Save index**. This export omits files,
-result references, decisions and plans. Keep the originals.
+`frameCount` per segment survive **Save index**. This export retains local analysis file paths and alignment
+when present. It omits media bytes, native search and version 1 box
+references, decisions and plans. Keep the originals.
 
 Without a manifest the browser indexes UTC files such as
 `2026/05/14/A/20260514T094200.000Z_2000ms.mp4`. A suffix of `2s` is also
@@ -127,3 +128,39 @@ grid. Each link has `from`, `to`, `seconds` (null or 0–86400), optional
 regions. Each region uses `[x, y, width, height]` in 768 × 432 pixels.
 Reverse links share coverage and swapped regions but have independent time
 estimates. Plans and time estimates never change the ranking.
+
+## 5. Independent local analysis
+
+See [the two-camera example](https://github.com/tanhungp/viewbraid/blob/main/docs/local-recordings.md#try-two-cameras)
+for an executable fixture. This optional adapter is separate from the native
+search and unscored boxes above. The converter accepts source manifests
+without durations, measures them from each file and writes explicit durations
+in the output. Its source clock is limited to one day. One input clip can
+have at most 1,000,000 frames.
+
+- The version 1 index adds `alignment` (`single`, `aligned`, `manifest` or
+  `partition`) and optionally `analysis`. That object has `version: 1`,
+  `method` (`luma-change` or `person-detection-retail-0013`) and `files`,
+  one distinct relative JSON path per segment, in segment order.
+- Each JSON file repeats `version`, `method`, `recording`, `camera`, proxy
+  `path`, `frameCount` and `durationMs`. `offsetMs` is the start minus
+  the archive origin. `resolution` is the displayed proxy [width, height].
+  Local preparation also records source and proxy SHA-256 values to verify
+  completed clips on resume. The browser checks schema, dimensions and
+  timing without hashing large video files.
+- Each `samples` row records a whole source `second`, one-based `frame`
+  within the file, integer file-relative `ptsUs` and `boxes`. Each box
+  contains `xyxy` in pixels and a finite `score` from 0 to 1. At a report
+  time the converter takes the latest frame whose presentation timestamp
+  is at or before that instant. A timestamp mismatch hides the box. A
+  missing row, an empty box list and a `baseline: true` row are distinct.
+- `luma-change` compares successive 192 × 108 grayscale samples from one
+  clip. Its score is the fraction of pixels changing by at least 24 levels
+  on a 0–255 scale. A single extent spans all changed pixels, including
+  background and overlays. Each clip starts a new baseline. The detector
+  instead measures independent boxes on 544 × 320 inputs. Raw cutoff 0.20.
+- Studio orders these unseeded measurements by decreasing score at each
+  second. Ties keep segment and box order. It never applies this sort to a
+  saved search. At most five cards are visible. The file reader accepts
+  up to 100,000 samples, 256 boxes per sample, 16 MiB per JSON file and
+  64 MiB total measurement JSON per session.
