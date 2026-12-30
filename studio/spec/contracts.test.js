@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  openFolder,
   parsePartition,
   parseMeasurements,
   index,
@@ -406,6 +407,9 @@ test("026 is a seven-stream, elapsed, playback-only archive with independent end
     { measurements: "boxes.json" },
     { segments: session.segments.slice(1) },
     { segments: session.segments.map((s, i) => (i ? s : { ...s, frameCount: 7740 })) },
+    {
+      segments: session.segments.map((s, i) => (i ? s : { ...s, frameCount: 7740, durationMs: 258000 })),
+    },
   ])
     assert.throws(() => manifest({ ...session, ...patch }, resolve), /Invalid full 026/);
 });
@@ -476,4 +480,68 @@ test("validate file references and retain credit and frame counts without export
   assert.throws(() => index([], "test", NaN), /origin/);
   const longId = "a".repeat(48);
   assert.equal(parsePlan(blank([longId])).cameras[0].id, longId);
+});
+
+function videoOnly(recording, frames) {
+  return {
+    version: 1,
+    extent: `full-${recording}`,
+    recording,
+    clock: "elapsed",
+    credit: "CHIRLA · test manifest",
+    segments: frames.map((n, i) => ({
+      camera: String(i + 1),
+      path: `view-${i + 1}.mp4`,
+      startMs: 0,
+      frameCount: n,
+      durationMs: Math.round((1000 * n) / 30),
+    })),
+  };
+}
+const video025 = videoOnly("025", [8093, 8089, 8087, 8084, 8077, 8094, 8069]);
+
+test("025 can open with video alone, retaining its seven clocks without an implicit review", () => {
+  const archive = manifest(video025, resolve);
+  assert.equal(archive.historical, true);
+  assert.equal(archive.full025, false);
+  assert.equal(archive.queries.length, 0);
+  assert.equal(archive.to, 269800);
+  assert.equal(findSegment(archive.lanes.get("7"), 268967), undefined);
+  assert.ok(findSegment(archive.lanes.get("6"), 269799));
+  for (const patch of [
+    { credit: undefined },
+    { measurements: "samples.json" },
+    { search: "search.json" },
+    { segments: video025.segments.slice(1) },
+  ])
+    assert.throws(() => manifest({ ...video025, ...patch }, resolve), /Invalid full 025/);
+});
+
+test("video-only folder loading ignores unlisted reports and switches to the independent 026 archive", async () => {
+  const inputs = [];
+  const add = (path, body = "") => {
+    const file = new File([body], path.split("/").at(-1));
+    Object.defineProperty(file, "webkitRelativePath", { value: "demo/" + path });
+    inputs.push(file);
+  };
+  const session = videoOnly("026", [7755, 7755, 7754, 7752, 7753, 7734, 7741]);
+  for (const [root, index] of [
+    ["", video025],
+    ["session-026/", session],
+  ]) {
+    add(root + "archive.json", JSON.stringify(index));
+    for (const s of index.segments) add(root + s.path);
+    add(root + "search.json", "Invalid on purpose");
+    add(root + "reference-4.json", "Must be ignored");
+  }
+  const a = await openFolder(inputs);
+  assert.equal(a.recording, "025");
+  assert.equal(a.queries.length, 0);
+  assert.equal(a.secondSession.recording, "026");
+  assert.equal(a.secondSession.queries.length, 0);
+  assert.equal(a.secondSession.to, 258500);
+  await assert.rejects(
+    () => openFolder(inputs.filter((f) => !f.webkitRelativePath.endsWith("session-026/view-7.mp4"))),
+    /Missing session-026/,
+  );
 });

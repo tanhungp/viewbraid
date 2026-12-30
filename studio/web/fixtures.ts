@@ -21,17 +21,21 @@ export async function openSample(): Promise<Archive | undefined> {
   if (replay) {
     check(location.protocol === "file:", "Open the private viewer from a local folder");
     const data = record(JSON.parse(replay.textContent ?? ""), "local replay");
-    const a = manifest(data.archive, adjacentClip("./"), parseSearch(data.search));
-    check(!a.absolute && a.credit?.startsWith("CHIRLA"), "Expected a CHIRLA excerpt");
+    const queries = data.search === undefined ? [] : parseSearch(data.search);
+    const a = manifest(data.archive, adjacentClip("./"), queries);
+    check(
+      !a.absolute && a.credit?.startsWith("CHIRLA") && (a.historical || queries.length),
+      "Expected a local CHIRLA replay",
+    );
     if (data.alternate !== undefined) addHandoff(a, data.alternate);
-    if (a.full025 && data.audit !== undefined) readAudit(a, data.audit);
-    if (a.full025 && data.session026 !== undefined) {
+    if (a.historical && data.audit !== undefined) readAudit(a, data.audit);
+    if (a.historical && a.recording === "025" && data.session026 !== undefined) {
       const extra = manifest(data.session026, adjacentClip("./session-026/"));
       check(extra.historical && extra.recording === "026", "Invalid second recording");
       if (data.audit026 !== undefined) readAudit(extra, data.audit026);
       a.secondSession = extra;
     }
-    if (!a.full025) a.source = "CHIRLA · Private replay";
+    if (!a.historical) a.source = "CHIRLA · Private replay";
     return a;
   }
   const inline = document.getElementById("depot");

@@ -1,7 +1,7 @@
-"""Prepare private excerpts, full 025 review or playback-only 026 from pinned CHIRLA inputs.
+"""Verify local CHIRLA videos or build a private seven-camera viewer for 025 and/or 026.
 
-Never serves the result. Open the folder in Studio or build a local viewer.
-The zero-based benchmark clock has no reliable wall-time mapping.
+Playback reads only verified AVIs, never downloads data and requires no search.
+Run from the checkout root. See docs/chirla.md for the supported cache layouts.
 """
 
 import argparse
@@ -15,6 +15,119 @@ from mtmc.runtime import LAYOUT
 from mtmc.search import private_write
 
 from .sources import command
+
+ROOT = Path(__file__).resolve().parents[1]
+SESSIONS = {"025": 269, "026": 258}
+CHOICES = [*SESSIONS, "both"]
+
+
+def _private_destination(dest: Path) -> None:
+    root = Path.cwd() / ".local"
+    if (
+        root.is_symlink()
+        or dest.resolve() == root
+        or not dest.resolve().is_relative_to(root)
+        or dest.exists()
+        or dest.is_symlink()
+    ):
+        raise ValueError("Choose a new private output directory under .local/")
+
+
+def _inputs(recording: str, cameras: list[int]) -> dict[str, Path]:
+    """Resolve the verified cache or the original release tree without renaming anything."""
+    pins = manifest(study=True)
+    sources = {}
+    errors = []
+    for cam in cameras:
+        name = f"{recording}_{cam}.avi"
+        source = R / name
+        if not source.exists() and not source.is_symlink():
+            folder = R / "videos" / f"seq_{recording}"
+            matches = list(folder.glob(f"camera_{cam}_*.avi"))
+            if len(matches) != 1:
+                problem = "missing" if not matches else "multiple originals"
+                errors.append(f"{name} ({problem})")
+                continue
+            source = matches[0]
+        if not source.is_file() or name not in pins or not check(source, pins[name]):
+            errors.append(f"{name} (size or SHA-256 mismatch)")
+            continue
+        sources[str(cam)] = source
+    if errors:
+        raise ValueError("Check MTMC_CACHE and original CHIRLA V2 files: " + ", ".join(errors))
+    return sources
+
+
+def _check_tools() -> None:
+    try:
+        subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                'import {offlineShell} from "./offline.mjs"; await offlineShell()',
+            ],
+            cwd=ROOT / "studio",
+            check=True,
+            capture_output=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError("Use Node 22 and run npm --prefix studio ci --ignore-scripts") from exc
+    try:
+        for flag, codec in [("-decoders", "mpeg4"), ("-encoders", "libx264")]:
+            result = subprocess.run(
+                command("-hide_banner", flag),
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            if not any(row.split()[1:2] == [codec] for row in result.stdout.splitlines()):
+                raise ValueError(f"FFmpeg lacks {codec} support")
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise ValueError("Use uv run --frozen --with imageio-ffmpeg==0.8.2 for CHIRLA") from exc
+
+
+def playback(choice: str, dest: Path | None) -> None:
+    """Check the entire selection before writing the first clip. None means check only."""
+    if choice not in CHOICES:
+        raise ValueError("Choose 025, 026 or both")
+    if Path.cwd() != ROOT:
+        raise ValueError("Run from the ViewBraid checkout root")
+    if dest is not None:
+        _private_destination(dest)
+    _check_tools()
+    cameras = list(LAYOUT["seven"])
+    requested = list(SESSIONS) if choice == "both" else [choice]
+    verified = {}
+    for recording in requested:
+        sources = _inputs(recording, cameras)
+        verified[recording] = sources
+        size = sum(p.stat().st_size for p in sources.values())
+        print(f"{recording} · 7 AVIs verified · {size:,} bytes · playback only", flush=True)
+    if dest is None:
+        print("Viewer build and FFmpeg checks passed. No clips written.")
+        return
+    for recording, sources in verified.items():
+        folder = dest if recording == requested[0] else dest / "session-026"
+        _transcode(
+            folder,
+            recording,
+            cameras,
+            0,
+            SESSIONS[recording],
+            "setpts=PTS-STARTPTS",
+            True,
+            None,
+            verified=sources,
+        )
+    try:
+        subprocess.run(["node", "studio/replay.mjs", str(dest)], check=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(
+            f"Video export complete. Check the Node setup and run node studio/replay.mjs {dest}"
+        ) from exc
 
 
 def interval(result: dict, start: int | None, seconds: int) -> tuple[int, int]:
@@ -52,8 +165,7 @@ def prepare(
 ) -> None:
     if search.stat().st_size > 16 * 1024 * 1024 or dest.exists():
         raise ValueError("Use a search up to 16 MiB and a new output directory")
-    if not dest.resolve().is_relative_to(Path(".local").resolve()):
-        raise ValueError("Keep the private benchmark excerpt under .local/")
+    _private_destination(dest)
     result = json.loads(search.read_text(encoding="utf-8"))
     recording = result["recording"]
     cameras = result["cameras"]
@@ -86,13 +198,12 @@ def prepare(
 
 def playback_026(dest: Path) -> None:
     """Local seven-camera development session. No query, detector or inferred time axis."""
-    if (
-        dest.name != "session-026"
-        or dest.exists()
-        or not dest.resolve().is_relative_to(Path(".local").resolve())
-    ):
+    _private_destination(dest)
+    if dest.name != "session-026":
         raise ValueError("Use a new private .local/.../session-026 directory")
-    _transcode(dest, "026", list(LAYOUT["seven"]), 0, 258, "setpts=PTS-STARTPTS", True, None)
+    _transcode(
+        dest, "026", list(LAYOUT["seven"]), 0, SESSIONS["026"], "setpts=PTS-STARTPTS", True, None
+    )
 
 
 def _transcode(
@@ -104,24 +215,22 @@ def _transcode(
     filters: str,
     whole: bool,
     result: dict | None,
+    *,
+    verified: dict[str, Path] | None = None,
 ) -> None:
-    sources = {str(c): f"{recording}_{c}.avi" for c in cameras}
+    sources = verified if verified is not None else _inputs(recording, cameras)
     audit = {}
     if whole:
-        coverage = Path(__file__).resolve().parents[1] / "benchmarks/results/coverage.json"
+        coverage = ROOT / "benchmarks/results/coverage.json"
         audit = json.loads(coverage.read_text())[recording]["streams"]
-    pins = manifest(study=True)
-    for filename in sources.values():
-        if filename not in pins or not check(R / filename, pins[filename]):
-            raise ValueError("Missing or unverified CHIRLA input. Check MTMC_CACHE.")
 
     dest.mkdir(mode=0o700, parents=True, exist_ok=False)
     segments = []
-    for cam, filename in sources.items():
+    for cam, source in sources.items():
         name = f"view-{cam}.mp4"
         # Decode from the origin. Select a contiguous 30 Hz source frame interval,
         # then reset only the output PTS. Drop audio and other streams entirely.
-        print(f"Preparing camera {cam}…", flush=True)
+        print(f"Preparing {recording} camera {cam}…", flush=True)
         job = subprocess.run(
             command(
                 "-progress",
@@ -132,7 +241,7 @@ def _transcode(
                 "-threads",
                 "2",
                 "-i",
-                str(R / filename),
+                str(source),
                 "-an",
                 "-sn",
                 "-dn",
@@ -192,8 +301,12 @@ def _transcode(
             segments=segments,
             **({"search": "search.json"} if result is not None else {}),
             extent=f"full-{recording}" if whole else "excerpt",
-            credit="CHIRLA • Dominguez-Dager et al. • https://doi.org/10.57760/sciencedb.20543 • CC BY 4.0 • silent H.264 "
-            + ("full recording" if whole else "excerpt"),
+            credit=(
+                "CHIRLA • Domínguez-Dager, Escalona, Gómez-Donoso and Cazorla • "
+                "University of Alicante • https://doi.org/10.57760/sciencedb.20543 • "
+                "CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/ • silent H.264 "
+                + ("full recording" if whole else "excerpt")
+            ),
         ),
     )
 
@@ -201,13 +314,19 @@ def _transcode(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--search", type=Path)
+    mode.add_argument(
+        "--check", choices=CHOICES, help="Check Node, FFmpeg and AVI sizes and SHA-256"
+    )
+    mode.add_argument("--playback", choices=CHOICES, help="Build a video-only viewer and exit")
+    mode.add_argument("--search", type=Path, help="Existing local report for a separate review")
     mode.add_argument(
         "--playback-026",
         action="store_true",
         help="Add only the existing 026 recordings without a search",
     )
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--out", type=Path, help="New .local/ folder. Playback defaults to .local/chirla-CHOICE"
+    )
     parser.add_argument(
         "--start", type=int, help="Elapsed whole second, defaults to centering the seed"
     )
@@ -219,14 +338,40 @@ def main() -> None:
     )
     args = parser.parse_args()
     os.umask(0o077)
-    if args.playback_026:
-        if args.full_025 or args.start is not None or args.seconds is not None:
-            parser.error("Playback 026 takes no 025 or excerpt options")
-        playback_026(args.out)
-    else:
-        prepare(
-            args.search, args.out, start=args.start, seconds=args.seconds, full_025=args.full_025
-        )
+    try:
+        if not args.search and (
+            args.full_025 or args.start is not None or args.seconds is not None
+        ):
+            parser.error("Only --search accepts --full-025, --start or --seconds")
+        if args.check:
+            if args.out:
+                parser.error("--check does not write an archive. Omit --out")
+            playback(args.check, None)
+            return
+        if args.playback:
+            playback(args.playback, args.out or Path(f".local/chirla-{args.playback}"))
+            return
+        if not args.out:
+            parser.error("Provide --out with --search or --playback-026")
+        if args.playback_026:
+            playback_026(args.out)
+        else:
+            prepare(
+                args.search,
+                args.out,
+                start=args.start,
+                seconds=args.seconds,
+                full_025=args.full_025,
+            )
+    except (
+        OSError,
+        RuntimeError,
+        KeyError,
+        ValueError,
+        TypeError,
+        subprocess.SubprocessError,
+    ) as exc:
+        parser.error(str(exc))
     print("Open this private folder in Archive:", args.out)
 
 

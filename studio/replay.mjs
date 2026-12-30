@@ -18,23 +18,36 @@ function localFile(name) {
 }
 const json = (name) => JSON.parse(readFileSync(localFile(name), "utf8"));
 const archive = json("archive.json");
-const search = json("search.json");
+// Video-only exports never discover a query, even if an unrelated JSON file is nearby.
+// Early bounded excerpt exports had no extent field. They still require a matching search.
+const excerpt = archive.extent === "excerpt" || archive.extent === undefined;
+const full025 = archive.extent === "full-025";
+const full = full025 || archive.extent === "full-026";
+const withResults = archive.search === "search.json";
+if (archive.search !== undefined && !withResults) throw Error("Invalid private search path");
+const search = withResults ? json("search.json") : undefined;
 if (
   archive.version !== 1 ||
   archive.clock !== "elapsed" ||
-  archive.search !== "search.json" ||
   !archive.credit?.startsWith("CHIRLA") ||
   !/^\d{3}$/.test(archive.recording) ||
-  search.recording !== archive.recording ||
-  !archive.segments?.length ||
-  archive.segments.length !== search.cameras.length ||
-  archive.segments.length > 7
+  archive.measurements !== undefined ||
+  !Array.isArray(archive.segments) ||
+  !archive.segments.length ||
+  archive.segments.length > 7 ||
+  (full
+    ? archive.segments.length !== 7 || archive.extent !== `full-${archive.recording}`
+    : !excerpt || !search) ||
+  (withResults &&
+    (!search ||
+      search.recording !== archive.recording ||
+      archive.segments.length !== search.cameras?.length))
 )
-  throw Error("Expected a matching private CHIRLA recording and search");
-const full = archive.extent === "full-025";
+  throw Error("Expected a CHIRLA archive from studio.chirla");
 if (
   full &&
-  (search.recording !== "025" ||
+  search &&
+  (!full025 ||
     search.cameras.join(",") !== "1,2,3,4,5,6,7" ||
     search.ticks?.length !== 269 ||
     search.mode !== "retrospective" ||
@@ -47,25 +60,19 @@ for (const [i, s] of archive.segments.entries()) {
   if (
     !/^[1-7]$/.test(s.camera) ||
     s.path !== `view-${s.camera}.mp4` ||
-    s.camera !== String(search.cameras[i]) ||
+    s.camera !== String(full ? i + 1 : search.cameras[i]) ||
     !Number.isSafeInteger(s.startMs) ||
     !Number.isSafeInteger(s.durationMs) ||
     s.startMs < 0 ||
     s.durationMs < 1 ||
-    (full
-      ? s.startMs !== 0 ||
-        !Number.isSafeInteger(s.frameCount) ||
-        s.frameCount <= 8040 ||
-        s.frameCount > 8100 ||
-        s.durationMs !== Math.round((s.frameCount * 1000) / 30)
-      : s.durationMs > 30000)
+    (!full && s.durationMs > 30000)
   )
     throw Error("Expected bounded, adjacent CHIRLA camera files");
   localFile(s.path);
 }
 // Optional second release fixture. Never discover or run other queries in this folder.
 let alternate;
-if (full && existsSync(join(dir, "reference-4.json"))) {
+if (full025 && search && existsSync(join(dir, "reference-4.json"))) {
   alternate = json("reference-4.json");
   if (
     alternate.recording !== "025" ||
@@ -105,7 +112,7 @@ function coverage(manifest) {
 }
 const audit = full ? coverage(archive) : undefined;
 let session026, audit026;
-if (full && existsSync(join(dir, "session-026"))) {
+if (full025 && existsSync(join(dir, "session-026"))) {
   const child = join(dir, "session-026");
   if (!lstatSync(child).isDirectory() || realpathSync(child) !== child)
     throw Error("Expected a direct session-026 subfolder");

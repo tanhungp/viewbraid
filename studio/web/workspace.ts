@@ -317,7 +317,7 @@ export class Workspace {
 }
 
 function sessionSelect(ws: Workspace) {
-  return `<label class="row small session-select">Session<select id="session" aria-label="Recording session">${ws.sessions.map((s) => option(s.recording, s.recording + (s.full025 ? " · Review" : " · Video only"), s === ws.data)).join("")}${ws.sessions.length === 1 && ws.data?.full025 ? '<option disabled value="026">026 · Not included</option>' : ""}${ws.page === "archive" ? '<option value="choose">Open another archive…</option>' : ""}</select></label>`;
+  return `<label class="row small session-select">Session<select id="session" aria-label="Recording session">${ws.sessions.map((s) => option(s.recording, s.recording + (s.full025 ? " · Review" : " · Video only"), s === ws.data)).join("")}${ws.sessions.length === 1 && ws.data?.recording === "025" ? '<option disabled value="026">026 · Not included</option>' : ""}${ws.page === "archive" ? '<option value="choose">Open another archive…</option>' : ""}</select></label>`;
 }
 export function heading(ws: Workspace, title: string, actions: string) {
   return `<div class="page-heading">

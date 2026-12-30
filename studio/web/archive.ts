@@ -32,6 +32,7 @@ export type Archive = {
   scenes?: Map<string, string>;
   source: string;
   credit?: string;
+  /** A full 025 archive with a prepared review. Both sessions also support video only. */
   full025?: boolean;
   historical?: boolean;
   secondSession?: Archive;
@@ -310,7 +311,7 @@ export async function openFolder(files: File[]) {
     const archive = manifest(doc, get, results);
     if (archive.full025 && items.has("reference-4.json"))
       addHandoff(archive, await readJson(get("reference-4.json")));
-    if (archive.full025 && items.has("session-026/archive.json")) {
+    if (archive.historical && archive.recording === "025" && items.has("session-026/archive.json")) {
       const extra = manifest(await readJson(get("session-026/archive.json")), (path) =>
         get("session-026/" + path),
       );

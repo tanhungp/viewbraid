@@ -32,7 +32,7 @@ function help() {
         ? `<h3>Top-K evidence</h3><p>Play reports moves forward or backward through the existing one-second snapshots. The shared clock moves between reports. Each card stays at its own labelled source instant until the next report. Play clip pauses the sequence and hides the box during movement. Inspect opens that rank in Review.</p>
     <h3>Saved references</h3><p>Each query has one recorded reference. Multiple boxes are alternatives. Choose a saved reference in the menu or pause on its exact frame and select its dashed outline. No new search runs. Notes stay separate by query and method. Export each Review log before reloading or replacing an archive.</p>
     <h3>Display filters</h3><p>Rank scores order candidates. Min score changes only which cards are visible. Hide empty reports affects the navigation arrows. Direct jumps and Play reports keep every second.</p>`
-        : "<h3>Playback only</h3><p>This recording has no prepared query or reviewable candidate reports. Switch to a session with saved evidence to review it.</p>"
+        : "<h3>Playback only</h3><p>This recording has no prepared reports. Studio displays the recorded frames without running a search.</p>"
     }
     <h3>Camera layout</h3><p>Room connections come from the paper. The separate counts use existing aggregate labels. Neither establishes camera overlap.</p>`
         : `<h3>Playback</h3><p>Use Space to play or pause. Arrow keys move one second, or 100 ms with Shift. Select a camera to bring its page into view. The clock is shared, with best-effort browser synchronization. After pausing between seconds, use the crosshair next to the time to snap to the nearest report second. Recorded boxes shows stored samples at those instants.</p>

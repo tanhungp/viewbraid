@@ -5,27 +5,34 @@ import { SOURCE_FPS } from "./clock.js";
 import { check, record, int } from "./data.js";
 import { parseSearch } from "./search.js";
 
+// Public decode counts from benchmarks/results/coverage.json, in numeric camera order.
+// The file-only kit has no access to the checkout. Reject a mismatched frame clock
+// even when the supplied rounded duration is consistent with that wrong count.
+const frames025 = [8093, 8089, 8087, 8084, 8077, 8094, 8069];
+const frames026 = [7755, 7755, 7754, 7752, 7753, 7734, 7741];
+
 export function applyBenchmarkProfile(a: Archive, doc: Record<string, unknown>) {
   if (doc.extent === "full-025" || doc.extent === "full-026") {
     const { segments, queries } = a;
     const primary = doc.extent === "full-025";
-    const seconds = primary ? 269 : 258;
+    const review = primary && queries.length > 0;
+    const frames = primary ? frames025 : frames026;
     check(
       !a.absolute &&
         a.recording === (primary ? "025" : "026") &&
         a.credit?.startsWith("CHIRLA") &&
         segments.map((s) => s.camera).join(",") === "1,2,3,4,5,6,7" &&
         segments.every(
-          (s) =>
+          (s, i) =>
             s.path === `view-${s.camera}.mp4` &&
             s.start === 0 &&
-            s.frameCount &&
-            s.frameCount > (seconds - 1) * SOURCE_FPS &&
-            s.frameCount <= (seconds + 1) * SOURCE_FPS &&
+            s.frameCount === frames[i] &&
             Math.round((s.frameCount * 1000) / SOURCE_FPS) === s.end,
         ) &&
-        (primary
-          ? queries.length === 1 &&
+        doc.measurements === undefined &&
+        (review
+          ? doc.search === "search.json" &&
+            queries.length === 1 &&
             queries[0].method === "association" &&
             queries[0].mode === "retrospective" &&
             queries[0].width === 1080 &&
@@ -34,12 +41,12 @@ export function applyBenchmarkProfile(a: Archive, doc: Record<string, unknown>) 
             queries[0].seed.frame === 2393 &&
             queries[0].reports.length === 269 &&
             queries[0].cameras.join(",") === "1,2,3,4,5,6,7"
-          : !queries.length && !doc.search && !doc.measurements),
+          : !queries.length && doc.search === undefined),
       `Invalid full ${primary ? "025" : "026"} archive or saved reference`,
     );
     a.historical = true;
-    a.full025 = primary;
-    a.source = primary ? "CHIRLA · Full recording" : "CHIRLA · Playback only";
+    a.full025 = review;
+    a.source = review ? "CHIRLA · Full recording" : "CHIRLA · Playback only";
   }
 }
 

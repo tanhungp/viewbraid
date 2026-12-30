@@ -51,3 +51,10 @@ test-results/
 *.m4v
 *.sqlite*
 *.viewbraid.json
+
+# Private viewer output and optional result sidecars even if moved out of .local/
+ViewBraid-local.html
+reference-4.json
+search.json
+measurements.json
+archive.json

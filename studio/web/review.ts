@@ -281,7 +281,7 @@ export function review(ws: Workspace, root: HTMLElement) {
       empty(
         a?.historical ? "Playback only" : "No search results",
         a?.historical
-          ? "There is no prepared query for this session. Select a recording with saved reports to review ranked evidence."
+          ? "This session contains recorded video only. There are no saved reports or decisions to review."
           : "Load a saved search JSON from Archive. Opening a recording does not run a detector.",
         btn("archive", "Open archive", "archive", "primary"),
         "branch",

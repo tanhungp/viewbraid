@@ -1,4 +1,4 @@
-/** Optional integration test for the authorized, previously evaluated 025 query.
+/** Optional browser checks for local 025/026 video or an existing 025 review.
  * No private screenshot, trace, video or fixture is written into the repo. */
 import { test, expect } from "@playwright/test";
 import { accessChecks } from "./access.js";
@@ -13,8 +13,117 @@ type Tick = { second: number; association?: { state: string; suggestions: Sugges
 const suggestions = (tick: Tick) => tick?.association?.suggestions ?? [];
 const visible = (tick: Tick) => suggestions(tick).filter((s) => s.score >= 0.1);
 const dir = resolve(process.env.VIEWBRAID_REPLAY!);
-const isFull = JSON.parse(readFileSync(join(dir, "archive.json"), "utf8")).extent === "full-025";
-if (!isFull)
+const rootIndex = JSON.parse(readFileSync(join(dir, "archive.json"), "utf8"));
+const isFull = rootIndex.extent === "full-025";
+const videoOnly = rootIndex.search === undefined;
+
+if (videoOnly)
+  test("seven synchronized views keep their source limits without any prepared reports", async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(90000);
+    const errors: string[] = [];
+    await context.route(/^https?:\/\//, (route) => {
+      errors.push("network request");
+      return route.abort();
+    });
+    page.on("pageerror", (e) => errors.push(e.message));
+    const nav = (name: string) => page.locator(`[data-do="nav"][data-page="${name}"]`).click();
+    const session = page.getByLabel("Recording session");
+    const ready = page.locator('.tile[data-signal="ready"]');
+    const seek = async (ms: number) => {
+      await page.locator("#seek").fill(String(ms));
+      await expect(page.locator("#stamp")).toHaveText("+" + new Date(ms).toISOString().slice(11, 23));
+    };
+    await page.goto(pathToFileURL(join(dir, "ViewBraid-local.html")).href);
+    const check = await accessChecks(page);
+    const viewer = JSON.parse((await page.locator("#private-replay").textContent())!);
+    expect(viewer.archive).toEqual(rootIndex);
+    expect(viewer.search).toBeUndefined();
+    expect(viewer.alternate).toBeUndefined();
+    const sessions = [rootIndex];
+    if (existsSync(join(dir, "session-026", "archive.json"))) {
+      const extra = JSON.parse(readFileSync(join(dir, "session-026", "archive.json"), "utf8"));
+      expect(viewer.session026).toEqual(extra);
+      sessions.push(extra);
+    }
+    for (const index of sessions) {
+      if (index !== rootIndex) await session.selectOption(index.recording);
+      await expect(session).toHaveValue(index.recording);
+      await expect(page.locator("#stamp")).toHaveText("+00:00:00.000");
+      await expect(ready).toHaveCount(7);
+      expect(
+        await page
+          .locator(".tile")
+          .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-tile"))),
+      ).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+      await expect(page.locator("#reference, #wall-marks, [data-do=review], .marker-label")).toHaveCount(
+        0,
+      );
+      await expect(page.locator("[data-do=evidence]")).toBeDisabled();
+      expect(await check()).toEqual([]);
+      const toggle = page.locator("[data-do=toggle]");
+      await toggle.click();
+      await expect
+        .poll(() =>
+          ready
+            .locator("video")
+            .evaluateAll(
+              (vs) => vs.length === 7 && vs.every((v) => (v as HTMLVideoElement).currentTime > 0.2),
+            ),
+        )
+        .toBe(true);
+      await toggle.click();
+      for (const sec of [87, 100, index.recording === "025" ? 268 : 257]) {
+        await seek(sec * 1000);
+        await expect(ready).toHaveCount(7);
+        await expect
+          .poll(() =>
+            ready
+              .locator("video")
+              .evaluateAll(
+                (vs, s) =>
+                  vs.length === 7 &&
+                  vs.every((v) => Math.abs((v as HTMLVideoElement).currentTime - s) < 0.002),
+                sec,
+              ),
+          )
+          .toBe(true);
+        await expect(page.locator(".overlay:not([hidden]) rect")).toHaveCount(0);
+      }
+      const ends: number[] = index.segments.map((s: { durationMs: number }) => s.durationMs);
+      const end = Math.max(...ends);
+      await seek(end - 1);
+      await expect(ready).toHaveCount(ends.filter((v) => v === end).length);
+      for (const s of index.segments) {
+        if (s.durationMs === end) continue;
+        const tile = page.locator(`[data-tile="${s.camera}"]`);
+        await expect(tile).toContainText("Camera ended");
+        expect(await tile.locator("video").getAttribute("src")).toBeNull();
+      }
+      await nav("archive");
+      await expect(page.locator("tbody tr")).toHaveCount(7);
+      await expect(page.getByText(/CC BY 4.0/)).toBeVisible();
+      expect(await check()).toEqual([]);
+      await nav("review");
+      await expect(page.getByText("Playback only", { exact: true })).toBeVisible();
+      await expect(page.locator(".branch, #reference, [data-do=keep]")).toHaveCount(0);
+      expect(await check()).toEqual([]);
+      await nav("plan");
+      await expect(page.locator("[data-door]")).toHaveCount(5);
+      await expect(page.locator(".co-visible")).toHaveCount(1);
+      expect(await check()).toEqual([]);
+      await nav("playback");
+    }
+    if (sessions.length === 2) {
+      await session.selectOption("025");
+      await expect(page.locator("#stamp")).toHaveText("+00:04:29.799");
+    }
+    expect(errors).toEqual([]);
+  });
+
+if (!videoOnly && !isFull)
   test("local 025 replay preserves elapsed frames, native ranks and abstention through a manual review", async ({
     page,
     context,
@@ -189,7 +298,7 @@ if (!isFull)
     expect(events).toEqual([]);
   });
 
-if (isFull)
+if (!videoOnly && isFull)
   test("full 025 · wall, selected evidence, filters, query isolation, layout and source boundaries", async ({
     page,
     context,
