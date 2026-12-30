@@ -6,6 +6,9 @@ and a room diagram. You need the original videos and a source checkout.
 You do **not** need annotations, model weights, a detector, a saved query
 or the separate developer ZIP. This workflow runs no inference.
 
+For model setup, benchmark inference or a previously prepared result,
+use [CHIRLA model setup and benchmark replay](chirla-inference.md).
+
 ## 1. Install from a fresh checkout
 
 Use a POSIX shell, [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-started/installation/),

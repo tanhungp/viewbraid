@@ -1,5 +1,8 @@
 # Replicate the study
 
+Start with [the model and inference guide](chirla-inference.md) to choose
+a workflow and check the expected inputs and outputs.
+
 **Only want to watch 025 or 026?** Follow the [seven-camera playback guide](chirla.md).
 It skips annotation downloads, detector models, indexing and evaluation.
 

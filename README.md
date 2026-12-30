@@ -24,6 +24,8 @@ multi-minute wrong-person runs. This remains a research comparison.
 - **[Play CHIRLA recordings 025 and 026](docs/chirla.md)** in a seven-camera
   wall. The guide covers authorized access, file verification and local
   playback with no query, detector or prepared results.
+- **[Set up CHIRLA models and reproduce inference](docs/chirla-inference.md)**
+  with the CPU benchmark, optional comparison models and saved-result review.
 - **[Try Studio with generated video](studio/README.md)** to explore the
   camera graph, timeline and ranked evidence without downloading research
   data. See the [archive contract](studio/FORMAT.md) for integrating files.
