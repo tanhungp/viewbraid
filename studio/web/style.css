@@ -1211,9 +1211,6 @@ main[data-page="archive"] {
   height: 15px;
   width: 15px;
 }
-#media-note:empty {
-  display: none;
-}
 .manual {
   display: flex;
   flex-direction: column;

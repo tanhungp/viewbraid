@@ -543,6 +543,24 @@ test("only premeasured cart frames offer pointer and keyboard reference shortcut
   await expect(page.getByText("0 reviewed · 24 seconds")).toBeVisible();
 });
 
+test("the report strip stays in place as the two review frames load", async ({ page }) => {
+  await page.getByRole("button", { name: "Review branches" }).click();
+  const floor = page.getByLabel("Minimum rank score");
+  await floor.fill("0.98");
+  await floor.press("Enter");
+  await page.getByLabel("Hide empty reports").check();
+  const nextTick = '.tick[data-index="6"]';
+  // Read during the same task as navigation, before the video decoder can report readiness.
+  const pendingTop = await page.locator('.tick[data-index="5"]').evaluate((button, selector) => {
+    (button as HTMLButtonElement).click();
+    return document.querySelector<HTMLElement>(selector)!.offsetTop;
+  }, nextTick);
+  await expect(page.getByRole("button", { name: "Keep", exact: true })).toBeEnabled();
+  expect(await page.locator(nextTick).evaluate((tick) => (tick as HTMLElement).offsetTop)).toBe(
+    pendingTop,
+  );
+});
+
 test("filter arrows skip empty reports while preserving direct access, focus and the original ranking", async ({
   page,
 }, info) => {

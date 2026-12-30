@@ -335,11 +335,14 @@ export function review(ws: Workspace, root: HTMLElement) {
       "[data-do=keep],[data-do=reject],[data-do=reseed],[data-do=compare]",
     ))
       b.disabled = !ready;
-    one("#media-note").textContent = ready
-      ? ""
+    // Keep one line in the inspector so the timeline below doesn't move under the pointer.
+    const note = one("#media-note");
+    const message = ready
+      ? "Both frames ready for review."
       : transport.playing
         ? "Decide on the report frame."
-        : "Both reference and candidate frames must be available to keep or reject.";
+        : "Keep and reject need both frames.";
+    if (note.textContent !== message) note.textContent = message;
   };
   const observer = new MutationObserver(verified);
   if (item) {

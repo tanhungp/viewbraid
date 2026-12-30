@@ -18,6 +18,7 @@ kit can be used without the original research repository or a data download.
 - Display controls show hidden counts and keep original ranks. Arrows can
   skip empty reports without removing timeline entries. Show all restores
   camera visibility, five branches, all scores and normal navigation.
+  Loading review frames keeps the report strip in place.
 - Cancelling a file import discards late reads. A late decoder gets bounded
   retries. An early file end clears the image. Invalid room geometry can
   be corrected without making a duplicate. Broken plan backgrounds fail
@@ -31,8 +32,9 @@ kit can be used without the original research repository or a data download.
 - Four cameras per page in the general wall. The demo is 24 seconds and
   has six H.264 files, four views and 72 precomputed cart queries. The
   example folder includes one query. Imported clips do not create queries.
-  Historical two-session navigation and timed Top-K playback require the
-  supported private replay profile. No participant media or results ship.
+  To switch between CHIRLA recordings, build both sessions together in
+  the full checkout. Timed Top-K evidence also requires saved results.
+  No participant media or results ship.
 - The wall uses a shared playback clock. A snippet moves separately. Compare
   uses one offset from two different timestamps. There are no free-running
   per-tile transports. Decoding and seeking depend on the browser. The UI
